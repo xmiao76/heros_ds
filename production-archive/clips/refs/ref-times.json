@@ -1,0 +1,32 @@
+{
+  "lb-spin-active": {
+    "sourceClip": "lb-spin-windup",
+    "time": 3.95,
+    "duration": 4.0
+  },
+  "gy-getup": {
+    "sourceClip": "gy-knockdown",
+    "time": 3.95,
+    "duration": 4.0
+  },
+  "lb-rush-recover": {
+    "sourceClip": "lb-rush-move",
+    "time": 3.95,
+    "duration": 4.0
+  },
+  "lb-getup": {
+    "sourceClip": "lb-knockdown",
+    "time": 3.95,
+    "duration": 4.0
+  },
+  "lb-rush-move": {
+    "sourceClip": "lb-rush-windup",
+    "time": 3.95,
+    "duration": 4.0
+  },
+  "lb-spin-recover": {
+    "sourceClip": "lb-spin-active",
+    "time": 9.95,
+    "duration": 10.0
+  }
+}

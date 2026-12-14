@@ -1,0 +1,44 @@
+{
+  "archive": "masters",
+  "items": [
+    {
+      "file": "masters/guan-yu-master.png",
+      "subject": "Guan Yu full-body production master on flat magenta",
+      "model": "gpt-image-2 (ChatGPT subscription, image_generate)",
+      "generatedAt": "2026-12-14",
+      "actualSize": [
+        1024,
+        1536
+      ],
+      "bytes": 1889951,
+      "sha256": "d2ecee424fa99b969bec20a1e03b2a8a7c4956ec4a3643cf3dc2aff164b151d8",
+      "prompt": "Photorealistic live-action film production character reference photo: full-body shot of Guan Yu, a broad-shouldered, mature Chinese general around 50 years old, long flowing black beard reaching his chest, calm stern expression, strong build. He wears layered deep-green cloth robes beneath weathered dark iron scale armor (pauldrons, chest plate, bracers, tassets, greaves) and a dark green headscarf. He stands in a grounded fighting stance, body angled slightly toward the right side of the frame, both hands gripping his Green Dragon crescent blade (guandao): a tall heavy polearm with a dark wood and bronze shaft and a large curved crescent blade with an ornate dragon-motif bronze-green finish. The entire warrior from the top of his head to the soles of his boots and the whole weapon are visible, centered, with generous empty margin on all sides. Background: perfectly flat, uniform solid magenta (#FF00FF) chroma-key studio backdrop; no floor, no cast shadow, no horizon, no props, no text, no watermark, no border. Realistic skin, fabric, metal and leather materials, cinematic soft even lighting, sharp focus."
+    },
+    {
+      "file": "masters/lu-bu-master.png",
+      "subject": "Lü Bu full-body production master on flat green",
+      "model": "gpt-image-2 (ChatGPT subscription, image_generate)",
+      "generatedAt": "2026-12-14",
+      "actualSize": [
+        1024,
+        1536
+      ],
+      "bytes": 2159514,
+      "sha256": "b6dec4ff984b6941fa1e0a41fcefca14cee11f23fd7718ffc51ff5813af7295a",
+      "prompt": "Photorealistic live-action film production character reference photo: full-body shot of Lü Bu, a tall, imposing Chinese warlord warrior in his mid-30s, fierce confident expression, clean-shaven or light stubble, wearing heavy ornate blackened-bronze and dark steel armor with beast-motif shoulder pauldrons, layered lamellar plates, a flowing deep-red cape draped from his shoulders and a crown-like bronze headdress with two long pheasant tail plumes. He stands in a commanding ready stance, body angled slightly toward the left side of the frame, holding his sky-piercer halberd (fangtian huaji): a long dark shaft topped with a long spear tip flanked by two crescent-shaped side blades with gold-bronze ornament. The entire warrior from top of headdress to soles of boots and the whole halberd are visible, centered, with generous empty margin on all sides. Background: perfectly flat, uniform solid bright green (#00FF00) chroma-key studio backdrop; no floor, no cast shadow, no horizon, no props, no text, no watermark, no border. Realistic skin, fabric, metal and leather materials, cinematic soft even lighting, sharp focus."
+    },
+    {
+      "file": "masters/clearing-background-master.png",
+      "subject": "Empty Huarong Road woodland clearing background",
+      "model": "gpt-image-2 (ChatGPT subscription, image_generate)",
+      "generatedAt": "2026-12-14",
+      "actualSize": [
+        1672,
+        941
+      ],
+      "bytes": 3211607,
+      "sha256": "f101fc8d1d72d3cfb63d8a38dfe147b38c914866688ff33c5ed756a8c4c45056",
+      "prompt": "Photorealistic live-action cinematic wide shot of an empty woodland clearing on Huarong Road, China, 200 AD, from a historical war film. Fixed slightly elevated side-on camera. Worn brown packed earth and dry dirt fill the lower two-thirds of the frame, forming a flat natural fighting ground. Along the rear edge of the clearing stand massive ancient tree trunks with gnarled exposed roots, dense tall green grass, ferns and undergrowth. Dappled sunlight filters through the leafy canopy from upper left, gentle haze and drifting dust motes in the air, warm late-afternoon light. Completely empty: no people, no animals, no horses, no weapons, no tents, no text, no watermark. 16:9 cinematic composition, natural realism, high detail."
+    }
+  ]
+}
