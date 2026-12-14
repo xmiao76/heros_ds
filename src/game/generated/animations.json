@@ -1,0 +1,2613 @@
+{
+ "guanYu": {
+  "slug": "guan-yu",
+  "frame": [
+   580,
+   520
+  ],
+  "anchor": [
+   290,
+   475
+  ],
+  "atlases": [
+   {
+    "key": "gy-0",
+    "image": "assets/fighters/gy-0.webp",
+    "json": "assets/fighters/gy-0.json"
+   },
+   {
+    "key": "gy-1",
+    "image": "assets/fighters/gy-1.webp",
+    "json": "assets/fighters/gy-1.json"
+   },
+   {
+    "key": "gy-2",
+    "image": "assets/fighters/gy-2.webp",
+    "json": "assets/fighters/gy-2.json"
+   },
+   {
+    "key": "gy-3",
+    "image": "assets/fighters/gy-3.webp",
+    "json": "assets/fighters/gy-3.json"
+   }
+  ],
+  "frameAtlas": {
+   "idle_00": "gy-0",
+   "idle_01": "gy-0",
+   "idle_02": "gy-0",
+   "idle_03": "gy-0",
+   "idle_04": "gy-0",
+   "idle_05": "gy-0",
+   "idle_06": "gy-0",
+   "idle_07": "gy-0",
+   "walk_00": "gy-0",
+   "walk_01": "gy-0",
+   "walk_02": "gy-0",
+   "walk_03": "gy-0",
+   "walk_04": "gy-0",
+   "walk_05": "gy-0",
+   "walk_06": "gy-0",
+   "walk_07": "gy-0",
+   "dash_00": "gy-0",
+   "dash_01": "gy-0",
+   "dash_02": "gy-0",
+   "dash_03": "gy-0",
+   "dash_04": "gy-0",
+   "rush_00": "gy-0",
+   "rush_01": "gy-0",
+   "rush_02": "gy-0",
+   "rush_03": "gy-0",
+   "rush_04": "gy-0",
+   "rush_05": "gy-0",
+   "rush_06": "gy-0",
+   "attack1_00": "gy-0",
+   "attack1_01": "gy-0",
+   "attack1_02": "gy-0",
+   "attack1_03": "gy-0",
+   "attack1_04": "gy-0",
+   "attack1_05": "gy-0",
+   "attack2_00": "gy-0",
+   "attack2_01": "gy-0",
+   "attack2_02": "gy-0",
+   "attack2_03": "gy-0",
+   "attack2_04": "gy-0",
+   "attack2_05": "gy-0",
+   "attack2_06": "gy-0",
+   "attack3_00": "gy-0",
+   "attack3_01": "gy-0",
+   "attack3_02": "gy-0",
+   "attack3_03": "gy-0",
+   "attack3_04": "gy-0",
+   "attack3_05": "gy-0",
+   "attack3_06": "gy-0",
+   "attack4_00": "gy-0",
+   "attack4_01": "gy-1",
+   "attack4_02": "gy-1",
+   "attack4_03": "gy-1",
+   "attack4_04": "gy-1",
+   "attack4_05": "gy-1",
+   "attack4_06": "gy-1",
+   "attack4_07": "gy-1",
+   "attack4_08": "gy-1",
+   "jump_00": "gy-1",
+   "jump_01": "gy-1",
+   "jump_02": "gy-1",
+   "jump_03": "gy-1",
+   "jump_kick_00": "gy-1",
+   "jump_kick_01": "gy-1",
+   "jump_kick_02": "gy-1",
+   "jump_kick_03": "gy-1",
+   "jump_kick_04": "gy-1",
+   "land_00": "gy-1",
+   "land_01": "gy-1",
+   "land_02": "gy-1",
+   "dragon_burst_00": "gy-1",
+   "dragon_burst_01": "gy-1",
+   "dragon_burst_02": "gy-1",
+   "dragon_burst_03": "gy-1",
+   "dragon_burst_04": "gy-1",
+   "dragon_burst_05": "gy-1",
+   "dragon_burst_06": "gy-1",
+   "dragon_burst_07": "gy-1",
+   "dragon_burst_08": "gy-1",
+   "dragon_burst_09": "gy-1",
+   "dragon_burst_10": "gy-1",
+   "dragon_burst_11": "gy-1",
+   "dragon_burst_12": "gy-1",
+   "dragon_burst_13": "gy-1",
+   "dragon_burst_14": "gy-1",
+   "dragon_burst_15": "gy-1",
+   "dragon_burst_16": "gy-1",
+   "dragon_burst_17": "gy-1",
+   "dragon_burst_18": "gy-1",
+   "dragon_burst_19": "gy-1",
+   "dragon_burst_20": "gy-1",
+   "dragon_burst_21": "gy-1",
+   "dragon_burst_22": "gy-1",
+   "dragon_burst_23": "gy-1",
+   "dragon_burst_24": "gy-1",
+   "dragon_burst_25": "gy-1",
+   "dragon_burst_26": "gy-1",
+   "dragon_burst_27": "gy-1",
+   "dragon_burst_28": "gy-1",
+   "dragon_burst_29": "gy-2",
+   "dragon_burst_30": "gy-2",
+   "dragon_burst_31": "gy-2",
+   "dragon_burst_32": "gy-2",
+   "dragon_burst_33": "gy-2",
+   "dragon_burst_34": "gy-2",
+   "dragon_burst_35": "gy-2",
+   "dragon_burst_36": "gy-2",
+   "dragon_burst_37": "gy-2",
+   "dragon_burst_38": "gy-2",
+   "dragon_burst_39": "gy-2",
+   "dragon_burst_40": "gy-2",
+   "hit_00": "gy-2",
+   "hit_01": "gy-2",
+   "hit_02": "gy-2",
+   "hit_03": "gy-2",
+   "hit_04": "gy-2",
+   "hit_05": "gy-2",
+   "knockdown_00": "gy-2",
+   "knockdown_01": "gy-2",
+   "knockdown_02": "gy-2",
+   "knockdown_03": "gy-2",
+   "knockdown_04": "gy-2",
+   "knockdown_05": "gy-2",
+   "knockdown_06": "gy-2",
+   "knockdown_07": "gy-2",
+   "getup_00": "gy-2",
+   "getup_01": "gy-2",
+   "getup_02": "gy-2",
+   "getup_03": "gy-2",
+   "getup_04": "gy-2",
+   "grabbed_00": "gy-2",
+   "grabbed_01": "gy-2",
+   "grabbed_02": "gy-2",
+   "grabbed_03": "gy-2",
+   "thrown_00": "gy-2",
+   "thrown_01": "gy-2",
+   "thrown_02": "gy-2",
+   "thrown_03": "gy-2",
+   "thrown_04": "gy-2",
+   "thrown_05": "gy-2",
+   "victory_00": "gy-2",
+   "victory_01": "gy-2",
+   "victory_02": "gy-2",
+   "victory_03": "gy-2",
+   "victory_04": "gy-2",
+   "victory_05": "gy-2",
+   "victory_06": "gy-2",
+   "victory_07": "gy-2",
+   "defeat_00": "gy-3",
+   "defeat_01": "gy-3",
+   "defeat_02": "gy-3",
+   "defeat_03": "gy-3",
+   "defeat_04": "gy-3",
+   "defeat_05": "gy-3",
+   "defeat_06": "gy-3",
+   "defeat_07": "gy-3"
+  },
+  "animations": {
+   "idle": {
+    "loop": true,
+    "totalTicks": 96,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "idle_00",
+      "tick": 0,
+      "ticks": 12
+     },
+     {
+      "key": "idle_01",
+      "tick": 12,
+      "ticks": 12
+     },
+     {
+      "key": "idle_02",
+      "tick": 24,
+      "ticks": 12
+     },
+     {
+      "key": "idle_03",
+      "tick": 36,
+      "ticks": 12
+     },
+     {
+      "key": "idle_04",
+      "tick": 48,
+      "ticks": 12
+     },
+     {
+      "key": "idle_05",
+      "tick": 60,
+      "ticks": 12
+     },
+     {
+      "key": "idle_06",
+      "tick": 72,
+      "ticks": 12
+     },
+     {
+      "key": "idle_07",
+      "tick": 84,
+      "ticks": 12
+     }
+    ],
+    "events": []
+   },
+   "walk": {
+    "loop": true,
+    "totalTicks": 40,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "walk_00",
+      "tick": 0,
+      "ticks": 5
+     },
+     {
+      "key": "walk_01",
+      "tick": 5,
+      "ticks": 5
+     },
+     {
+      "key": "walk_02",
+      "tick": 10,
+      "ticks": 5
+     },
+     {
+      "key": "walk_03",
+      "tick": 15,
+      "ticks": 5
+     },
+     {
+      "key": "walk_04",
+      "tick": 20,
+      "ticks": 5
+     },
+     {
+      "key": "walk_05",
+      "tick": 25,
+      "ticks": 5
+     },
+     {
+      "key": "walk_06",
+      "tick": 30,
+      "ticks": 5
+     },
+     {
+      "key": "walk_07",
+      "tick": 35,
+      "ticks": 5
+     }
+    ],
+    "events": [
+     {
+      "name": "step_a",
+      "tick": 10,
+      "frame": 2,
+      "ms": 167
+     },
+     {
+      "name": "step_b",
+      "tick": 30,
+      "frame": 6,
+      "ms": 500
+     }
+    ]
+   },
+   "dash": {
+    "loop": false,
+    "totalTicks": 14,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "dash_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "dash_01",
+      "tick": 3,
+      "ticks": 3
+     },
+     {
+      "key": "dash_02",
+      "tick": 6,
+      "ticks": 3
+     },
+     {
+      "key": "dash_03",
+      "tick": 9,
+      "ticks": 3
+     },
+     {
+      "key": "dash_04",
+      "tick": 12,
+      "ticks": 2
+     }
+    ],
+    "events": [
+     {
+      "name": "dash",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "rush": {
+    "loop": false,
+    "totalTicks": 30,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "rush_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "rush_01",
+      "tick": 3,
+      "ticks": 2
+     },
+     {
+      "key": "rush_02",
+      "tick": 5,
+      "ticks": 4
+     },
+     {
+      "key": "rush_03",
+      "tick": 9,
+      "ticks": 5
+     },
+     {
+      "key": "rush_04",
+      "tick": 14,
+      "ticks": 5
+     },
+     {
+      "key": "rush_05",
+      "tick": 19,
+      "ticks": 5
+     },
+     {
+      "key": "rush_06",
+      "tick": 24,
+      "ticks": 6
+     }
+    ],
+    "events": [
+     {
+      "name": "contact",
+      "tick": 4,
+      "frame": 1,
+      "ms": 67
+     },
+     {
+      "name": "whoosh",
+      "tick": 4,
+      "frame": 1,
+      "ms": 67
+     }
+    ]
+   },
+   "attack1": {
+    "loop": false,
+    "totalTicks": 22,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "attack1_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "attack1_01",
+      "tick": 3,
+      "ticks": 3
+     },
+     {
+      "key": "attack1_02",
+      "tick": 6,
+      "ticks": 4
+     },
+     {
+      "key": "attack1_03",
+      "tick": 10,
+      "ticks": 5
+     },
+     {
+      "key": "attack1_04",
+      "tick": 15,
+      "ticks": 4
+     },
+     {
+      "key": "attack1_05",
+      "tick": 19,
+      "ticks": 3
+     }
+    ],
+    "events": [
+     {
+      "name": "contact",
+      "tick": 6,
+      "frame": 2,
+      "ms": 100
+     },
+     {
+      "name": "whoosh",
+      "tick": 4,
+      "frame": 1,
+      "ms": 67
+     }
+    ]
+   },
+   "attack2": {
+    "loop": false,
+    "totalTicks": 24,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "attack2_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "attack2_01",
+      "tick": 3,
+      "ticks": 2
+     },
+     {
+      "key": "attack2_02",
+      "tick": 5,
+      "ticks": 2
+     },
+     {
+      "key": "attack2_03",
+      "tick": 7,
+      "ticks": 3
+     },
+     {
+      "key": "attack2_04",
+      "tick": 10,
+      "ticks": 5
+     },
+     {
+      "key": "attack2_05",
+      "tick": 15,
+      "ticks": 5
+     },
+     {
+      "key": "attack2_06",
+      "tick": 20,
+      "ticks": 4
+     }
+    ],
+    "events": [
+     {
+      "name": "contact",
+      "tick": 7,
+      "frame": 3,
+      "ms": 117
+     },
+     {
+      "name": "whoosh",
+      "tick": 4,
+      "frame": 1,
+      "ms": 67
+     }
+    ]
+   },
+   "attack3": {
+    "loop": false,
+    "totalTicks": 28,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "attack3_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "attack3_01",
+      "tick": 3,
+      "ticks": 3
+     },
+     {
+      "key": "attack3_02",
+      "tick": 6,
+      "ticks": 3
+     },
+     {
+      "key": "attack3_03",
+      "tick": 9,
+      "ticks": 3
+     },
+     {
+      "key": "attack3_04",
+      "tick": 12,
+      "ticks": 5
+     },
+     {
+      "key": "attack3_05",
+      "tick": 17,
+      "ticks": 6
+     },
+     {
+      "key": "attack3_06",
+      "tick": 23,
+      "ticks": 5
+     }
+    ],
+    "events": [
+     {
+      "name": "contact",
+      "tick": 9,
+      "frame": 3,
+      "ms": 150
+     },
+     {
+      "name": "whoosh",
+      "tick": 6,
+      "frame": 2,
+      "ms": 100
+     }
+    ]
+   },
+   "attack4": {
+    "loop": false,
+    "totalTicks": 38,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "attack4_00",
+      "tick": 0,
+      "ticks": 4
+     },
+     {
+      "key": "attack4_01",
+      "tick": 4,
+      "ticks": 4
+     },
+     {
+      "key": "attack4_02",
+      "tick": 8,
+      "ticks": 3
+     },
+     {
+      "key": "attack4_03",
+      "tick": 11,
+      "ticks": 2
+     },
+     {
+      "key": "attack4_04",
+      "tick": 13,
+      "ticks": 4
+     },
+     {
+      "key": "attack4_05",
+      "tick": 17,
+      "ticks": 5
+     },
+     {
+      "key": "attack4_06",
+      "tick": 22,
+      "ticks": 6
+     },
+     {
+      "key": "attack4_07",
+      "tick": 28,
+      "ticks": 5
+     },
+     {
+      "key": "attack4_08",
+      "tick": 33,
+      "ticks": 5
+     }
+    ],
+    "events": [
+     {
+      "name": "contact",
+      "tick": 13,
+      "frame": 4,
+      "ms": 217
+     },
+     {
+      "name": "whoosh",
+      "tick": 10,
+      "frame": 2,
+      "ms": 167
+     }
+    ]
+   },
+   "jump": {
+    "loop": true,
+    "totalTicks": 16,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "jump_00",
+      "tick": 0,
+      "ticks": 4
+     },
+     {
+      "key": "jump_01",
+      "tick": 4,
+      "ticks": 4
+     },
+     {
+      "key": "jump_02",
+      "tick": 8,
+      "ticks": 4
+     },
+     {
+      "key": "jump_03",
+      "tick": 12,
+      "ticks": 4
+     }
+    ],
+    "events": [
+     {
+      "name": "jump",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "jump_kick": {
+    "loop": false,
+    "totalTicks": 14,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "jump_kick_00",
+      "tick": 0,
+      "ticks": 2
+     },
+     {
+      "key": "jump_kick_01",
+      "tick": 2,
+      "ticks": 3
+     },
+     {
+      "key": "jump_kick_02",
+      "tick": 5,
+      "ticks": 4
+     },
+     {
+      "key": "jump_kick_03",
+      "tick": 9,
+      "ticks": 3
+     },
+     {
+      "key": "jump_kick_04",
+      "tick": 12,
+      "ticks": 2
+     }
+    ],
+    "events": [
+     {
+      "name": "contact",
+      "tick": 2,
+      "frame": 1,
+      "ms": 33
+     },
+     {
+      "name": "whoosh",
+      "tick": 2,
+      "frame": 1,
+      "ms": 33
+     }
+    ]
+   },
+   "land": {
+    "loop": false,
+    "totalTicks": 7,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "land_00",
+      "tick": 0,
+      "ticks": 2
+     },
+     {
+      "key": "land_01",
+      "tick": 2,
+      "ticks": 2
+     },
+     {
+      "key": "land_02",
+      "tick": 4,
+      "ticks": 3
+     }
+    ],
+    "events": [
+     {
+      "name": "land",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "dragon_burst": {
+    "loop": false,
+    "totalTicks": 46,
+    "source": "muse-video",
+    "frames": [
+     {
+      "key": "dragon_burst_00",
+      "tick": 0,
+      "ticks": 2
+     },
+     {
+      "key": "dragon_burst_01",
+      "tick": 2,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_02",
+      "tick": 3,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_03",
+      "tick": 4,
+      "ticks": 2
+     },
+     {
+      "key": "dragon_burst_04",
+      "tick": 6,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_05",
+      "tick": 7,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_06",
+      "tick": 8,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_07",
+      "tick": 9,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_08",
+      "tick": 10,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_09",
+      "tick": 11,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_10",
+      "tick": 12,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_11",
+      "tick": 13,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_12",
+      "tick": 14,
+      "ticks": 2
+     },
+     {
+      "key": "dragon_burst_13",
+      "tick": 16,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_14",
+      "tick": 17,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_15",
+      "tick": 18,
+      "ticks": 2
+     },
+     {
+      "key": "dragon_burst_16",
+      "tick": 20,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_17",
+      "tick": 21,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_18",
+      "tick": 22,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_19",
+      "tick": 23,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_20",
+      "tick": 24,
+      "ticks": 2
+     },
+     {
+      "key": "dragon_burst_21",
+      "tick": 26,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_22",
+      "tick": 27,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_23",
+      "tick": 28,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_24",
+      "tick": 29,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_25",
+      "tick": 30,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_26",
+      "tick": 31,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_27",
+      "tick": 32,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_28",
+      "tick": 33,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_29",
+      "tick": 34,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_30",
+      "tick": 35,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_31",
+      "tick": 36,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_32",
+      "tick": 37,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_33",
+      "tick": 38,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_34",
+      "tick": 39,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_35",
+      "tick": 40,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_36",
+      "tick": 41,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_37",
+      "tick": 42,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_38",
+      "tick": 43,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_39",
+      "tick": 44,
+      "ticks": 1
+     },
+     {
+      "key": "dragon_burst_40",
+      "tick": 45,
+      "ticks": 1
+     }
+    ],
+    "events": [
+     {
+      "name": "burst",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     },
+     {
+      "name": "contact",
+      "tick": 18,
+      "frame": 15,
+      "ms": 300
+     },
+     {
+      "name": "whoosh",
+      "tick": 11,
+      "frame": 9,
+      "ms": 183
+     }
+    ]
+   },
+   "hit": {
+    "loop": false,
+    "totalTicks": 22,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "hit_00",
+      "tick": 0,
+      "ticks": 2
+     },
+     {
+      "key": "hit_01",
+      "tick": 2,
+      "ticks": 3
+     },
+     {
+      "key": "hit_02",
+      "tick": 5,
+      "ticks": 4
+     },
+     {
+      "key": "hit_03",
+      "tick": 9,
+      "ticks": 5
+     },
+     {
+      "key": "hit_04",
+      "tick": 14,
+      "ticks": 4
+     },
+     {
+      "key": "hit_05",
+      "tick": 18,
+      "ticks": 4
+     }
+    ],
+    "events": [
+     {
+      "name": "hit",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "knockdown": {
+    "loop": false,
+    "totalTicks": 40,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "knockdown_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "knockdown_01",
+      "tick": 3,
+      "ticks": 3
+     },
+     {
+      "key": "knockdown_02",
+      "tick": 6,
+      "ticks": 3
+     },
+     {
+      "key": "knockdown_03",
+      "tick": 9,
+      "ticks": 3
+     },
+     {
+      "key": "knockdown_04",
+      "tick": 12,
+      "ticks": 4
+     },
+     {
+      "key": "knockdown_05",
+      "tick": 16,
+      "ticks": 8
+     },
+     {
+      "key": "knockdown_06",
+      "tick": 24,
+      "ticks": 8
+     },
+     {
+      "key": "knockdown_07",
+      "tick": 32,
+      "ticks": 8
+     }
+    ],
+    "events": [
+     {
+      "name": "land",
+      "tick": 12,
+      "frame": 4,
+      "ms": 200
+     }
+    ]
+   },
+   "getup": {
+    "loop": false,
+    "totalTicks": 18,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "getup_00",
+      "tick": 0,
+      "ticks": 4
+     },
+     {
+      "key": "getup_01",
+      "tick": 4,
+      "ticks": 4
+     },
+     {
+      "key": "getup_02",
+      "tick": 8,
+      "ticks": 4
+     },
+     {
+      "key": "getup_03",
+      "tick": 12,
+      "ticks": 3
+     },
+     {
+      "key": "getup_04",
+      "tick": 15,
+      "ticks": 3
+     }
+    ],
+    "events": [
+     {
+      "name": "getup",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "grabbed": {
+    "loop": true,
+    "totalTicks": 20,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "grabbed_00",
+      "tick": 0,
+      "ticks": 5
+     },
+     {
+      "key": "grabbed_01",
+      "tick": 5,
+      "ticks": 5
+     },
+     {
+      "key": "grabbed_02",
+      "tick": 10,
+      "ticks": 5
+     },
+     {
+      "key": "grabbed_03",
+      "tick": 15,
+      "ticks": 5
+     }
+    ],
+    "events": []
+   },
+   "thrown": {
+    "loop": false,
+    "totalTicks": 24,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "thrown_00",
+      "tick": 0,
+      "ticks": 4
+     },
+     {
+      "key": "thrown_01",
+      "tick": 4,
+      "ticks": 4
+     },
+     {
+      "key": "thrown_02",
+      "tick": 8,
+      "ticks": 4
+     },
+     {
+      "key": "thrown_03",
+      "tick": 12,
+      "ticks": 4
+     },
+     {
+      "key": "thrown_04",
+      "tick": 16,
+      "ticks": 4
+     },
+     {
+      "key": "thrown_05",
+      "tick": 20,
+      "ticks": 4
+     }
+    ],
+    "events": [
+     {
+      "name": "release",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "victory": {
+    "loop": true,
+    "totalTicks": 60,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "victory_00",
+      "tick": 0,
+      "ticks": 8
+     },
+     {
+      "key": "victory_01",
+      "tick": 8,
+      "ticks": 7
+     },
+     {
+      "key": "victory_02",
+      "tick": 15,
+      "ticks": 7
+     },
+     {
+      "key": "victory_03",
+      "tick": 22,
+      "ticks": 8
+     },
+     {
+      "key": "victory_04",
+      "tick": 30,
+      "ticks": 8
+     },
+     {
+      "key": "victory_05",
+      "tick": 38,
+      "ticks": 7
+     },
+     {
+      "key": "victory_06",
+      "tick": 45,
+      "ticks": 7
+     },
+     {
+      "key": "victory_07",
+      "tick": 52,
+      "ticks": 8
+     }
+    ],
+    "events": []
+   },
+   "defeat": {
+    "loop": true,
+    "totalTicks": 60,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "defeat_00",
+      "tick": 0,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_01",
+      "tick": 8,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_02",
+      "tick": 16,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_03",
+      "tick": 24,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_04",
+      "tick": 32,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_05",
+      "tick": 40,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_06",
+      "tick": 48,
+      "ticks": 6
+     },
+     {
+      "key": "defeat_07",
+      "tick": 54,
+      "ticks": 6
+     }
+    ],
+    "events": []
+   }
+  }
+ },
+ "luBu": {
+  "slug": "lu-bu",
+  "frame": [
+   660,
+   560
+  ],
+  "anchor": [
+   330,
+   522
+  ],
+  "atlases": [
+   {
+    "key": "lb-0",
+    "image": "assets/fighters/lb-0.webp",
+    "json": "assets/fighters/lb-0.json"
+   },
+   {
+    "key": "lb-1",
+    "image": "assets/fighters/lb-1.webp",
+    "json": "assets/fighters/lb-1.json"
+   },
+   {
+    "key": "lb-2",
+    "image": "assets/fighters/lb-2.webp",
+    "json": "assets/fighters/lb-2.json"
+   },
+   {
+    "key": "lb-3",
+    "image": "assets/fighters/lb-3.webp",
+    "json": "assets/fighters/lb-3.json"
+   }
+  ],
+  "frameAtlas": {
+   "idle_00": "lb-0",
+   "idle_01": "lb-0",
+   "idle_02": "lb-0",
+   "idle_03": "lb-0",
+   "idle_04": "lb-0",
+   "idle_05": "lb-0",
+   "idle_06": "lb-0",
+   "idle_07": "lb-0",
+   "walk_00": "lb-0",
+   "walk_01": "lb-0",
+   "walk_02": "lb-0",
+   "walk_03": "lb-0",
+   "walk_04": "lb-0",
+   "walk_05": "lb-0",
+   "walk_06": "lb-0",
+   "walk_07": "lb-0",
+   "guard_00": "lb-0",
+   "guard_01": "lb-0",
+   "guard_02": "lb-0",
+   "guard_03": "lb-0",
+   "guard_04": "lb-0",
+   "guard_05": "lb-0",
+   "guard_06": "lb-0",
+   "guard_07": "lb-0",
+   "broad_swing_00": "lb-0",
+   "broad_swing_01": "lb-0",
+   "broad_swing_02": "lb-0",
+   "broad_swing_03": "lb-0",
+   "broad_swing_04": "lb-0",
+   "broad_swing_05": "lb-0",
+   "broad_swing_06": "lb-0",
+   "broad_swing_07": "lb-0",
+   "broad_swing_08": "lb-0",
+   "broad_swing_09": "lb-0",
+   "broad_swing_10": "lb-0",
+   "broad_swing_11": "lb-0",
+   "broad_swing_12": "lb-0",
+   "broad_swing_13": "lb-0",
+   "broad_swing_14": "lb-0",
+   "broad_swing_15": "lb-0",
+   "broad_swing_16": "lb-0",
+   "broad_swing_17": "lb-0",
+   "broad_swing_18": "lb-1",
+   "broad_swing_19": "lb-1",
+   "broad_swing_20": "lb-1",
+   "broad_swing_21": "lb-1",
+   "broad_swing_22": "lb-1",
+   "broad_swing_23": "lb-1",
+   "broad_swing_24": "lb-1",
+   "broad_swing_25": "lb-1",
+   "broad_swing_26": "lb-1",
+   "broad_swing_27": "lb-1",
+   "broad_swing_28": "lb-1",
+   "broad_swing_29": "lb-1",
+   "broad_swing_30": "lb-1",
+   "broad_swing_31": "lb-1",
+   "broad_swing_32": "lb-1",
+   "broad_swing_33": "lb-1",
+   "broad_swing_34": "lb-1",
+   "broad_swing_35": "lb-1",
+   "broad_swing_36": "lb-1",
+   "broad_swing_37": "lb-1",
+   "rush_windup_00": "lb-1",
+   "rush_windup_01": "lb-1",
+   "rush_windup_02": "lb-1",
+   "rush_windup_03": "lb-1",
+   "rush_windup_04": "lb-1",
+   "rush_windup_05": "lb-1",
+   "rush_windup_06": "lb-1",
+   "rush_move_00": "lb-1",
+   "rush_move_01": "lb-1",
+   "rush_move_02": "lb-1",
+   "rush_move_03": "lb-1",
+   "rush_recover_00": "lb-1",
+   "rush_recover_01": "lb-1",
+   "rush_recover_02": "lb-1",
+   "rush_recover_03": "lb-1",
+   "rush_recover_04": "lb-1",
+   "rush_recover_05": "lb-1",
+   "rush_recover_06": "lb-1",
+   "rush_recover_07": "lb-1",
+   "grab_windup_00": "lb-1",
+   "grab_windup_01": "lb-1",
+   "grab_windup_02": "lb-1",
+   "grab_windup_03": "lb-2",
+   "grab_windup_04": "lb-2",
+   "grab_windup_05": "lb-2",
+   "grab_windup_06": "lb-2",
+   "grab_hold_00": "lb-2",
+   "grab_hold_01": "lb-2",
+   "grab_hold_02": "lb-2",
+   "grab_hold_03": "lb-2",
+   "grab_hold_04": "lb-2",
+   "throw_recover_00": "lb-2",
+   "throw_recover_01": "lb-2",
+   "throw_recover_02": "lb-2",
+   "throw_recover_03": "lb-2",
+   "throw_recover_04": "lb-2",
+   "throw_recover_05": "lb-2",
+   "throw_recover_06": "lb-2",
+   "grab_recover_00": "lb-2",
+   "grab_recover_01": "lb-2",
+   "grab_recover_02": "lb-2",
+   "grab_recover_03": "lb-2",
+   "grab_recover_04": "lb-2",
+   "grab_recover_05": "lb-2",
+   "spin_windup_00": "lb-2",
+   "spin_windup_01": "lb-2",
+   "spin_windup_02": "lb-2",
+   "spin_windup_03": "lb-2",
+   "spin_windup_04": "lb-2",
+   "spin_windup_05": "lb-2",
+   "spin_active_00": "lb-2",
+   "spin_active_01": "lb-2",
+   "spin_active_02": "lb-2",
+   "spin_active_03": "lb-2",
+   "spin_active_04": "lb-2",
+   "spin_active_05": "lb-2",
+   "spin_active_06": "lb-2",
+   "spin_recover_00": "lb-2",
+   "spin_recover_01": "lb-2",
+   "spin_recover_02": "lb-2",
+   "spin_recover_03": "lb-2",
+   "spin_recover_04": "lb-2",
+   "spin_recover_05": "lb-2",
+   "spin_recover_06": "lb-2",
+   "spin_recover_07": "lb-3",
+   "hit_00": "lb-3",
+   "hit_01": "lb-3",
+   "hit_02": "lb-3",
+   "hit_03": "lb-3",
+   "hit_04": "lb-3",
+   "knockdown_00": "lb-3",
+   "knockdown_01": "lb-3",
+   "knockdown_02": "lb-3",
+   "knockdown_03": "lb-3",
+   "knockdown_04": "lb-3",
+   "knockdown_05": "lb-3",
+   "knockdown_06": "lb-3",
+   "knockdown_07": "lb-3",
+   "getup_00": "lb-3",
+   "getup_01": "lb-3",
+   "getup_02": "lb-3",
+   "getup_03": "lb-3",
+   "getup_04": "lb-3",
+   "phase_shift_00": "lb-3",
+   "phase_shift_01": "lb-3",
+   "phase_shift_02": "lb-3",
+   "phase_shift_03": "lb-3",
+   "phase_shift_04": "lb-3",
+   "phase_shift_05": "lb-3",
+   "phase_shift_06": "lb-3",
+   "victory_00": "lb-3",
+   "victory_01": "lb-3",
+   "victory_02": "lb-3",
+   "victory_03": "lb-3",
+   "victory_04": "lb-3",
+   "victory_05": "lb-3",
+   "victory_06": "lb-3",
+   "victory_07": "lb-3",
+   "defeat_00": "lb-3",
+   "defeat_01": "lb-3",
+   "defeat_02": "lb-3",
+   "defeat_03": "lb-3",
+   "defeat_04": "lb-3",
+   "defeat_05": "lb-3",
+   "defeat_06": "lb-3",
+   "defeat_07": "lb-3"
+  },
+  "animations": {
+   "idle": {
+    "loop": true,
+    "totalTicks": 64,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "idle_00",
+      "tick": 0,
+      "ticks": 8
+     },
+     {
+      "key": "idle_01",
+      "tick": 8,
+      "ticks": 8
+     },
+     {
+      "key": "idle_02",
+      "tick": 16,
+      "ticks": 8
+     },
+     {
+      "key": "idle_03",
+      "tick": 24,
+      "ticks": 8
+     },
+     {
+      "key": "idle_04",
+      "tick": 32,
+      "ticks": 8
+     },
+     {
+      "key": "idle_05",
+      "tick": 40,
+      "ticks": 8
+     },
+     {
+      "key": "idle_06",
+      "tick": 48,
+      "ticks": 8
+     },
+     {
+      "key": "idle_07",
+      "tick": 56,
+      "ticks": 8
+     }
+    ],
+    "events": []
+   },
+   "walk": {
+    "loop": true,
+    "totalTicks": 48,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "walk_00",
+      "tick": 0,
+      "ticks": 6
+     },
+     {
+      "key": "walk_01",
+      "tick": 6,
+      "ticks": 6
+     },
+     {
+      "key": "walk_02",
+      "tick": 12,
+      "ticks": 6
+     },
+     {
+      "key": "walk_03",
+      "tick": 18,
+      "ticks": 6
+     },
+     {
+      "key": "walk_04",
+      "tick": 24,
+      "ticks": 6
+     },
+     {
+      "key": "walk_05",
+      "tick": 30,
+      "ticks": 6
+     },
+     {
+      "key": "walk_06",
+      "tick": 36,
+      "ticks": 6
+     },
+     {
+      "key": "walk_07",
+      "tick": 42,
+      "ticks": 6
+     }
+    ],
+    "events": [
+     {
+      "name": "step_a",
+      "tick": 14,
+      "frame": 2,
+      "ms": 233
+     },
+     {
+      "name": "step_b",
+      "tick": 38,
+      "frame": 6,
+      "ms": 633
+     }
+    ]
+   },
+   "guard": {
+    "loop": false,
+    "totalTicks": 62,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "guard_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "guard_01",
+      "tick": 3,
+      "ticks": 3
+     },
+     {
+      "key": "guard_02",
+      "tick": 6,
+      "ticks": 14
+     },
+     {
+      "key": "guard_03",
+      "tick": 20,
+      "ticks": 14
+     },
+     {
+      "key": "guard_04",
+      "tick": 34,
+      "ticks": 12
+     },
+     {
+      "key": "guard_05",
+      "tick": 46,
+      "ticks": 2
+     },
+     {
+      "key": "guard_06",
+      "tick": 48,
+      "ticks": 6
+     },
+     {
+      "key": "guard_07",
+      "tick": 54,
+      "ticks": 8
+     }
+    ],
+    "events": [
+     {
+      "name": "guard_up",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     },
+     {
+      "name": "guard_down",
+      "tick": 48,
+      "frame": 6,
+      "ms": 800
+     }
+    ]
+   },
+   "broad_swing": {
+    "loop": false,
+    "totalTicks": 84,
+    "source": "muse-video",
+    "frames": [
+     {
+      "key": "broad_swing_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "broad_swing_01",
+      "tick": 3,
+      "ticks": 3
+     },
+     {
+      "key": "broad_swing_02",
+      "tick": 6,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_03",
+      "tick": 8,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_04",
+      "tick": 10,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_05",
+      "tick": 12,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_06",
+      "tick": 14,
+      "ticks": 3
+     },
+     {
+      "key": "broad_swing_07",
+      "tick": 17,
+      "ticks": 3
+     },
+     {
+      "key": "broad_swing_08",
+      "tick": 20,
+      "ticks": 3
+     },
+     {
+      "key": "broad_swing_09",
+      "tick": 23,
+      "ticks": 3
+     },
+     {
+      "key": "broad_swing_10",
+      "tick": 26,
+      "ticks": 3
+     },
+     {
+      "key": "broad_swing_11",
+      "tick": 29,
+      "ticks": 3
+     },
+     {
+      "key": "broad_swing_12",
+      "tick": 32,
+      "ticks": 3
+     },
+     {
+      "key": "broad_swing_13",
+      "tick": 35,
+      "ticks": 4
+     },
+     {
+      "key": "broad_swing_14",
+      "tick": 39,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_15",
+      "tick": 41,
+      "ticks": 1
+     },
+     {
+      "key": "broad_swing_16",
+      "tick": 42,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_17",
+      "tick": 44,
+      "ticks": 3
+     },
+     {
+      "key": "broad_swing_18",
+      "tick": 47,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_19",
+      "tick": 49,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_20",
+      "tick": 51,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_21",
+      "tick": 53,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_22",
+      "tick": 55,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_23",
+      "tick": 57,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_24",
+      "tick": 59,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_25",
+      "tick": 61,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_26",
+      "tick": 63,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_27",
+      "tick": 65,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_28",
+      "tick": 67,
+      "ticks": 3
+     },
+     {
+      "key": "broad_swing_29",
+      "tick": 70,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_30",
+      "tick": 72,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_31",
+      "tick": 74,
+      "ticks": 1
+     },
+     {
+      "key": "broad_swing_32",
+      "tick": 75,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_33",
+      "tick": 77,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_34",
+      "tick": 79,
+      "ticks": 1
+     },
+     {
+      "key": "broad_swing_35",
+      "tick": 80,
+      "ticks": 2
+     },
+     {
+      "key": "broad_swing_36",
+      "tick": 82,
+      "ticks": 1
+     },
+     {
+      "key": "broad_swing_37",
+      "tick": 83,
+      "ticks": 1
+     }
+    ],
+    "events": [
+     {
+      "name": "contact",
+      "tick": 42,
+      "frame": 16,
+      "ms": 700
+     },
+     {
+      "name": "whoosh",
+      "tick": 40,
+      "frame": 14,
+      "ms": 667
+     },
+     {
+      "name": "land",
+      "tick": 46,
+      "frame": 17,
+      "ms": 767
+     }
+    ]
+   },
+   "rush_windup": {
+    "loop": false,
+    "totalTicks": 40,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "rush_windup_00",
+      "tick": 0,
+      "ticks": 6
+     },
+     {
+      "key": "rush_windup_01",
+      "tick": 6,
+      "ticks": 8
+     },
+     {
+      "key": "rush_windup_02",
+      "tick": 14,
+      "ticks": 8
+     },
+     {
+      "key": "rush_windup_03",
+      "tick": 22,
+      "ticks": 8
+     },
+     {
+      "key": "rush_windup_04",
+      "tick": 30,
+      "ticks": 6
+     },
+     {
+      "key": "rush_windup_05",
+      "tick": 36,
+      "ticks": 3
+     },
+     {
+      "key": "rush_windup_06",
+      "tick": 39,
+      "ticks": 1
+     }
+    ],
+    "events": [
+     {
+      "name": "warn",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "rush_move": {
+    "loop": true,
+    "totalTicks": 12,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "rush_move_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "rush_move_01",
+      "tick": 3,
+      "ticks": 3
+     },
+     {
+      "key": "rush_move_02",
+      "tick": 6,
+      "ticks": 3
+     },
+     {
+      "key": "rush_move_03",
+      "tick": 9,
+      "ticks": 3
+     }
+    ],
+    "events": []
+   },
+   "rush_recover": {
+    "loop": false,
+    "totalTicks": 46,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "rush_recover_00",
+      "tick": 0,
+      "ticks": 4
+     },
+     {
+      "key": "rush_recover_01",
+      "tick": 4,
+      "ticks": 5
+     },
+     {
+      "key": "rush_recover_02",
+      "tick": 9,
+      "ticks": 5
+     },
+     {
+      "key": "rush_recover_03",
+      "tick": 14,
+      "ticks": 6
+     },
+     {
+      "key": "rush_recover_04",
+      "tick": 20,
+      "ticks": 8
+     },
+     {
+      "key": "rush_recover_05",
+      "tick": 28,
+      "ticks": 8
+     },
+     {
+      "key": "rush_recover_06",
+      "tick": 36,
+      "ticks": 6
+     },
+     {
+      "key": "rush_recover_07",
+      "tick": 42,
+      "ticks": 4
+     }
+    ],
+    "events": [
+     {
+      "name": "recover",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "grab_windup": {
+    "loop": false,
+    "totalTicks": 36,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "grab_windup_00",
+      "tick": 0,
+      "ticks": 6
+     },
+     {
+      "key": "grab_windup_01",
+      "tick": 6,
+      "ticks": 6
+     },
+     {
+      "key": "grab_windup_02",
+      "tick": 12,
+      "ticks": 8
+     },
+     {
+      "key": "grab_windup_03",
+      "tick": 20,
+      "ticks": 7
+     },
+     {
+      "key": "grab_windup_04",
+      "tick": 27,
+      "ticks": 6
+     },
+     {
+      "key": "grab_windup_05",
+      "tick": 33,
+      "ticks": 3
+     },
+     {
+      "key": "grab_windup_06",
+      "tick": 36,
+      "ticks": 0
+     }
+    ],
+    "events": [
+     {
+      "name": "warn",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "grab_hold": {
+    "loop": false,
+    "totalTicks": 24,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "grab_hold_00",
+      "tick": 0,
+      "ticks": 5
+     },
+     {
+      "key": "grab_hold_01",
+      "tick": 5,
+      "ticks": 5
+     },
+     {
+      "key": "grab_hold_02",
+      "tick": 10,
+      "ticks": 5
+     },
+     {
+      "key": "grab_hold_03",
+      "tick": 15,
+      "ticks": 5
+     },
+     {
+      "key": "grab_hold_04",
+      "tick": 20,
+      "ticks": 4
+     }
+    ],
+    "events": []
+   },
+   "throw_recover": {
+    "loop": false,
+    "totalTicks": 34,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "throw_recover_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "throw_recover_01",
+      "tick": 3,
+      "ticks": 3
+     },
+     {
+      "key": "throw_recover_02",
+      "tick": 6,
+      "ticks": 4
+     },
+     {
+      "key": "throw_recover_03",
+      "tick": 10,
+      "ticks": 5
+     },
+     {
+      "key": "throw_recover_04",
+      "tick": 15,
+      "ticks": 6
+     },
+     {
+      "key": "throw_recover_05",
+      "tick": 21,
+      "ticks": 7
+     },
+     {
+      "key": "throw_recover_06",
+      "tick": 28,
+      "ticks": 6
+     }
+    ],
+    "events": [
+     {
+      "name": "release",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "grab_recover": {
+    "loop": false,
+    "totalTicks": 34,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "grab_recover_00",
+      "tick": 0,
+      "ticks": 5
+     },
+     {
+      "key": "grab_recover_01",
+      "tick": 5,
+      "ticks": 5
+     },
+     {
+      "key": "grab_recover_02",
+      "tick": 10,
+      "ticks": 6
+     },
+     {
+      "key": "grab_recover_03",
+      "tick": 16,
+      "ticks": 6
+     },
+     {
+      "key": "grab_recover_04",
+      "tick": 22,
+      "ticks": 6
+     },
+     {
+      "key": "grab_recover_05",
+      "tick": 28,
+      "ticks": 6
+     }
+    ],
+    "events": []
+   },
+   "spin_windup": {
+    "loop": false,
+    "totalTicks": 34,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "spin_windup_00",
+      "tick": 0,
+      "ticks": 6
+     },
+     {
+      "key": "spin_windup_01",
+      "tick": 6,
+      "ticks": 7
+     },
+     {
+      "key": "spin_windup_02",
+      "tick": 13,
+      "ticks": 7
+     },
+     {
+      "key": "spin_windup_03",
+      "tick": 20,
+      "ticks": 7
+     },
+     {
+      "key": "spin_windup_04",
+      "tick": 27,
+      "ticks": 5
+     },
+     {
+      "key": "spin_windup_05",
+      "tick": 32,
+      "ticks": 2
+     }
+    ],
+    "events": [
+     {
+      "name": "warn",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "spin_active": {
+    "loop": false,
+    "totalTicks": 20,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "spin_active_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "spin_active_01",
+      "tick": 3,
+      "ticks": 3
+     },
+     {
+      "key": "spin_active_02",
+      "tick": 6,
+      "ticks": 3
+     },
+     {
+      "key": "spin_active_03",
+      "tick": 9,
+      "ticks": 3
+     },
+     {
+      "key": "spin_active_04",
+      "tick": 12,
+      "ticks": 3
+     },
+     {
+      "key": "spin_active_05",
+      "tick": 15,
+      "ticks": 3
+     },
+     {
+      "key": "spin_active_06",
+      "tick": 18,
+      "ticks": 2
+     }
+    ],
+    "events": [
+     {
+      "name": "contact",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     },
+     {
+      "name": "whoosh",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "spin_recover": {
+    "loop": false,
+    "totalTicks": 56,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "spin_recover_00",
+      "tick": 0,
+      "ticks": 6
+     },
+     {
+      "key": "spin_recover_01",
+      "tick": 6,
+      "ticks": 6
+     },
+     {
+      "key": "spin_recover_02",
+      "tick": 12,
+      "ticks": 7
+     },
+     {
+      "key": "spin_recover_03",
+      "tick": 19,
+      "ticks": 7
+     },
+     {
+      "key": "spin_recover_04",
+      "tick": 26,
+      "ticks": 8
+     },
+     {
+      "key": "spin_recover_05",
+      "tick": 34,
+      "ticks": 8
+     },
+     {
+      "key": "spin_recover_06",
+      "tick": 42,
+      "ticks": 7
+     },
+     {
+      "key": "spin_recover_07",
+      "tick": 49,
+      "ticks": 7
+     }
+    ],
+    "events": [
+     {
+      "name": "recover",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "hit": {
+    "loop": false,
+    "totalTicks": 16,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "hit_00",
+      "tick": 0,
+      "ticks": 2
+     },
+     {
+      "key": "hit_01",
+      "tick": 2,
+      "ticks": 3
+     },
+     {
+      "key": "hit_02",
+      "tick": 5,
+      "ticks": 4
+     },
+     {
+      "key": "hit_03",
+      "tick": 9,
+      "ticks": 4
+     },
+     {
+      "key": "hit_04",
+      "tick": 13,
+      "ticks": 3
+     }
+    ],
+    "events": [
+     {
+      "name": "hit",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "knockdown": {
+    "loop": false,
+    "totalTicks": 44,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "knockdown_00",
+      "tick": 0,
+      "ticks": 3
+     },
+     {
+      "key": "knockdown_01",
+      "tick": 3,
+      "ticks": 3
+     },
+     {
+      "key": "knockdown_02",
+      "tick": 6,
+      "ticks": 3
+     },
+     {
+      "key": "knockdown_03",
+      "tick": 9,
+      "ticks": 4
+     },
+     {
+      "key": "knockdown_04",
+      "tick": 13,
+      "ticks": 5
+     },
+     {
+      "key": "knockdown_05",
+      "tick": 18,
+      "ticks": 9
+     },
+     {
+      "key": "knockdown_06",
+      "tick": 27,
+      "ticks": 9
+     },
+     {
+      "key": "knockdown_07",
+      "tick": 36,
+      "ticks": 8
+     }
+    ],
+    "events": [
+     {
+      "name": "land",
+      "tick": 13,
+      "frame": 4,
+      "ms": 217
+     }
+    ]
+   },
+   "getup": {
+    "loop": false,
+    "totalTicks": 18,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "getup_00",
+      "tick": 0,
+      "ticks": 4
+     },
+     {
+      "key": "getup_01",
+      "tick": 4,
+      "ticks": 4
+     },
+     {
+      "key": "getup_02",
+      "tick": 8,
+      "ticks": 4
+     },
+     {
+      "key": "getup_03",
+      "tick": 12,
+      "ticks": 3
+     },
+     {
+      "key": "getup_04",
+      "tick": 15,
+      "ticks": 3
+     }
+    ],
+    "events": [
+     {
+      "name": "getup",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "phase_shift": {
+    "loop": false,
+    "totalTicks": 30,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "phase_shift_00",
+      "tick": 0,
+      "ticks": 4
+     },
+     {
+      "key": "phase_shift_01",
+      "tick": 4,
+      "ticks": 4
+     },
+     {
+      "key": "phase_shift_02",
+      "tick": 8,
+      "ticks": 4
+     },
+     {
+      "key": "phase_shift_03",
+      "tick": 12,
+      "ticks": 6
+     },
+     {
+      "key": "phase_shift_04",
+      "tick": 18,
+      "ticks": 6
+     },
+     {
+      "key": "phase_shift_05",
+      "tick": 24,
+      "ticks": 4
+     },
+     {
+      "key": "phase_shift_06",
+      "tick": 28,
+      "ticks": 2
+     }
+    ],
+    "events": [
+     {
+      "name": "phase",
+      "tick": 0,
+      "frame": 0,
+      "ms": 0
+     }
+    ]
+   },
+   "victory": {
+    "loop": true,
+    "totalTicks": 60,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "victory_00",
+      "tick": 0,
+      "ticks": 8
+     },
+     {
+      "key": "victory_01",
+      "tick": 8,
+      "ticks": 8
+     },
+     {
+      "key": "victory_02",
+      "tick": 16,
+      "ticks": 8
+     },
+     {
+      "key": "victory_03",
+      "tick": 24,
+      "ticks": 8
+     },
+     {
+      "key": "victory_04",
+      "tick": 32,
+      "ticks": 8
+     },
+     {
+      "key": "victory_05",
+      "tick": 40,
+      "ticks": 8
+     },
+     {
+      "key": "victory_06",
+      "tick": 48,
+      "ticks": 6
+     },
+     {
+      "key": "victory_07",
+      "tick": 54,
+      "ticks": 6
+     }
+    ],
+    "events": []
+   },
+   "defeat": {
+    "loop": true,
+    "totalTicks": 60,
+    "source": "rig",
+    "frames": [
+     {
+      "key": "defeat_00",
+      "tick": 0,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_01",
+      "tick": 8,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_02",
+      "tick": 16,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_03",
+      "tick": 24,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_04",
+      "tick": 32,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_05",
+      "tick": 40,
+      "ticks": 8
+     },
+     {
+      "key": "defeat_06",
+      "tick": 48,
+      "ticks": 6
+     },
+     {
+      "key": "defeat_07",
+      "tick": 54,
+      "ticks": 6
+     }
+    ],
+    "events": []
+   }
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+  "archive": "clips",
+  "items": [
+    {
+      "file": "clips/raw/muse/guan-yu-slash-01.mp4",
+      "fighter": "guan-yu",
+      "provider": "Muse image-to-video (muse.ai) via muse_draw_video",
+      "account": "xmiao08@gmail.com (free plan weekly quota)",
+      "taskId": "muse-mxnqdm69-3va7wf",
+      "libraryFile": "muse-mxnqejsp-zz4y31.mp4",
+      "referenceImage": "work/refs/guan-yu-ref.png",
+      "requestedSeconds": 4,
+      "actualSpec": "960x960, 4.0s",
+      "generationSeconds": 44,
+      "generatedAt": "2026-12-14",
+      "bytes": 1909983,
+      "sha256": "109e6a30023ac5001ffa7cbcadb137392600f6744d190d04bf5a2fb236866802",
+      "prompt": "Using the reference image as the exact starting frame, create a live-action historical war film clip with a completely locked-off static camera (no pan, no zoom, no cuts). The same Guan Yu — a broad mature Chinese general with a long black beard, deep-green robes, dark scale armor and a green headscarf — performs ONE powerful horizontal polearm slash: from his upright ready stance he draws the Green Dragon crescent blade back over his right shoulder, then swings the heavy curved blade across the front of his body from right to left in a single decisive sweeping arc, and then settles back into his upright ready stance with the polearm vertical again. Keep his full body from head to boots and the entire blade and shaft completely inside the frame during the whole clip. Keep the background a perfectly flat uniform solid magenta (#FF00FF) with no floor, no cast shadow, no horizon and no other objects. Keep his face, costume, armor, weapon design and lighting exactly the same as the reference image. Realistic weight and momentum, smooth motion, 4 seconds, no text, no watermarks, no additional characters, no camera movement.",
+      "usedFor": "Guan Yu dragon_burst (41 frames, 46 ticks)"
+    },
+    {
+      "file": "clips/raw/muse/lu-bu-swing-01.mp4",
+      "fighter": "lu-bu",
+      "provider": "Muse image-to-video (muse.ai) via muse_draw_video",
+      "account": "xmiao08@gmail.com (free plan weekly quota)",
+      "taskId": "muse-mxnqft06-5e8xq0",
+      "libraryFile": "muse-mxnqhr5b-rxbptr.mp4",
+      "referenceImage": "work/refs/lu-bu-ref.png",
+      "requestedSeconds": 4,
+      "actualSpec": "960x960, 4.0s",
+      "generationSeconds": 91,
+      "generatedAt": "2026-12-14",
+      "bytes": 2041519,
+      "sha256": "7431dfc3b43cfa9b9c42f8d0f2dfc6e5c196677f76a3ddf0792d4c20ddde37f1",
+      "prompt": "Using the reference image as the exact starting frame, create a live-action historical war film clip with a completely locked-off static camera (no pan, no zoom, no cuts). The same Lü Bu — a tall, imposing Chinese warlord in heavy blackened-bronze and dark steel armor, a flowing deep-red cape, and a bronze crown headdress with two long pheasant-tail plumes — performs ONE massive horizontal halberd swing: from his upright ready stance he raises his sky-piercer halberd (fangtian huaji with a long spear tip and crescent side blades) up and back over his shoulder, steps forward with heavy weight, then swings the halberd down and across the front of his body in a single powerful sweeping arc, and finally pulls the weapon back up into his ready stance. Keep his full body from headdress plumes to boots and the entire halberd completely inside the frame during the whole clip. Keep the background a perfectly flat uniform solid bright green (#00FF00) with no floor, no cast shadow, no horizon and no other objects. Keep his face, armor, red cape, weapon design and lighting exactly the same as the reference image. Deliberate heavy weight and momentum, smooth motion, 4 seconds, no text, no watermarks, no additional characters, no camera movement.",
+      "usedFor": "Lü Bu broad_swing (38 frames, 84 ticks)"
+    }
+  ]
+}

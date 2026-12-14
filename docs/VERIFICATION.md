@@ -1,0 +1,186 @@
+# Verification report — Duel on Huarong Road
+
+Date: 2026-12-14. Environment: Windows, Node.js 26.13.1, npm 11.18.0, TypeScript 5.9.3,
+Vite 8.4.3, Phaser 3.90.0, Vitest 5.1.2, Playwright-core 1.66.0 driving system
+Google Chrome 158.0.8127.108 and Microsoft Edge 159.0.4402.55. The machine has no GPU
+acceleration available to the browser, so browser rendering ran in software
+(~15–30 rendered fps; the 60 Hz simulation consequently advances slower than wall-clock
+time there).
+
+## 1. Baseline and deliverable
+
+* **Baseline commit:** `8c9c394` ("Initial requirement"; parent `152a0f3` "Initial commit").
+* **Baseline contents:** `.gitattributes` and `requirements.md` only (see `git ls-tree -r 8c9c394`).
+* **Before:** **No runnable game existed.** No baseline game capture could be taken because the repository contained no application, so no before screenshot is presented or fabricated.
+* **After:** this pull request (`agent/implement-game-requirements-8f4e37384632`): a complete static game, tests, documentation, screenshots and production archive.
+* The production build (`npm run build`) emits 22 files / ~11 MB into `dist/`, which is generated (git-ignored) and can be reproduced from source with `npm ci && npm run build`. Deployment and merging are manual (per ticket instructions; Cloudflare Pages was not configured or deployed).
+
+## 2. Automated checks actually run
+
+| Layer | Command | Result |
+| --- | --- | --- |
+| Type check | `npm run typecheck` (`tsc --noEmit`, strict) | Passed, no diagnostics |
+| Unit tests | `npm test` (`vitest run`) | **111 / 111 passed** in 8 files (see below) |
+| Production build | `npm run build` | Passed; `dist/index.html`, hashed JS/CSS, arena + 8 WebP atlas pages + JSON |
+| Browser suite | `node e2e/run-e2e.mjs` against `vite preview` of `dist/` | See §2.2 |
+| Balance simulation | part of unit tests (`tests/balance.test.ts`) | 12 / 12 seeds won, average 100.8 s (93.2–113.9 s), all three phases, 0 hits taken |
+
+### 2.1 Unit / simulation tests (Vitest)
+
+| File | Tests | Covers |
+| --- | --- | --- |
+| `tests/sim-basics.test.ts` | 11 | Opening state (Guan Yu left, Lü Bu right, outside both attack reaches), ready/start, full reset, movement + facing + arena clamp, ground-depth vs jump-height separation, victory/defeat, simultaneous-KO draw, combo timeout |
+| `tests/controller-and-stepper.test.ts` | 21 | J+K chord priority in every order and window, J/K single-action expiry, double-tap dash window/consumption, reset semantics, controller→simulation integration (burst, jump kick, dash→rush), fixed-step 60 Hz equivalence across 30/60/75/120/144/240 Hz and irregular frame deltas, catch-up clamp, identical duel outcome at 60 Hz vs 144 Hz pacing |
+| `tests/chain.test.ts` | 10 | Exact hit ticks and damage of the four-hit chain (22/24/28/38-tick attacks, hit ticks 6/7/9/13, damage 5/5/6/10), single damage per window, miss/block chain break, grace-window continuation and expiry, frontal guard block, back-attack bypass, depth miss, knockdown + 36-tick wake-up invulnerability, super armor during Lü Bu attacks, 4th-hit interrupt |
+| `tests/specials.test.ts` | 17 | Dash timing/direction, Shoulder Rush hit/whiff/block and timing, jump arc/air time/landing, stationary and moving jump kick, whiff/block handling, jumping over Broad Swing, Dragon Burst single hit/cost/HP floor (5→1, 4→1, …)/no cost on miss or block, protection window, protection expiry before recovery ends |
+| `tests/lubu.test.ts` | 24 | Phase move pools (I: Broad/Guard/Rush; II adds Grab; III adds Spin under pressure with cooldown), no three consecutive uses, shortened idle gaps, Broad Swing telegraph/hit/escapes, Rolling Rush direction lock at warning, wall stop, recovery punish, one-hit-only, Grab tick/hold/release/landing timing, no damage before landing, missed grab freedom, air/protection escape, Spinning Breakaway timing/radius/jump escape/recovery, phase thresholds once each (60 % / 30 %), both-at-once crossing, cancellation/queueing around hit-stun and knockdown, guard state timing and cooldown |
+| `tests/corners.test.ts` | 20 | Real key samples (`PlayerController`) at all four arena corners: standing still takes the documented damage from each of the four moves, while holding the depth-away key escapes Broad Swing, Rolling Rush, Grab (plus jump escape) and Spinning Breakaway at every corner |
+| `tests/storage.test.ts` | 7 | Defaults, persist/reload, fastest-victory replacement, longest-combo tracking across runs, draw/defeat not setting fastest time, corrupt/partial JSON tolerance, null store, throwing reads, throwing writes (quota) |
+| `tests/balance.test.ts` | 1 | Scripted "practiced player" bot (reads visible duel state, plays through `PlayerController`) across 12 seeds: 12 wins, average 100.8 s, each reaching all phases; asserts ≥ 11 wins and 80–150 s average |
+
+### 2.2 Browser tests (Playwright driving `vite preview` of the built site)
+
+System Chrome and system Edge, viewports 1280×720 and 1920×1080. Every interaction
+check sends real keyboard events and polls the live duel state; a few scenarios
+stage deterministic positions/HP by setting simulation fields directly (stated
+below). Raw results are in `e2e/.artifacts/report.json`, and the final full-suite run
+is copied to [`docs/e2e-report.json`](e2e-report.json).
+
+| Scenario | Checks | What it verified |
+| --- | --- | --- |
+| Start screen & real-keyboard controls (Chrome 1280×720) | 31 | Opening state, title/kicker/CTA copy, 9-control guide, HUD names/bars/markers/chips, timer & combo, 1280×720 stage & canvas, two fighters rendered, audio waits for gesture; Enter starts and unlocks audio; WASD/arrow movement + facing + depth; P pause freezes timer and shows controls + restart; Enter resumes; Esc pauses and Resume button resumes; window blur pauses with focus note, clears held input (no drift after resume); R restarts; M toggles mute (state/audio/label/localStorage), persists across reload and unmutes; zero console/page errors and failed requests |
+| Combat showcase (Chrome 1280×720) | 20 | Real J presses: 4-hit chain → 26 damage, combo 4, knockdown; J+K chord → Dragon Burst (16 damage, −5 HP once); K then J → jump kick (9); double-tap dash + J → Shoulder Rush (8); active guard blocks frontal chain (0 damage, combo 0); hit from behind bypasses guard (5 damage, stagger); Grab connects/lifts without damage, throw release deals none, landing deals 15 once, down state; Broad Swing warning then 14 damage; Rolling Rush warning with real-key depth sidestep (no damage, Lü Bu carried to wall); Spinning Breakaway warning then 14 damage; phase II at 60 % and phase III at 30 % thresholds with HUD chip updates; mute button click |
+| Win / loss / draw, records & retries (Chrome 1280×720) | 17 | Victory overlay (title/sub/elapsed/best combo/fastest/longest/Enter to retry), records written to localStorage and shown on results and start screen; Enter retry resets health, phase, thresholds, combo, timer, positions; second slower victory keeps fastest record; third run updates records consistently; repeated retries; defeat overlay and Enter retry; staged same-tick double KO → Draw overlay, record kept, Enter retry; zero errors |
+| Corner escapes with real keys (Chrome 1280×720) | 7 (16 escape cases logged) | All four corners × Broad Swing, Rolling Rush, Grab, Spinning Breakaway: holding the depth-away key as soon as the warning appears avoids all damage; standing-still controls take 14/13/15/14 damage respectively |
+| Storage unavailable (Chrome 1280×720, Storage methods throw) | 7 | Loads, starts, stages a victory → results overlay works, retry works, mute works in memory, reload shows no persisted records, zero errors |
+| Full playthrough bot (Chrome 1280×720, real keyboard events, Canvas renderer for speed) | 8 | A practiced-player bot baits and sidesteps each move and punishes recoveries with real key events until Victory; reaches all three phases and all four move types; captures gameplay screenshots; records saved; Enter retry resets. Details in §2.3. |
+| Chrome 1920×1080 | 12 | Stage fills 1920×1080, canvas backing 1280×720 filling stage, UI scale 1.5, overlay content inside viewport; real-key 2-hit chain (10), jump kick (9), pause freeze, mute, staged victory overlay, retry; zero errors |
+| Edge 1280×720 | 12 | Same checks in Microsoft Edge |
+| Edge 1920×1080 | 12 | Same checks in Microsoft Edge at 1920×1080 |
+
+**Final full-suite run:** 9 / 9 scenarios, **126 / 126 checks**, 335.3 s
+(`docs/e2e-report.json`).
+
+### 2.3 Full real-key playthrough
+
+Final run (Chrome 1280×720, Canvas renderer for software-rendering speed, all input via
+Playwright keyboard events): the practiced-player bot defeated Lü Bu with **100 / 100 HP
+(no damage taken)** and best combo 4. Duel time **207.0 s** (211.7 s wall; the 60 Hz
+simulation advanced slower than wall-clock under software rendering, ~13 000 bot
+decisions). It reached phase I, II and III, saw and answered Broad Swing, Rolling Rush,
+Grab and Spinning Breakaway, and captured six in-fight screenshots (`20`–`25`) plus the
+victory overlay. The results overlay showed Victory with the elapsed time and records;
+localStorage held the new fastest victory and longest combo; **Enter retry** started a
+clean new duel. On earlier runs of the same bot, one run took a single Spinning Breakaway
+hit in phase III at a corner and still won (86/100 HP) — the corner-aware dodge was
+tightened afterwards, and this final run took no damage.
+
+Note on the 90–150 s target: the tick-accurate offline bot that reads the duel every
+tick finishes in 93.2–113.9 s (average 100.8 s). The browser bot is slower because it
+runs ~60 Hz of decisions against a software-rendered game that only advances ~20–30
+simulation ticks per second and it uses wider safety buffers; 207 s is not the
+practiced-player optimum, it is this environment's real-key verification run.
+
+## 3. Requirement coverage (requirements.md)
+
+### §1 The duel
+
+| Requirement | Evidence |
+| --- | --- |
+| Open on the two fighters, Guan Yu left, Lü Bu right, just outside range, HUD, short control guide, "Press Enter to fight", whole arena in view | `tests/sim-basics.test.ts` (opening state, gaps > reaches); browser start-screen checks; `docs/screenshots/01-start-screen-1280x720.jpg`, `15-start-screen-*.jpg` |
+| Pause and results overlays; no extra characters/mounts/waves/hazards/pickups/cutscenes/stages | `docs/screenshots/11-pause-overlay.jpg`, `12/13/14-*.jpg`; scene contains only the two fighters and arena background |
+| Elapsed time, current combo, Lü Bu phase thresholds | HUD checks; phase marker/chip checks in showcase; `docs/screenshots/09-phase-2-stance.jpg`, `10-phase-3-stance.jpg` |
+| 90–150 s target for a practiced player, no time limit | Scripted practiced-player bot: 12/12 wins, avg 100.8 s (range 93.2–113.9 s) — `tests/balance.test.ts`; no timer-based loss in simulation |
+| End at 0 HP, simultaneous KO is a draw | Unit tests (victory, defeat, draw staged on same tick); browser results scenario (Victory/Defeat/Draw overlays) |
+| Result, elapsed time, best combo, Enter to retry; restart immediately with full health and all combat state reset | Browser results scenario checks; reset unit test |
+| Save fastest victory, longest combo, mute locally; work when storage unavailable | `tests/storage.test.ts` (7 tests); browser records + mute persistence + storage-unavailable scenario |
+
+### §2 Arena and visual style
+
+| Requirement | Evidence |
+| --- | --- |
+| Huarong Road clearing, fixed slightly elevated side view, worn brown earth, trunks/roots/dense grass, filtered daylight, grounded shadows, dust | `public/assets/arena/clearing.webp` (built from the archived master, vignette baked); screenshots `01`, `02`, `20`, `21`; shadows, dust, motes in `DuelScene` |
+| Guan Yu visual identity, Lü Bu visual identity, consistent faces/costumes/lighting | Masters in `production-archive/masters/`; sprites and video-derived frames use those masters; inspected in reference sheets and screenshots |
+| Original designs/animation/audio; avoid pixel art, cartoon proportions, oversized arcade effects | Photoreal masters and rig/video frames; procedural audio; restrained effects (sparks, dust, floating numbers, subtle telegraphs) |
+| Every attack readable from body motion alone | Distinct wind-up/contact/recovery poses per action in reference sheets; distinct telegraph animations + VFX + sounds |
+| Distinct sounds for movement, hits, blocks, landings; interface clear of action | `src/game/audio.ts` (separate synthesised sounds per event); HUD sits at top/bottom edges (screenshots) |
+
+### §3 Controls and combat
+
+| Requirement | Evidence |
+| --- | --- |
+| WASD/arrows move and set facing | Controller tests + browser movement checks |
+| Double-tap dash; J during dash = Shoulder Rush | Controller double-tap tests; browser dash/rush showcase; unit hit/whiff/block tests |
+| J: chain up to four confirmed hits ending in knockdown; miss/block breaks chain | `tests/chain.test.ts`; browser chain showcase (real keys) |
+| K then J: jump then stationary/moving jump kick | Unit tests (stationary + moving); browser K→J checks |
+| J+K: Dragon Burst — protected spinning strike, landed hit costs 5 HP once and leaves ≥ 1 HP, miss/block free | Controller chord tests; `tests/specials.test.ts`; browser J+K showcase |
+| Enter start/resume/retry; P/Esc pause with controls + restart; M mute | Browser start/controls + results scenarios; mute persistence & storage-unavailable |
+| Weapons carried throughout; ranges reflect weapon reach | All Guan Yu and Lü Bu attack animations keep the polearms in hand; `constants.ts` reaches (132–156 guandao, 112 jump kick, 160×66 Dragon Burst; 190 broad swing, 112 grab, 150×62 spin) |
+| 60 Hz simulation independent of rendering; J+K priority; depth and jump height separate; damage once within one tick of contact; wake-up protection; pause on focus loss, clear inputs, explicit resume | FixedStepper & controller tests; DuelSimulation tick-based resolution; depth/z unit tests; wake-up tests; browser focus-loss check (uses real `blur` event, held key cleared) |
+
+### §4 Lü Bu's three phases
+
+| Requirement | Evidence |
+| --- | --- |
+| One continuous bar; earlier moves retained; transitions via stance + music without interrupting play | `tests/lubu.test.ts` move-pool tests; phase-shift rig animation + `phaseShift` sound + `AudioEngine.setMusicLevel`; HUD chips/screenshots |
+| > 60 %: approach, Broad Swing, briefly Guard, straight Rolling Rush | AI candidate tests (phase 1 pool), move tests, browser showcase |
+| > 30–60 %: adds Grab and Throw vs vulnerable grounded Guan Yu | AI pool test (phase 2 adds grab only in range); grab/throw unit + browser tests |
+| > 0–30 %: adds Spinning Breakaway under pressure, shortens idle gaps | AI pool tests (pressure-gated, cooldown, out-of-range excluded), gap sampling tests; browser showcase |
+| Distinct warning + reachable escape incl. corners; rush direction locked at warning start | Telegraph fields/labels/VFX/sounds; `tests/corners.test.ts` (20 tests) + browser 16 corner escape cases; direction-lock unit test |
+| No three consecutive identical moves | Unit test over 500 AI decisions |
+| Grab/release/landing synchronised; damage once on landing; missed grab leaves Guan Yu free | Unit timing tests (grab tick 37, release tick 61, landing +22 ticks, 15 damage once, control returns; whiff recovery 34 ticks and Guan Yu free); browser staged grab/throw check |
+| Thresholds trigger once; all attacks stop on knockout | Phase threshold tests; KO test asserts further ticks are inert |
+
+### §5 Character animation
+
+| Requirement | Evidence |
+| --- | --- |
+| Full-body master per fighter + empty clearing; checked together at game size | Masters + arena in `production-archive/`; start-screen captures show both fighters at game size |
+| Motion videos via image-to-video, original saved and decoded | Two Muse clips archived (`clips/raw/muse/*.mp4`, `clips.json`); decoded with FFmpeg in `video_clips.py` |
+| Action reference sheets with numbered frames/timing | `production-archive/reference-sheets/<fighter>/<action>.png` for all 39 animations (frame index, key, tick offset, duration) |
+| Transparent WebP atlases with JSON timing, pivots, event markers | `public/assets/fighters/*.webp` + `*.json`; `src/game/generated/animations.json` (ticks, durations, anchor, events with frame/ms) |
+| At least one complete video-derived action per fighter visible in normal play | Guan Yu `dragon_burst` (41 frames) and Lü Bu `broad_swing` (38 frames), both exercised in browser tests and visible in normal play |
+| Review for identity drift, sliding feet, clipping, cutout edges, abrupt transitions | Reference sheets and screenshots inspected; known issues listed in §4 (rig inpaint patch on large swings, lying pose cutout, video clip time compression) — not claimed flawless |
+
+### §6 Acceptance and delivery
+
+| Requirement | Evidence |
+| --- | --- |
+| TypeScript + Vite + Phaser; static game with local assets; no runtime AI | `package.json`, `vite.config.ts`, `src/`; built `dist/` assets are local; no fetch/XHR to external services in source |
+| Source, tested build, README, verification report | Repository source, `npm run build` output, `README.md`, this report |
+| Production archive separate from shipped build containing masters, clips, reference sheets, processing scripts, credits | `production-archive/` (not copied into `dist/`; see its README and ASSET_CREDITS.md) |
+| Type checks, unit tests, browser tests; Chrome & Edge at 1280×720 and 1920×1080 | §2 |
+| Verify all phases, damage timing, corner escapes, throws, pause, mute, win, loss, draw, repeated retries; gameplay captures | §2 unit + browser scenarios; `docs/screenshots/` |
+| §7 Cloudflare Pages preview / live release | **Not performed** — ticket instructions override the brief's automatic upload: no Cloudflare configuration, no deployment, manual review/merge required. `dist/` is ready for a manual static upload. |
+
+## 4. Visual review notes and known issues
+
+Reviewed screenshots (opened as images): start screen 1280×720 and 1920×1080, chain
+finisher, Dragon Burst, Broad Swing warning, Rolling Rush warning, grab & hold,
+throw landing, Spinning Breakaway warning, phase II/III stances, pause overlay,
+victory, defeat, draw, browser-matrix captures, and playthrough captures.
+
+Observed imperfections (kept honest rather than hidden):
+
+1. **Lying pose cutout (Guan Yu knockdown/thrown):** at full resolution the fallen pose shows a dark, angular region where the rotated torso/cape layers separate (visible in `07-throw-landing.jpg`). It reads as a fallen figure but is rougher than upright poses.
+2. **Inpainted torso patch on big rig swings:** on attack 4 (rig finisher) the exposed torso area under the moved arm shows a dark, smooth patch for a few frames.
+3. **Video-derived clips are time-compressed:** `dragon_burst` maps 3.45 s of clip to 0.77 s and `broad_swing` maps ~3.15 s to 1.4 s, so their fastest frames (with baked motion blur) read as a rapid flourish.
+4. **Only 2 of 39 animations are video-derived**, as described above; all other poses use the textured rig. No video-derived walk, jump, hit reaction, knockdown, get-up or victory/defeat clip exists.
+5. **Audio was not auditioned by ear** in this environment: tests confirm the AudioContext is created/unlocked on Enter, runs, mute toggles and persists, and no synthesis errors occur; sound design quality itself is unverified here.
+6. **Software-rendered browser environment:** headless Chrome/Edge on this machine reached only ~15–32 rendered fps, so the fixed-step simulation ran slower than wall-clock time in the full real-key playthrough. Real-time 60 fps behaviour on GPU-backed Chrome/Edge and the full "normal speed" visual review were therefore not directly observed; the 60 Hz timing rules are covered by tick-exact unit tests instead.
+7. **Draw verification in the browser is staged:** both fighters' lethal attacks were aligned to resolve on the same tick by setting simulation fields immediately before the tick; the same scenario is also verified deterministically in unit tests with real input intents.
+8. **Difficulty and the 90–150 s aim:** the tick-accurate scripted practiced-player policy wins every seed without being hit and finishes in 93.2–113.9 s (average 100.8 s), which is where the 90–150 s target is demonstrated. The browser bot's final real-key run took 207.0 s of duel time, but that was under software rendering where the simulation advanced at roughly half wall-clock speed and the bot used wide safety buffers, so it is not a human-speed measurement. Human first-time players may find phase III harder and take longer than 150 s.
+
+## 5. How to reproduce
+
+```powershell
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm run preview          # serve dist/ on http://127.0.0.1:4173
+node e2e/run-e2e.mjs     # full browser suite (Chrome + Edge, 1280x720 and 1920x1080)
+node e2e/run-e2e.mjs --only=matrix   # or a subset: start-controls, combat-showcase, results-retries, corner-escapes, storage-unavailable, full-playthrough, matrix
+```
+
+Asset pipeline reproduction is documented in `production-archive/README.md`.
