@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-14T21:35:31.166Z",
+  "generatedAt": "2026-12-14T23:47:47.529Z",
   "gameUrl": "http://127.0.0.1:4173/",
-  "totalSeconds": 335.3,
+  "totalSeconds": 318.8,
   "scenarios": [
     {
       "name": "start screen & real-keyboard controls (Chrome 1280x720)",
       "ok": true,
       "checks": 31,
       "failed": 0,
-      "seconds": 11.7,
+      "seconds": 16,
       "failures": []
     },
     {
@@ -16,7 +16,7 @@
       "ok": true,
       "checks": 20,
       "failed": 0,
-      "seconds": 22.7,
+      "seconds": 25.1,
       "failures": []
     },
     {
@@ -24,7 +24,7 @@
       "ok": true,
       "checks": 17,
       "failed": 0,
-      "seconds": 21.2,
+      "seconds": 26.4,
       "failures": []
     },
     {
@@ -32,7 +32,7 @@
       "ok": true,
       "checks": 7,
       "failed": 0,
-      "seconds": 33.7,
+      "seconds": 36.9,
       "failures": []
     },
     {
@@ -40,7 +40,7 @@
       "ok": true,
       "checks": 7,
       "failed": 0,
-      "seconds": 5.8,
+      "seconds": 10.8,
       "failures": []
     },
     {
@@ -48,7 +48,7 @@
       "ok": true,
       "checks": 8,
       "failed": 0,
-      "seconds": 214.4,
+      "seconds": 169.3,
       "failures": []
     },
     {
@@ -56,7 +56,7 @@
       "ok": true,
       "checks": 12,
       "failed": 0,
-      "seconds": 7.8,
+      "seconds": 10.6,
       "failures": []
     },
     {
@@ -64,7 +64,7 @@
       "ok": true,
       "checks": 12,
       "failed": 0,
-      "seconds": 8.8,
+      "seconds": 11.4,
       "failures": []
     },
     {
@@ -72,7 +72,7 @@
       "ok": true,
       "checks": 12,
       "failed": 0,
-      "seconds": 7.8,
+      "seconds": 10.4,
       "failures": []
     }
   ],
@@ -360,7 +360,7 @@
     {
       "name": "slower second victory keeps the original fastest record",
       "ok": true,
-      "detail": "{\"winner\":\"guanYu\",\"rec1\":2666.666666666667,\"rec2\":2666.666666666667,\"v2ticks\":290,\"combo\":1}"
+      "detail": "{\"winner\":\"guanYu\",\"rec1\":2666.666666666667,\"rec2\":2666.666666666667,\"v2ticks\":291,\"combo\":1}"
     },
     {
       "name": "third consecutive run finishes with a result and records stay consistent",
@@ -505,12 +505,12 @@
     {
       "name": "playthrough lasted a substantial, real-time fight",
       "ok": true,
-      "detail": "211.7s"
+      "detail": "166.6s"
     },
     {
       "name": "playthrough results overlay shows Victory with elapsed time and combo, records saved",
       "ok": true,
-      "detail": "{\"title\":\"Victory\",\"time\":\"03:26.9\",\"combo\":\"4\",\"stored\":{\"bestTimeMs\":206983.33333333334,\"longestCombo\":4,\"muted\":false}}"
+      "detail": "{\"title\":\"Victory\",\"time\":\"02:23.0\",\"combo\":\"6\",\"stored\":{\"bestTimeMs\":143033.33333333334,\"longestCombo\":6,\"muted\":false}}"
     },
     {
       "name": "Enter retry after the full playthrough resets cleanly",

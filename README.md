@@ -96,13 +96,10 @@ task IDs and checksums are in [`production-archive/`](production-archive/README.
 [`ASSET_CREDITS.md`](production-archive/ASSET_CREDITS.md).
 
 * **Masters:** full-body production images of Guan Yu and Lü Bu plus the empty clearing were generated with `gpt-image-2` (ChatGPT subscription, native `image_generate`), reviewed, and archived under `production-archive/masters/`.
-* **Video-derived actions:** two 4 s clips were generated with **Muse image-to-video** from padded references of those masters, archived as original MP4s, decoded with FFmpeg, chroma-keyed, aligned to the canonical sprite canvases and resampled onto the combat tick timeline:
-  * Guan Yu `dragon_burst` — 41 video-derived frames (46-tick animation, contact tick 18).
-  * Lü Bu `broad_swing` — 38 video-derived frames (84-tick animation, contact tick 42).
-  Both are visible in normal play.
-* **Textured rig:** every other action (idle, walk, dash, shoulder rush, chain attacks 1–4, jump, jump kick, land, hit, knockdown, get-up, grabbed, thrown, guard, rush, grab/throw, spinning breakaway, phase shift, victory, defeat) is animated on a matching textured rig built from the same master cutouts, with frame timing and event markers aligned to the simulation.
-* **Atlases:** transparent WebP atlas pages (`gy-0..3`, `lb-0..3`), each with Phaser atlas JSON; `animations.json` holds per-frame timing, pivots and event markers.
-* **Grok probe:** Grok Imagine Video rejected both attempts with HTTP 403 `personal-team-blocked:spending-limit`; the record is kept in `production-archive/VIDEO_PROVIDER_PROBE.md`. Only 2 of 39 animations are video-derived; no video-derived walk, jump, hit-reaction, knockdown or end-pose clips exist.
+* **Video-derived actions (all 39):** every animation of both fighters now comes from its own **Muse image-to-video** clip — 39 original MP4s archived in `production-archive/clips/raw/muse/` (one action per clip). Clips were generated from the padded master references, from rig-pose references for jump/land/grab poses, or from a frame of the preceding clip for chained actions (get-up after a knockdown, rush recovery after the run, spin recovery after the spin). Each clip is decoded with FFmpeg, chroma-keyed, calibrated against its reference, aligned to the canonical sprite canvas and sampled onto the combat tick timeline, with the visible contact aligned to the simulation's hit tick where applicable. Guan Yu's `dragon_burst` (41 frames, 46 ticks) and Lü Bu's `broad_swing` (38 frames, 84 ticks) come from the first session; the other 37 clips were generated afterwards on the second Muse account and, for the last chained Lü Bu actions and retries, the third account.
+* **Rig:** the textured rig built from the same master cutouts is no longer rendered into the shipped atlases; it supplies the authoritative animation timing/event tables and the rig-pose reference images.
+* **Atlases:** transparent WebP atlas pages (`gy-*`, `lb-*`), each with Phaser atlas JSON; `animations.json` holds per-frame timing, pivots and event markers.
+* **Grok probe:** Grok Imagine Video rejected both attempts with HTTP 403 `personal-team-blocked:spending-limit` before Muse became available; the record (and the later Muse account switch + plugin timeout fix) is kept in `production-archive/VIDEO_PROVIDER_PROBE.md`.
 
 ## Checks and verification
 
@@ -132,8 +129,9 @@ time. Unit tests verify the fixed-step logic directly at 60 Hz.
 
 ## Known limitations
 
-* Only `dragon_burst` (Guan Yu) and `broad_swing` (Lü Bu) are derived from Muse video; the remaining 37 animations come from the matching textured rig (see production archive README).
-* On the largest rig-rendered weapon swings, a brief dark inpainted patch of torso cloth is visible where the arm layer used to cover it.
-* The two video clips are time-compressed (~3–5.5×) to match the simulation durations, so their fastest smear frames read as very fast swings.
+* All 39 animations are video-derived; Muse image-to-video is not strictly camera-locked, so several clips slowly zoom/re-frame the character, and costume/weapon details are redrawn slightly differently from clip to clip (and from the masters). Very fast falls (knockdown clips) contain motion smear / a ghosted double exposure on a few frames.
+* The 37 new clips are time-compressed (roughly 1.5–7×) to fit the simulation durations, so fast attacks read as fast; a few clips originally rendered as 10 s (victory poses, Lü Bu's spinning clip) are trimmed by their tick windows.
+* Chained actions assembled from different generations can differ slightly in costume rendering at the state seam even though poses line up.
+* Rig-pose references (jump, land, grabbed, grab hold/recover, throw recover) are upsampled rig renders; Muse redraws them, so their artifacts mostly disappear in the output.
 * Browser verification in this sandbox ran under software rendering (no GPU); real-time feel at 60 fps was not observed in a GPU-backed browser here, although the simulation itself is tick-based and covered by unit tests.
 * Cloudflare Pages preview/live deployment was not performed (see Deployment).

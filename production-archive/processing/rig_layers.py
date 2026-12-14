@@ -29,7 +29,7 @@ MASTERS = ARCHIVE / "masters"
 
 GUAN_YU = {
     "scale": 0.27,
-    "frame": (580, 520),
+    "frame": (580, 545),
     "anchorMaster": (515, 1512),
     "anchorFrame": (290, 475),
     "key": "magenta",
@@ -105,9 +105,9 @@ GUAN_YU_REMOVE = {
 
 LU_BU = {
     "scale": 0.33,
-    "frame": (660, 560),
+    "frame": (660, 625),
     "anchorMaster": (458, 1483),
-    "anchorFrame": (330, 522),
+    "anchorFrame": (330, 548),
     "key": "green",
     "pivotMaster": {
         "cape": (650, 580),

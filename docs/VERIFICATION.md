@@ -13,7 +13,8 @@ time there).
 * **Baseline contents:** `.gitattributes` and `requirements.md` only (see `git ls-tree -r 8c9c394`).
 * **Before:** **No runnable game existed.** No baseline game capture could be taken because the repository contained no application, so no before screenshot is presented or fabricated.
 * **After:** this pull request (`agent/implement-game-requirements-8f4e37384632`): a complete static game, tests, documentation, screenshots and production archive.
-* The production build (`npm run build`) emits 22 files / ~11 MB into `dist/`, which is generated (git-ignored) and can be reproduced from source with `npm ci && npm run build`. Deployment and merging are manual (per ticket instructions; Cloudflare Pages was not configured or deployed).
+* The production build (`npm run build`) emits 40 files / ~15.3 MB into `dist/`, which is generated (git-ignored) and can be reproduced from source with `npm ci && npm run build`. Deployment and merging are manual (per ticket instructions; Cloudflare Pages was not configured or deployed).
+* **Revision 3 — full-video animation pass:** after the owner noted that the second Muse account had quota and asked for every non-video animation to be redone with video, all 37 remaining actions were regenerated as Muse image-to-video clips (37 new clips; 3 of them re-generated once after review) and the atlases, reference sheets and manifests were rebuilt so that **all 39 actions are video-derived**. Accounts used: `xmiao76@gmail.com` (29 clips), `xmiao76@hotmail.com` (8 clips + 5 retries) and the original `xmiao08@gmail.com` (2 clips). Details in `production-archive/VIDEO_PROVIDER_PROBE.md` and `clips.json`. The final full-suite run in §2.2/§2.3 was re-executed on this revision.
 
 ## 2. Automated checks actually run
 
@@ -21,7 +22,7 @@ time there).
 | --- | --- | --- |
 | Type check | `npm run typecheck` (`tsc --noEmit`, strict) | Passed, no diagnostics |
 | Unit tests | `npm test` (`vitest run`) | **111 / 111 passed** in 8 files (see below) |
-| Production build | `npm run build` | Passed; `dist/index.html`, hashed JS/CSS, arena + 8 WebP atlas pages + JSON |
+| Production build | `npm run build` | Passed; `dist/` = 40 files / ~15.3 MB: `index.html`, hashed JS/CSS, arena + 17 WebP atlas pages (13.33 MB) + JSON |
 | Browser suite | `node e2e/run-e2e.mjs` against `vite preview` of `dist/` | See §2.2 |
 | Balance simulation | part of unit tests (`tests/balance.test.ts`) | 12 / 12 seeds won, average 100.8 s (93.2–113.9 s), all three phases, 0 hits taken |
 
@@ -58,28 +59,29 @@ is copied to [`docs/e2e-report.json`](e2e-report.json).
 | Edge 1280×720 | 12 | Same checks in Microsoft Edge |
 | Edge 1920×1080 | 12 | Same checks in Microsoft Edge at 1920×1080 |
 
-**Final full-suite run:** 9 / 9 scenarios, **126 / 126 checks**, 335.3 s
+**Final full-suite run (all-video revision):** 9 / 9 scenarios, **126 / 126 checks**, 318.8 s
 (`docs/e2e-report.json`).
 
 ### 2.3 Full real-key playthrough
 
 Final run (Chrome 1280×720, Canvas renderer for software-rendering speed, all input via
 Playwright keyboard events): the practiced-player bot defeated Lü Bu with **100 / 100 HP
-(no damage taken)** and best combo 4. Duel time **207.0 s** (211.7 s wall; the 60 Hz
-simulation advanced slower than wall-clock under software rendering, ~13 000 bot
+(no damage taken)** and best combo 6. Duel time **143.0 s** (166.6 s wall; the 60 Hz
+simulation advanced slower than wall-clock under software rendering; 7 443 bot
 decisions). It reached phase I, II and III, saw and answered Broad Swing, Rolling Rush,
 Grab and Spinning Breakaway, and captured six in-fight screenshots (`20`–`25`) plus the
 victory overlay. The results overlay showed Victory with the elapsed time and records;
 localStorage held the new fastest victory and longest combo; **Enter retry** started a
-clean new duel. On earlier runs of the same bot, one run took a single Spinning Breakaway
-hit in phase III at a corner and still won (86/100 HP) — the corner-aware dodge was
-tightened afterwards, and this final run took no damage.
+clean new duel. Earlier runs of the same bot took up to 207 s of duel time under heavier
+software-rendering load; one earlier run took a single Spinning Breakaway hit in phase III
+at a corner and still won (86/100 HP), after which the corner-aware dodge was tightened.
 
 Note on the 90–150 s target: the tick-accurate offline bot that reads the duel every
-tick finishes in 93.2–113.9 s (average 100.8 s). The browser bot is slower because it
-runs ~60 Hz of decisions against a software-rendered game that only advances ~20–30
-simulation ticks per second and it uses wider safety buffers; 207 s is not the
-practiced-player optimum, it is this environment's real-key verification run.
+tick finishes in 93.2–113.9 s (average 100.8 s), and the final real-key browser run
+landed at 143.0 s of duel time, inside the target window. The browser bot is slower when
+the software renderer is more heavily loaded because it decides at ~60 Hz against a game
+that only advances 20–30 simulation ticks per second; its result is a verification
+measurement, not the practiced-player optimum.
 
 ## 3. Requirement coverage (requirements.md)
 
@@ -136,11 +138,11 @@ practiced-player optimum, it is this environment's real-key verification run.
 | Requirement | Evidence |
 | --- | --- |
 | Full-body master per fighter + empty clearing; checked together at game size | Masters + arena in `production-archive/`; start-screen captures show both fighters at game size |
-| Motion videos via image-to-video, original saved and decoded | Two Muse clips archived (`clips/raw/muse/*.mp4`, `clips.json`); decoded with FFmpeg in `video_clips.py` |
-| Action reference sheets with numbered frames/timing | `production-archive/reference-sheets/<fighter>/<action>.png` for all 39 animations (frame index, key, tick offset, duration) |
-| Transparent WebP atlases with JSON timing, pivots, event markers | `public/assets/fighters/*.webp` + `*.json`; `src/game/generated/animations.json` (ticks, durations, anchor, events with frame/ms) |
-| At least one complete video-derived action per fighter visible in normal play | Guan Yu `dragon_burst` (41 frames) and Lü Bu `broad_swing` (38 frames), both exercised in browser tests and visible in normal play |
-| Review for identity drift, sliding feet, clipping, cutout edges, abrupt transitions | Reference sheets and screenshots inspected; known issues listed in §4 (rig inpaint patch on large swings, lying pose cutout, video clip time compression) — not claimed flawless |
+| Motion videos via image-to-video, original saved and decoded | **39 Muse clips archived** (`clips/raw/muse/*.mp4`, one per action; accounts, task IDs, prompts and checksums in `clips.json`); decoded with FFmpeg in `video_clips.py` |
+| Action reference sheets with numbered frames/timing | `production-archive/reference-sheets/<fighter>/<action>.png` for all 39 animations, regenerated from the shipped video frames (frame index, key, tick offset, duration) |
+| Transparent WebP atlases with JSON timing, pivots, event markers | `public/assets/fighters/*.webp` + `*.json` — 17 pages (Guan Yu 7, Lü Bu 10), 684 frames, 13.33 MB WebP; `src/game/generated/animations.json` (ticks, durations, anchors 290,475 / 330,548, events with frame/ms) |
+| At least one complete video-derived action per fighter visible in normal play | **All 19 Guan Yu and all 20 Lü Bu actions are video-derived** and appear in normal play; every action is exercised by the browser suite or visible in the gameplay captures |
+| Review for identity drift, sliding feet, clipping, cutout edges, abrupt transitions | Reference sheets, review montages and in-game captures inspected after the all-video pass; known issues now listed in §4 (Muse zoom/re-framing drift, redrawn costume details between clips, motion smear on fast falls, rig-pose reference silhouettes) — not claimed flawless |
 
 ### §6 Acceptance and delivery
 
@@ -162,14 +164,14 @@ victory, defeat, draw, browser-matrix captures, and playthrough captures.
 
 Observed imperfections (kept honest rather than hidden):
 
-1. **Lying pose cutout (Guan Yu knockdown/thrown):** at full resolution the fallen pose shows a dark, angular region where the rotated torso/cape layers separate (visible in `07-throw-landing.jpg`). It reads as a fallen figure but is rougher than upright poses.
-2. **Inpainted torso patch on big rig swings:** on attack 4 (rig finisher) the exposed torso area under the moved arm shows a dark, smooth patch for a few frames.
-3. **Video-derived clips are time-compressed:** `dragon_burst` maps 3.45 s of clip to 0.77 s and `broad_swing` maps ~3.15 s to 1.4 s, so their fastest frames (with baked motion blur) read as a rapid flourish.
-4. **Only 2 of 39 animations are video-derived**, as described above; all other poses use the textured rig. No video-derived walk, jump, hit reaction, knockdown, get-up or victory/defeat clip exists.
+1. **Muse is not fully camera-locked:** several clips slowly zoom or re-frame the character. The calibration anchors/scales each clip from its reference (idle/walk clips from their window start), but residual size drift of a few percent remains inside some actions (e.g. Lü Bu's idle and walk settle into their final scale during the first frames of the window).
+2. **Costume and weapon details are redrawn per clip:** face, robes, armor and halberd/guandao ornamentation differ slightly from the masters and between clips, so chained actions (attack chain, grab → hold → throw) can show a small style change at the state seam even though the poses line up. A few poses (e.g. Lü Bu's throw recovery start) were generated from rig-pose references and retain a redrawn version of that silhouette.
+3. **Motion smear / ghost frames:** the fastest clips (both knockdowns, dash, attack 4 finish) contain motion blur or a brief ghosted double exposure on some frames.
+4. **Time compression:** the 37 new clips map 1–3.3 s of video onto 0.1–1 s of simulation time (roughly 1.5–7×; the two first-session clips as before), so fast attacks read as fast and a few 10-second clips (victory poses, Lü Bu's spin) are trimmed by their tick windows.
 5. **Audio was not auditioned by ear** in this environment: tests confirm the AudioContext is created/unlocked on Enter, runs, mute toggles and persists, and no synthesis errors occur; sound design quality itself is unverified here.
 6. **Software-rendered browser environment:** headless Chrome/Edge on this machine reached only ~15–32 rendered fps, so the fixed-step simulation ran slower than wall-clock time in the full real-key playthrough. Real-time 60 fps behaviour on GPU-backed Chrome/Edge and the full "normal speed" visual review were therefore not directly observed; the 60 Hz timing rules are covered by tick-exact unit tests instead.
 7. **Draw verification in the browser is staged:** both fighters' lethal attacks were aligned to resolve on the same tick by setting simulation fields immediately before the tick; the same scenario is also verified deterministically in unit tests with real input intents.
-8. **Difficulty and the 90–150 s aim:** the tick-accurate scripted practiced-player policy wins every seed without being hit and finishes in 93.2–113.9 s (average 100.8 s), which is where the 90–150 s target is demonstrated. The browser bot's final real-key run took 207.0 s of duel time, but that was under software rendering where the simulation advanced at roughly half wall-clock speed and the bot used wide safety buffers, so it is not a human-speed measurement. Human first-time players may find phase III harder and take longer than 150 s.
+8. **Difficulty and the 90–150 s aim:** the tick-accurate scripted practiced-player policy wins every seed without being hit and finishes in 93.2–113.9 s (average 100.8 s); the final real-key browser run took 143.0 s of duel time (166.6 s wall) with no damage. Both sit inside the 90–150 s target, but they are bot measurements: human first-time players may find phase III harder and take longer than 150 s, and earlier browser runs under heavier software-rendering load took up to 207 s of duel time.
 
 ## 5. How to reproduce
 
