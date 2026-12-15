@@ -1,8 +1,12 @@
 # Duel on Huarong Road
 
+> This is an experimental project developed by DeepSeek superAgent + DeepSeek 4.1 Flash 1214 model.
+
 A single-player desktop browser game. You are **Guan Yu** on foot against **Lü Bu**, the sole computer-controlled boss, in one continuous duel in a woodland clearing on Huarong Road.
 
 Built with **TypeScript, Vite and Phaser 3**. The shipped game is completely static: local assets, procedural Web Audio sound and music, no backend, no accounts and no runtime AI calls.
+
+**Play it live:** <https://heros-ds.pages.dev/>
 
 ![Duel on Huarong Road — start screen](docs/screenshots/01-start-screen-1280x720.jpg)
 
@@ -123,8 +127,10 @@ time. Unit tests verify the fixed-step logic directly at 60 Hz.
 
 ## Deployment
 
-* `npm run build` emits the static site to `dist/` (see `dist/` after building). No environment variables, secrets or server code are needed.
-* Cloudflare Pages is **not** configured or deployed from this repository by the agent: the ticket instructions require a pull request for human review and manual deployment. If Pages is wired up later, upload `dist/` to a non-production branch deployment for preview; production promotion should stay a manual, owner-authorized step. The build is deterministic and purely static, so the same `dist/` can be uploaded to any static host.
+* **Live site:** <https://heros-ds.pages.dev/> — Cloudflare Pages project `heros-ds`, production branch `main`, account `a54824d70e220d541705c4aee789b08a`. The current production deployment is `b07b9b7e-74c3-4685-858c-0954505fc465` (<https://b07b9b7e.heros-ds.pages.dev>), built from `main` at commit `874453f` (merge of PR #2; its tree is identical to the tested commit `8c89ab4`). It was published on the owner's explicit instruction on 2026-12-15.
+* **Earlier review preview (non-production):** <https://18a68c41.duel-on-huarong-road.pages.dev/> — a Preview deployment of the same build in the `duel-on-huarong-road` project (branch `preview-merged-8c89ab4`); that project has no production deployment.
+* `npm run build` emits the static site to `dist/` (40 files, ~15 MB). To publish a new revision: build it, run the checks in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), then deploy with Wrangler — `npx wrangler pages deploy dist --project-name=heros-ds --branch=main --commit-hash=<sha> --commit-message="..."` for production, or a non-`main` `--branch` for a version-specific preview URL. No environment variables, secrets, Functions or server code are needed.
+* The live site was verified in real Chrome after deployment: load and assets, Enter start with audio, a real-keyboard exchange, pause/resume, the Victory overlay and Enter retry (14/14 checks; see [`docs/VERIFICATION.md`](docs/VERIFICATION.md)).
 * Do not commit credentials, tokens or private content; none are required or present.
 
 ## Known limitations
@@ -134,4 +140,4 @@ time. Unit tests verify the fixed-step logic directly at 60 Hz.
 * Chained actions assembled from different generations can differ slightly in costume rendering at the state seam even though poses line up.
 * Rig-pose references (jump, land, grabbed, grab hold/recover, throw recover) are upsampled rig renders; Muse redraws them, so their artifacts mostly disappear in the output.
 * Browser verification in this sandbox ran under software rendering (no GPU); real-time feel at 60 fps was not observed in a GPU-backed browser here, although the simulation itself is tick-based and covered by unit tests.
-* Cloudflare Pages preview/live deployment was not performed (see Deployment).
+* The live site is published manually from a local build (`dist/`) with Wrangler; the repository has no CI/CD workflows, so pushes to `main` do not trigger an automatic deployment.
