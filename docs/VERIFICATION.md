@@ -13,8 +13,9 @@ time there).
 * **Baseline contents:** `.gitattributes` and `requirements.md` only (see `git ls-tree -r 8c9c394`).
 * **Before:** **No runnable game existed.** No baseline game capture could be taken because the repository contained no application, so no before screenshot is presented or fabricated.
 * **After:** this pull request (`agent/implement-game-requirements-8f4e37384632`): a complete static game, tests, documentation, screenshots and production archive.
-* The production build (`npm run build`) emits 40 files / ~15.3 MB into `dist/`, which is generated (git-ignored) and can be reproduced from source with `npm ci && npm run build`. Deployment and merging are manual (per ticket instructions; Cloudflare Pages was not configured or deployed).
+* The production build (`npm run build`) emits 40 files / ~15.3 MB into `dist/`, which is generated (git-ignored) and can be reproduced from source with `npm ci && npm run build`. Merging is manual (each change is delivered as a pull request). Deployment status is recorded under Revision 4 below.
 * **Revision 3 — full-video animation pass:** after the owner noted that the second Muse account had quota and asked for every non-video animation to be redone with video, all 37 remaining actions were regenerated as Muse image-to-video clips (37 new clips; 3 of them re-generated once after review) and the atlases, reference sheets and manifests were rebuilt so that **all 39 actions are video-derived**. Accounts used: `xmiao76@gmail.com` (29 clips), `xmiao76@hotmail.com` (8 clips + 5 retries) and the original `xmiao08@gmail.com` (2 clips). Details in `production-archive/VIDEO_PROVIDER_PROBE.md` and `clips.json`. The final full-suite run in §2.2/§2.3 was re-executed on this revision.
+* **Revision 4 — live release and README:** on the owner's explicit instruction the merged build was published to Cloudflare Pages as the live site **https://heros-ds.pages.dev/** (project `heros-ds`, production branch `main`, deployment ID `b07b9b7e-74c3-4685-858c-0954505fc465`, source commit `874453f` = merge of PR #2, whose tree is identical to the tested commit `8c89ab4`). The live URL was verified in real Chrome (14/14 checks; see §2). The README now carries the experimental-project description ("developed by DeepSeek superAgent + DeepSeek 4.1 Flash 1214 model") and the live URL. The earlier non-production Preview of the same build remains at https://18a68c41.duel-on-huarong-road.pages.dev/ (project `duel-on-huarong-road`, Environment Preview, branch `preview-merged-8c89ab4`; that project has no production deployment).
 
 ## 2. Automated checks actually run
 
@@ -24,6 +25,7 @@ time there).
 | Unit tests | `npm test` (`vitest run`) | **111 / 111 passed** in 8 files (see below) |
 | Production build | `npm run build` | Passed; `dist/` = 40 files / ~15.3 MB: `index.html`, hashed JS/CSS, arena + 17 WebP atlas pages (13.33 MB) + JSON |
 | Browser suite | `node e2e/run-e2e.mjs` against `vite preview` of `dist/` | See §2.2 |
+| Live deployment check | real Chrome 158, 1280×720, against **https://heros-ds.pages.dev/** | **14 / 14 checks passed**: page, JS bundle and atlas assets HTTP 200 (58 responses, none ≥ 400); no console/page errors or failed requests; start overlay, title/CTA/9-control guide, 1280×720 canvas, both fighters and all 17 atlas textures; audio waits for the gesture then runs after Enter; Enter starts the duel; a real-keyboard exchange (ArrowRight walk + J) landed a hit (Lü Bu 240 → 235 HP); P paused with the timer frozen and Enter resumed; finishing Lü Bu showed the Victory overlay; Enter retry reset to 100/240 HP and phase 1 |
 | Balance simulation | part of unit tests (`tests/balance.test.ts`) | 12 / 12 seeds won, average 100.8 s (93.2–113.9 s), all three phases, 0 hits taken |
 
 ### 2.1 Unit / simulation tests (Vitest)
@@ -153,7 +155,7 @@ measurement, not the practiced-player optimum.
 | Production archive separate from shipped build containing masters, clips, reference sheets, processing scripts, credits | `production-archive/` (not copied into `dist/`; see its README and ASSET_CREDITS.md) |
 | Type checks, unit tests, browser tests; Chrome & Edge at 1280×720 and 1920×1080 | §2 |
 | Verify all phases, damage timing, corner escapes, throws, pause, mute, win, loss, draw, repeated retries; gameplay captures | §2 unit + browser scenarios; `docs/screenshots/` |
-| §7 Cloudflare Pages preview / live release | **Not performed** — ticket instructions override the brief's automatic upload: no Cloudflare configuration, no deployment, manual review/merge required. `dist/` is ready for a manual static upload. |
+| §7 Cloudflare Pages preview / live release | **Done on owner instruction.** Preview: https://18a68c41.duel-on-huarong-road.pages.dev/ (project `duel-on-huarong-road`, Environment Preview, branch `preview-merged-8c89ab4`, non-production; that project's production alias returns 404). Live: **https://heros-ds.pages.dev/** (project `heros-ds`, production branch `main`, deployment `b07b9b7e-74c3-4685-858c-0954505fc465`, source `874453f`, deployment URL `https://b07b9b7e.heros-ds.pages.dev`). Both deployments were opened in real Chrome, assets loaded, an exchange played and retry exercised; live check 14/14 (§2). Earlier revisions of this report said "not performed" because the original ticket scope deferred deployment until the owner asked for it. |
 
 ## 4. Visual review notes and known issues
 
