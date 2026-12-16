@@ -31,7 +31,7 @@
    "note": "Guan Yu is now right of Lü Bu; both flipped to face each other.",
    "file": "docs/screenshots/facing/02-walked-past.jpg",
    "state": {
-    "px": 727,
+    "px": 731,
     "bx": 700,
     "py": 590,
     "by": 590,
@@ -43,7 +43,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "idle",
-    "bossStateTick": 38,
+    "bossStateTick": 40,
     "mutual": true
    }
   },
@@ -65,7 +65,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "idle",
-    "bossStateTick": 45,
+    "bossStateTick": 44,
     "mutual": true
    }
   },
@@ -109,7 +109,7 @@
     "attackDir": -1,
     "telegraphFacing": -1,
     "bossState": "guard",
-    "bossStateTick": 43,
+    "bossStateTick": 48,
     "mutual": true
    },
    "bossHpBefore": 600
@@ -153,7 +153,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "idle",
-    "bossStateTick": 2,
+    "bossStateTick": 3,
     "mutual": true
    }
   },
@@ -175,7 +175,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "defeat",
-    "bossStateTick": 105,
+    "bossStateTick": 107,
     "mutual": true
    }
   }

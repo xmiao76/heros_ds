@@ -1,6 +1,6 @@
 # Contact traces — every damaging window
 
-Captured 2026-12-16T20:02:27.281Z at 1280×720 in Chrome (canvas build, served from the production bundle).
+Captured 2026-12-16T20:22:20.932Z at 1280×720 in Chrome (canvas build, served from the production bundle).
 
 The verification-only __duel.hold(true) holds the frame clock and __duel.stepTicks(1) advances exactly one normal fixed simulation step at a time (input/controller, damage, events, audio, HUD); the page is given two animation frames to draw before each screenshot. Inputs are real Playwright key events sent while held; forced boss moves/positions are stated per action. Every screenshot is the actual rendered page. HP is snapshotted at pre/contact/post; once = expected damage at contact and unchanged at post.
 
@@ -13,7 +13,7 @@ Each clip → frame mapping lists the manifest frame shown at the captured state
 | player-attack3 · attack3 | 8 | 25 / 102 | 588 → 580 → 580 | yes | attack3_012 (gy-2, 2.8s) |
 | player-attack4 · attack4 | 14 | 36 / 154 | 580 → 566 → 566 | yes | attack4_014 (gy-3, 1.59s) |
 | player-jumpKick · jumpKick | 12 | 8 / 18 | 600 → 588 → 588 | yes | jumpKick_003 (gy-4, 1.32s) |
-| player-burst · burst | 20 | 18 / 20 | 600 → 580 → 580 | yes | burst_008 (gy-5, 0.947s) |
+| player-burst · burst | 20 | 18 / 21 | 600 → 580 → 580 | yes | burst_008 (gy-5, 0.947s) |
 | player-rush · rush | 10 | 6 / 13 | 600 → 590 → 590 | yes | rush_003 (gy-4, 1.72s) |
 | boss-broadSwing · hit | 14 | 40 / 45 | 100 → 86 → 86 | yes | broadSwing_013 (lb-1, 2.55s) |
 | boss-spin · knockdown | 14 | 2 / 38 | 100 → 86 → 86 | yes | spin_001 (lb-7, 2.551s) |
@@ -88,9 +88,9 @@ HP before → contact → post: **600 → 580 → 580** (expected 20, once = yes
 
 | phase | shot | game tick | player (state/stateTick/action, HP, x,y) | boss (state/stateTick/action, HP, x,y) | manifest frame | clip / atlas / sheet |
 | --- | --- | ---: | --- | --- | --- | --- |
-| pre | [player-burst-pre-chrome-1280x720.jpg](screenshots/contact/player-burst-pre-chrome-1280x720.jpg) | 16 | burst/14/burst, HP 100, (500,590) | idle/16/idle, HP 600, (664,590) | player:burst_006 @ frame tick 14 | player:gy-dragon-burst · 0.845s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
-| contact | [player-burst-contact-chrome-1280x720.jpg](screenshots/contact/player-burst-contact-chrome-1280x720.jpg) | 20 | burst/18/burst, HP 95, (500,590) | knockdown/0/knockdown, HP 580, (664,590) | player:burst_008 @ frame tick 18 | player:gy-dragon-burst · 0.947s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
-| post | [player-burst-post-chrome-1280x720.jpg](screenshots/contact/player-burst-post-chrome-1280x720.jpg) | 28 | burst/26/burst, HP 95, (500,590) | knockdown/8/knockdown, HP 580, (674.7,590) | player:burst_012 @ frame tick 26 | player:gy-dragon-burst · 1.12s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
+| pre | [player-burst-pre-chrome-1280x720.jpg](screenshots/contact/player-burst-pre-chrome-1280x720.jpg) | 17 | burst/14/burst, HP 100, (500,590) | idle/17/idle, HP 600, (664,590) | player:burst_006 @ frame tick 14 | player:gy-dragon-burst · 0.845s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
+| contact | [player-burst-contact-chrome-1280x720.jpg](screenshots/contact/player-burst-contact-chrome-1280x720.jpg) | 21 | burst/18/burst, HP 95, (500,590) | knockdown/0/knockdown, HP 580, (664,590) | player:burst_008 @ frame tick 18 | player:gy-dragon-burst · 0.947s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
+| post | [player-burst-post-chrome-1280x720.jpg](screenshots/contact/player-burst-post-chrome-1280x720.jpg) | 29 | burst/26/burst, HP 95, (500,590) | knockdown/8/knockdown, HP 580, (674.7,590) | player:burst_012 @ frame tick 26 | player:gy-dragon-burst · 1.12s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
 
 ## player-rush
 

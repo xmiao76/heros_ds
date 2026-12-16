@@ -109,6 +109,42 @@ def _body_keep(arr: np.ndarray, tick: int, spec: dict) -> np.ndarray:
     return keep
 
 
+def _repair_weapon_gap(weapon: np.ndarray, max_gap: int = 90) -> None:
+    """Bridge the grip occlusion in a rig weapon cutout.
+
+    The clean halberd is extracted from the source's first frame, where the
+    fighter's hand covers a section of the shaft; that leaves a transparent gap
+    between the head/upper shaft and the lower shaft. When the rig re-projects
+    the weapon at a different grip, the gap becomes visible. Fill transparent
+    rows only within the narrow lower-shaft column band, interpolating between
+    the opaque pixels above and below the gap so the silhouette is continuous.
+    """
+    alpha = weapon[:, :, 3]
+    ys, xs = np.where(alpha > 24)
+    if len(ys) == 0:
+        return
+    y_bottom = int(ys.max())
+    lower = (ys > y_bottom - 110) & (ys < y_bottom - 8)
+    if not lower.any():
+        return
+    x_mid = int(np.median(xs[lower]))
+    x0, x1 = max(0, x_mid - 10), min(weapon.shape[1] - 1, x_mid + 10)
+    for x in range(x0, x1 + 1):
+        col = alpha[:, x] > 24
+        rows = np.where(col)[0]
+        if len(rows) < 2:
+            continue
+        for a, b in zip(rows[:-1], rows[1:]):
+            gap = int(b - a - 1)
+            if gap <= 0 or gap > max_gap:
+                continue
+            top = weapon[a, x].astype(np.float32)
+            bot = weapon[b, x].astype(np.float32)
+            for k in range(1, gap + 1):
+                f = k / (gap + 1)
+                weapon[a + k, x] = np.clip(top * (1 - f) + bot * f, 0, 255).astype(np.uint8)
+
+
 def _tick_transform(spec: dict, tick: int) -> tuple[float, float, float]:
     pts = spec["keyframes"]
     if tick <= pts[0][0]:
@@ -190,6 +226,13 @@ def apply_rig_weapon(frames: list[dict], cfg: dict, processing_dir: Path) -> boo
             keepw |= (lab == i)
     weapon = np.zeros_like(arr0)
     weapon[keepw] = arr0[keepw]
+    if spec.get("repairShaftGap", True):
+        _repair_weapon_gap(weapon)
+    if os.environ.get("RIG_DEBUG_BODY_DIR"):
+        from PIL import Image
+
+        Path(os.environ["RIG_DEBUG_BODY_DIR"]).mkdir(parents=True, exist_ok=True)
+        Image.fromarray(weapon).save(Path(os.environ["RIG_DEBUG_BODY_DIR"]) / "weapon-cutout.png")
     anchor = tuple(float(v) for v in spec["anchor"])
     for fr in frames:
         keep = _body_keep(fr["rgba"], int(fr["tick"]), spec)
