@@ -21,11 +21,15 @@ leftover original pole (ticks 84–96). Production-archive code: `postprocess.py
 `rigs/broadswing.json`; manifest/all atlases rebuilt. No boss AI, damage, controls,
 scoring, camera, clips or pipeline input changed otherwise.
 
-Gate log (reviews on final candidate): **G0 PASS** (`astra-g0-recheck`, `67d2bfc` checked as
-`c4013a0` + Broad Swing work), **G1 PASS** (`astra-g1-r5`, bounded recovery/windup-contact
-sheets), G2/G3/G4/G5 below. G6 remains BLOCKED/not performed (no deployment permitted in
-this environment; human preview/Live delivery only). The earlier G0–G4 passes on `928aa21`
-remain in `docs/REVIEWS.md`; the facing follow-up passes are also recorded there.
+Gate log (reviews on final candidate): **G0 PASS** (`astra-g0-recheck`), **G1 PASS**
+(`astra-g1-r5`, final bounded recovery/windup-contact sheets), **G2 PASS** (`astra-g2-r2`,
+bounded delta review incl. stepper tests), **G3 PASS redo** (`astra-g3-redo`, 64/64
+targeted tests rerun, 12/12 scripted victories), **G4 PASS** (`astra-g4-recheck`, bounded
+facing/Broad Swing recovery and exchange sheet review), **G5 PASS** (`astra-g5-r3`,
+bounded evidence check on merged `8aea185` / code `67d2bfc`), **G6 BLOCKED**
+(`astra-g6-status`: no authorized preview deployment; no deploy permitted here — human
+deploy/smoke/resubmit). The earlier G0–G4 passes on `928aa21` remain in `docs/REVIEWS.md`;
+the final gate rows are recorded there.
 
 ## G2 · Controls and duel
 
