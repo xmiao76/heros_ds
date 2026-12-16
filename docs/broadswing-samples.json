@@ -1,0 +1,340 @@
+[
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 6,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-06.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 6
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 12,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-12.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 12
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 18,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-18.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 18
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 24,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-24.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 24
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 36,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-36.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 36
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 39,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-39.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 39
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 42,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-42.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 42
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 48,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-48.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 48
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 54,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-54.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 54
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 66,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-66.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 66
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 72,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-72.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 72
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 84,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-84.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 84
+  }
+ },
+ {
+  "side": "player-left-boss-faces-left",
+  "tick": 96,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-left-boss-faces-left-tick-96.jpg",
+  "state": {
+   "pFacing": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "viewBoss": "broadSwing",
+   "viewTick": 96
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 6,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-06.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 6
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 12,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-12.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 12
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 18,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-18.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 18
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 24,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-24.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 24
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 36,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-36.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 36
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 39,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-39.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 39
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 42,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-42.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 42
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 48,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-48.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 48
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 54,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-54.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 54
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 66,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-66.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 66
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 72,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-72.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 72
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 84,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-84.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 84
+  }
+ },
+ {
+  "side": "player-right-boss-faces-right",
+  "tick": 96,
+  "file": "docs/screenshots/facing-gallery/broadswing/player-right-boss-faces-right-tick-96.jpg",
+  "state": {
+   "pFacing": -1,
+   "bFacing": 1,
+   "px": 760,
+   "bx": 540,
+   "viewBoss": "broadSwing",
+   "viewTick": 96
+  }
+ }
+]

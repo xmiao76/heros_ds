@@ -1,0 +1,183 @@
+{
+ "viewport": "1280x720",
+ "browser": "Chrome canvas",
+ "note": "Real keyboard movement; guard/broadSwing forced in place, player teleported behind to prove locked attack directions coexist with mutual facing.",
+ "evidence": [
+  {
+   "id": "01-walk-away-left",
+   "label": "Walking away left",
+   "note": "Guan Yu moves left (away) but both still face each other.",
+   "file": "docs/screenshots/facing/01-walk-away-left.jpg",
+   "state": {
+    "px": 447,
+    "bx": 820,
+    "py": 590,
+    "by": 590,
+    "hp": 100,
+    "bhp": 600,
+    "pState": "idle",
+    "pFacing": 1,
+    "bFacing": -1,
+    "attackDir": -1,
+    "telegraphFacing": null,
+    "bossState": "idle",
+    "bossStateTick": 23,
+    "mutual": true
+   }
+  },
+  {
+   "id": "02-walked-past",
+   "label": "Walked past (now on the right)",
+   "note": "Guan Yu is now right of Lü Bu; both flipped to face each other.",
+   "file": "docs/screenshots/facing/02-walked-past.jpg",
+   "state": {
+    "px": 727,
+    "bx": 700,
+    "py": 590,
+    "by": 590,
+    "hp": 100,
+    "bhp": 600,
+    "pState": "idle",
+    "pFacing": -1,
+    "bFacing": 1,
+    "attackDir": -1,
+    "telegraphFacing": null,
+    "bossState": "idle",
+    "bossStateTick": 38,
+    "mutual": true
+   }
+  },
+  {
+   "id": "03-jump-over",
+   "label": "Jumping over",
+   "note": "Airborne Guan Yu on the right; both face each other.",
+   "file": "docs/screenshots/facing/03-jump-over.jpg",
+   "state": {
+    "px": 709,
+    "bx": 680,
+    "py": 590,
+    "by": 590,
+    "hp": 100,
+    "bhp": 600,
+    "pState": "jump",
+    "pFacing": -1,
+    "bFacing": 1,
+    "attackDir": -1,
+    "telegraphFacing": null,
+    "bossState": "idle",
+    "bossStateTick": 45,
+    "mutual": true
+   }
+  },
+  {
+   "id": "04-guard-behind",
+   "label": "Guard — player behind",
+   "note": "Guard started=true; both sprites can face each other while the guard direction stays locked left.",
+   "file": "docs/screenshots/facing/04-guard-behind.jpg",
+   "state": {
+    "px": 920,
+    "bx": 760,
+    "py": 590,
+    "by": 590,
+    "hp": 100,
+    "bhp": 600,
+    "pState": "idle",
+    "pFacing": -1,
+    "bFacing": 1,
+    "attackDir": -1,
+    "telegraphFacing": -1,
+    "bossState": "guard",
+    "bossStateTick": 10,
+    "mutual": true
+   }
+  },
+  {
+   "id": "05-guard-backstab-lands",
+   "label": "Guard — backstab lands",
+   "note": "Guan Yu faces left toward Lü Bu, Lü Bu faces right toward Guan Yu, and the locked-side bypass still lands 6 damage.",
+   "file": "docs/screenshots/facing/05-guard-backstab-lands.jpg",
+   "state": {
+    "px": 920,
+    "bx": 760,
+    "py": 590,
+    "by": 590,
+    "hp": 100,
+    "bhp": 594,
+    "pState": "attack",
+    "pFacing": -1,
+    "bFacing": 1,
+    "attackDir": -1,
+    "telegraphFacing": -1,
+    "bossState": "guard",
+    "bossStateTick": 43,
+    "mutual": true
+   },
+   "bossHpBefore": 600
+  },
+  {
+   "id": "06-broad-swing-crossed",
+   "label": "Broad Swing — player crossed behind",
+   "note": "Warning and attack direction remain locked to the left of Lü Bu while both sprites face each other.",
+   "file": "docs/screenshots/facing/06-broad-swing-crossed.jpg",
+   "state": {
+    "px": 920,
+    "bx": 760,
+    "py": 590,
+    "by": 590,
+    "hp": 100,
+    "bhp": 600,
+    "pState": "idle",
+    "pFacing": -1,
+    "bFacing": 1,
+    "attackDir": -1,
+    "telegraphFacing": -1,
+    "bossState": "broadSwing",
+    "bossStateTick": 7,
+    "mutual": true
+   }
+  },
+  {
+   "id": "06b-broad-swing-crossed-after",
+   "label": "Broad Swing after contact",
+   "note": "Player stayed on the locked-away (right) side and took no damage.",
+   "state": {
+    "px": 920,
+    "bx": 760,
+    "py": 590,
+    "by": 590,
+    "hp": 100,
+    "bhp": 600,
+    "pState": "idle",
+    "pFacing": -1,
+    "bFacing": 1,
+    "attackDir": -1,
+    "telegraphFacing": null,
+    "bossState": "idle",
+    "bossStateTick": 2,
+    "mutual": true
+   }
+  },
+  {
+   "id": "07-victory-pose",
+   "label": "Victory pose faces the defeated boss",
+   "note": "Result overlay hidden for this evidence frame only; Guan Yu (left) must face right toward Lü Bu (right).",
+   "file": "docs/screenshots/facing/07-victory-pose.jpg",
+   "state": {
+    "px": 600,
+    "bx": 760,
+    "py": 590,
+    "by": 590,
+    "hp": 100,
+    "bhp": 0,
+    "pState": "victory",
+    "pFacing": 1,
+    "bFacing": -1,
+    "attackDir": -1,
+    "telegraphFacing": null,
+    "bossState": "defeat",
+    "bossStateTick": 105,
+    "mutual": true
+   }
+  }
+ ]
+}

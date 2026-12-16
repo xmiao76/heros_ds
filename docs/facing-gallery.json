@@ -1,0 +1,704 @@
+[
+ {
+  "which": "player",
+  "anim": "idle",
+  "tick": 30,
+  "file": "docs/screenshots/facing-gallery/player-idle-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 30,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "walk",
+  "tick": 40,
+  "file": "docs/screenshots/facing-gallery/player-walk-player-left.jpg",
+  "state": {
+   "pState": "walk",
+   "pStateTick": 40,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "walk",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "attack:attack1",
+  "tick": 20,
+  "file": "docs/screenshots/facing-gallery/player-attack-attack1-player-left.jpg",
+  "state": {
+   "pState": "attack",
+   "pStateTick": 20,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "attack1",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "attack:attack2",
+  "tick": 22,
+  "file": "docs/screenshots/facing-gallery/player-attack-attack2-player-left.jpg",
+  "state": {
+   "pState": "attack",
+   "pStateTick": 22,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "attack2",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "attack:attack3",
+  "tick": 24,
+  "file": "docs/screenshots/facing-gallery/player-attack-attack3-player-left.jpg",
+  "state": {
+   "pState": "attack",
+   "pStateTick": 24,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "attack3",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "attack:attack4",
+  "tick": 36,
+  "file": "docs/screenshots/facing-gallery/player-attack-attack4-player-left.jpg",
+  "state": {
+   "pState": "attack",
+   "pStateTick": 36,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "attack4",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "dash",
+  "tick": 8,
+  "file": "docs/screenshots/facing-gallery/player-dash-player-left.jpg",
+  "state": {
+   "pState": "dash",
+   "pStateTick": 8,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "dash",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "rush",
+  "tick": 10,
+  "file": "docs/screenshots/facing-gallery/player-rush-player-left.jpg",
+  "state": {
+   "pState": "rush",
+   "pStateTick": 10,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "rush",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "jump",
+  "tick": 12,
+  "file": "docs/screenshots/facing-gallery/player-jump-player-left.jpg",
+  "state": {
+   "pState": "jump",
+   "pStateTick": 12,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "jump",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "jumpKick",
+  "tick": 8,
+  "file": "docs/screenshots/facing-gallery/player-jumpKick-player-left.jpg",
+  "state": {
+   "pState": "jumpKick",
+   "pStateTick": 8,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "jumpKick",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "land",
+  "tick": 2,
+  "file": "docs/screenshots/facing-gallery/player-land-player-left.jpg",
+  "state": {
+   "pState": "land",
+   "pStateTick": 2,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "land",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "burst",
+  "tick": 18,
+  "file": "docs/screenshots/facing-gallery/player-burst-player-left.jpg",
+  "state": {
+   "pState": "burst",
+   "pStateTick": 18,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "burst",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "hit",
+  "tick": 4,
+  "file": "docs/screenshots/facing-gallery/player-hit-player-left.jpg",
+  "state": {
+   "pState": "hit",
+   "pStateTick": 4,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "hit",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "knockdown",
+  "tick": 12,
+  "file": "docs/screenshots/facing-gallery/player-knockdown-player-left.jpg",
+  "state": {
+   "pState": "knockdown",
+   "pStateTick": 12,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "knockdown",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "downedThrow",
+  "tick": 12,
+  "file": "docs/screenshots/facing-gallery/player-downedThrow-player-left.jpg",
+  "state": {
+   "pState": "downedThrow",
+   "pStateTick": 12,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "downedThrow",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "getup",
+  "tick": 12,
+  "file": "docs/screenshots/facing-gallery/player-getup-player-left.jpg",
+  "state": {
+   "pState": "getup",
+   "pStateTick": 12,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "getup",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "grabbed",
+  "tick": 8,
+  "file": "docs/screenshots/facing-gallery/player-grabbed-player-left.jpg",
+  "state": {
+   "pState": "grabbed",
+   "pStateTick": 8,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "grabbed",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "thrown",
+  "tick": 8,
+  "file": "docs/screenshots/facing-gallery/player-thrown-player-left.jpg",
+  "state": {
+   "pState": "thrown",
+   "pStateTick": 8,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "thrown",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "victory",
+  "tick": 40,
+  "file": "docs/screenshots/facing-gallery/player-victory-player-left.jpg",
+  "state": {
+   "pState": "victory",
+   "pStateTick": 40,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "victory",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "player",
+  "anim": "defeat",
+  "tick": 12,
+  "file": "docs/screenshots/facing-gallery/player-defeat-player-left.jpg",
+  "state": {
+   "pState": "defeat",
+   "pStateTick": 12,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 1,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "defeat",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "idle",
+  "tick": 30,
+  "file": "docs/screenshots/facing-gallery/boss-idle-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "idle",
+   "bStateTick": 30,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "idle"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "walk",
+  "tick": 40,
+  "file": "docs/screenshots/facing-gallery/boss-walk-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "walk",
+   "bStateTick": 40,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "walk"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "broadSwing",
+  "tick": 40,
+  "file": "docs/screenshots/facing-gallery/boss-broadSwing-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "broadSwing",
+   "bStateTick": 40,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "broadSwing"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "guard",
+  "tick": 24,
+  "file": "docs/screenshots/facing-gallery/boss-guard-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "guard",
+   "bStateTick": 24,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "guard"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "rushWindup",
+  "tick": 20,
+  "file": "docs/screenshots/facing-gallery/boss-rushWindup-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "rushWindup",
+   "bStateTick": 20,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "rushWindup"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "rushCharge",
+  "tick": 16,
+  "file": "docs/screenshots/facing-gallery/boss-rushCharge-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "rushCharge",
+   "bStateTick": 16,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "rushCharge"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "rushRecover",
+  "tick": 18,
+  "file": "docs/screenshots/facing-gallery/boss-rushRecover-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "rushRecover",
+   "bStateTick": 18,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "rushRecover"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "grabWindup",
+  "tick": 18,
+  "file": "docs/screenshots/facing-gallery/boss-grabWindup-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "grabWindup",
+   "bStateTick": 18,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "grabWindup"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "grabHold",
+  "tick": 8,
+  "file": "docs/screenshots/facing-gallery/boss-grabHold-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "grabHold",
+   "bStateTick": 8,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "grabHold"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "grabRecover",
+  "tick": 18,
+  "file": "docs/screenshots/facing-gallery/boss-grabRecover-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "grabRecover",
+   "bStateTick": 18,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "grabRecover"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "throw",
+  "tick": 12,
+  "file": "docs/screenshots/facing-gallery/boss-throw-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "throw",
+   "bStateTick": 12,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "throw"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "spinWindup",
+  "tick": 20,
+  "file": "docs/screenshots/facing-gallery/boss-spinWindup-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "spinWindup",
+   "bStateTick": 20,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "spinWindup"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "spin",
+  "tick": 8,
+  "file": "docs/screenshots/facing-gallery/boss-spin-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "spin",
+   "bStateTick": 8,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "spin"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "hit",
+  "tick": 6,
+  "file": "docs/screenshots/facing-gallery/boss-hit-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "hit",
+   "bStateTick": 6,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "hit"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "knockdown",
+  "tick": 16,
+  "file": "docs/screenshots/facing-gallery/boss-knockdown-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "knockdown",
+   "bStateTick": 16,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "knockdown"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "getup",
+  "tick": 16,
+  "file": "docs/screenshots/facing-gallery/boss-getup-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "getup",
+   "bStateTick": 16,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "getup"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "phaseShift",
+  "tick": 16,
+  "file": "docs/screenshots/facing-gallery/boss-phaseShift-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "phaseShift",
+   "bStateTick": 16,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "phaseShift"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "victory",
+  "tick": 40,
+  "file": "docs/screenshots/facing-gallery/boss-victory-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "victory",
+   "bStateTick": 40,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "victory"
+  }
+ },
+ {
+  "which": "boss",
+  "anim": "defeat",
+  "tick": 16,
+  "file": "docs/screenshots/facing-gallery/boss-defeat-player-left.jpg",
+  "state": {
+   "pState": "idle",
+   "pStateTick": 1,
+   "pFacing": 1,
+   "bState": "defeat",
+   "bStateTick": 16,
+   "bFacing": -1,
+   "px": 540,
+   "bx": 760,
+   "pAction": "idle",
+   "bView": "defeat"
+  }
+ }
+]

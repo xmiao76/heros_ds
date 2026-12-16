@@ -1,0 +1,1005 @@
+{
+  "archive": "clips",
+  "generatedAt": "2026-12-16T11:56:41Z",
+  "provider": "Muse Video image-to-video (muse.ai)",
+  "account": "xmiao76@gmail.com (Power plan; weekly quota 0% → 14% after the 33-clip first pass plus 3 targeted retry clips; failed attempts retained)",
+  "totalClips": 37,
+  "items": [
+    {
+      "clipId": "gy-attack1",
+      "fighter": "player",
+      "action": "attack1",
+      "clip": "gy-attack1",
+      "reference": "production-archive/work/refs/guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip with a completely locked-off static camera (no pan, no zoom, no cuts, no camera shake). The same Guan Yu — broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes and dark iron scale armor with dragon pauldrons — performs ONE compact, powerful diagonal guandao slash and then recovers. Choreography: from his grounded ready stance he pivots his hips and draws the Green Dragon crescent blade up and back beside his right shoulder (brief anticipation), then drives the heavy curved blade diagonally down and across the front of his body in one decisive sweeping cut at chest-to-knee height, weight stepping forward into the blow, then lets the momentum carry through and deliberately pulls the polearm back up into the same upright ready stance with both hands. Realistic heavy-weapon weight, clear readable wind-up, fast strike and controlled recovery. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) completely inside the frame during the whole clip. Background: perfectly flat uniform solid magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other objects. Keep his face, costume, armor, weapon design, proportions and lighting exactly the same as the reference image. One attack only. No camera movement, no text, no watermark, no additional characters, no weapon morphing, no changing costume. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpwumng-z88d53",
+      "mediaFile": "C:/Users/qiyu0/.dsh/muse-media/media/muse-mxpwvlxd-u5w382.mp4",
+      "generationSeconds": 46,
+      "actualSpec": "960x960, 4.0s",
+      "bytes": 2109271,
+      "sha256": "3316208088c0b097f54d3e6b4dc501d76194ebfa74bb030544ae5a7d970af7ff",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:11:44Z",
+      "note": "Probe clip generated manually before delegating the remaining clips; archived as the first two clips of this build.",
+      "file": "clips/raw/muse/gy-attack1.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:attack1"
+      ]
+    },
+    {
+      "clipId": "gy-attack2",
+      "fighter": "guan-yu",
+      "action": "attack2",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: ONE compact, powerful rising backhand slash and recovery. From his grounded ready stance he first lets the guandao sweep low across to his left side (brief anticipation), then drives the heavy curved blade back across the front of his body from left to right in one decisive rising diagonal cut at chest height, stepping forward into the blow with his hips and shoulders turning, then lets the momentum finish and deliberately returns the polearm to the same upright ready stance with both hands. Realistic heavy-weapon weight, clearly readable wind-up, fast strike and controlled recovery. One attack only. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpx03zh-wbujw2",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-attack2.mp4",
+      "generationSeconds": 44,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1877202,
+      "sha256": "8cfd89266d8541e85cd504c73c7efd75196c474ed312c3be41ae77f784d54695",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:16:00Z",
+      "file": "clips/raw/muse/gy-attack2.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:attack2"
+      ]
+    },
+    {
+      "clipId": "gy-attack3",
+      "fighter": "guan-yu",
+      "action": "attack3",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: ONE powerful overhead downward chop and recovery. From his ready stance he lifts the guandao high above his head with both hands, blade looming overhead (clear anticipation), then chops straight down in front of him toward the ground with a heavy forward step and dropping hips, then pulls the weapon back up and returns to the same upright ready stance. Realistic heavy-weapon weight, clearly readable wind-up, fast downward strike and controlled recovery. One attack only. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpx1579-pgmxzd",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-attack3.mp4",
+      "generationSeconds": 56,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1967872,
+      "sha256": "b205fcbae7321cdcf78a64e9f3fba080382f2f865e4a104a06b8cb705510ec8e",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:17:00Z",
+      "file": "clips/raw/muse/gy-attack3.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:attack3"
+      ]
+    },
+    {
+      "clipId": "gy-attack4",
+      "fighter": "guan-yu",
+      "action": "attack4",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: ONE wide, committed sweeping finisher and recovery. From his ready stance he pivots his whole body and sweeps the guandao through a huge wide horizontal arc at waist height, robes and cape flaring, stepping deep into the blow with a low powerful stance, finishes with the blade extended far across in front of him, then rises and deliberately returns to the same upright ready stance. Realistic heavy-weapon weight and momentum, clearly readable wind-up, wide fast strike and controlled recovery. One attack only. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpx2fey-vblqhq",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-attack4.mp4",
+      "generationSeconds": 42,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1910803,
+      "sha256": "423593740e12b6e3d4e09c5ab10e7a03559a84c59e943f3b51eddd643a4d1aed",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:17:46Z",
+      "file": "clips/raw/muse/gy-attack4.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:attack4"
+      ]
+    },
+    {
+      "clipId": "gy-dash",
+      "fighter": "guan-yu",
+      "action": "dash",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: ONE explosive short forward dash step toward the right and recovery. He drops his weight, leans sharply forward and drives two quick low powerful running steps toward the right while keeping the guandao tucked close across his body, robes and headscarf streaming behind him, then brakes on his front boot and settles back into the same upright ready stance. Fast, low and grounded, not a jump. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpx9ohf-zpsr07",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-dash.mp4",
+      "generationSeconds": 49,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1737011,
+      "sha256": "d4b27a060377c28b09e576634a44331fb4065ca3dccddbcce4f4fd44adc398d5",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:23:31Z",
+      "file": "clips/raw/muse/gy-dash.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:dash"
+      ]
+    },
+    {
+      "clipId": "gy-dragon-burst",
+      "fighter": "guan-yu",
+      "action": "dragon-burst",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: ONE Dragon Burst spinning strike and recovery. He plants his feet and gathers himself for a beat, then whirls his entire body around in a fast full spinning arc, sweeping the Green Dragon crescent blade horizontally around himself in a full circle with robes, cape and beard flaring outward, completes the rotation facing forward again with the blade extended, holds the finish briefly and then recovers into the same upright ready stance. A very subtle warm motion trail may follow the blade, but keep it restrained and realistic. One spinning attack only. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpx3ew7-o6kw5s",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-dragon-burst.mp4",
+      "generationSeconds": 56,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1886124,
+      "sha256": "fcc54475250d488ea804ea353d42c04891eb8dfdb710945f3cf118ff7cc97780",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:18:46Z",
+      "file": "clips/raw/muse/gy-dragon-burst.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:burst"
+      ]
+    },
+    {
+      "clipId": "gy-getup",
+      "fighter": "guan-yu",
+      "action": "getup",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\refs\\gy-getup-ref.png",
+      "prompt": "Using this reference image as the exact starting frame, continue the same photorealistic live-action historical war-film shot of Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, dark iron scale armor, Green Dragon crescent blade) with the exact same face, costume, armor, proportions, weapon and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: starting from lying on his back at ground level, he groans, rolls up onto one knee, grabs his guandao, plants its butt on the ground and pushes himself upright, then settles into his grounded upright ready stance holding the polearm with both hands. Clear, heavy, believable recovery to standing. Keep his whole body and the entire guandao inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxgth5-v2r2xy",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-getup.mp4",
+      "generationSeconds": 57,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1976899,
+      "sha256": "613401c19a9f18248718c1916c1c1a010937083f0a415f6b00c1cf28373ad4c8",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:29:12Z",
+      "referenceNote": "Chained reference: last usable frame of gy-knockdown.mp4 (offset 0.25 s) extracted with production-archive/processing/last_frame.py to production-archive/clips/refs/gy-getup-ref.png.",
+      "file": "clips/raw/muse/gy-getup.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:getup"
+      ]
+    },
+    {
+      "clipId": "gy-grabbed",
+      "fighter": "guan-yu",
+      "action": "grabbed",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he is seized and held up by an unseen attacker in front of him. His body is hauled up off the ground so his boots dangle and kick helplessly, his whole frame hangs upright in the air with his head tilted back, one hand clawing at an invisible grip at his collar while the other still clutches the guandao, his legs kicking and struggling for a moment, then he hangs there strained and struggling. No attacker is visible, only Guan Yu. Keep his whole body and the entire guandao inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxi4rt-5w8n6x",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-grabbed.mp4",
+      "generationSeconds": 60,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2179057,
+      "sha256": "6b4f54765b161f7b7b86e0087bec15332ffcb550a91c92e068a85a68cb6ab52f",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:30:17Z",
+      "file": "clips/raw/muse/gy-grabbed.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:grabbed"
+      ]
+    },
+    {
+      "clipId": "gy-hit",
+      "fighter": "guan-yu",
+      "action": "hit",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he takes one heavy body blow from the front. His torso snaps backward, his head jolts, his grip on the guandao shakes as he staggers back half a step, then he steadies himself, re-grips the polearm and returns to the same upright ready stance. Clear hit reaction with realistic weight, no attacker visible. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxe9ew-9227qv",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-hit.mp4",
+      "generationSeconds": 59,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1873066,
+      "sha256": "c1178644d95e9b3c3f97788fa49c6e2c6cd6f1a23be7512a95ee716e4662e7eb",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:27:15Z",
+      "file": "clips/raw/muse/gy-hit.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:hit"
+      ]
+    },
+    {
+      "clipId": "gy-idle",
+      "fighter": "player",
+      "action": "idle",
+      "clip": "gy-idle",
+      "reference": "production-archive/work/refs/guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip with a completely locked-off static camera (no pan, no zoom, no cuts, no camera shake). The same Guan Yu — a broad mature Chinese general with a long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons — stands in his grounded ready stance with both hands on the Green Dragon crescent blade (guandao). Action: a calm, powerful combat-ready IDLE LOOP. He breathes slowly and heavily, shoulders and chest rising and falling, beard and robe hem stirring slightly in a light breeze, small weight shift between his feet, subtle adjust of his grip on the polearm, scanning the opponent with a stern gaze. He stays in the same spot and returns exactly to the starting pose and position by the end of the clip, so it can loop seamlessly. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) completely inside the frame during the whole clip. Background: perfectly flat uniform solid magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other objects. Keep his face, costume, armor, weapon design, proportions and lighting exactly the same as the reference image. No movement of the camera. No text, no watermark, no additional characters, no weapon morphing, no changing costume. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpwta1t-wtc002",
+      "mediaFile": "C:/Users/qiyu0/.dsh/muse-media/media/muse-mxpwud02-hszk3a.mp4",
+      "generationSeconds": 51,
+      "actualSpec": "960x960, 4.0s",
+      "bytes": 1291330,
+      "sha256": "6e0b6a3e4b34f65f2f02365056f74b60964c2163f673fcdfa25440fef2acfb08",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:10:45Z",
+      "note": "Probe clip generated manually before delegating the remaining clips; archived as the first two clips of this build.",
+      "file": "clips/raw/muse/gy-idle.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:idle"
+      ]
+    },
+    {
+      "clipId": "gy-jump",
+      "fighter": "guan-yu",
+      "action": "jump",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: ONE vertical standing jump in place and landing. He bends his knees deeply, swings his arms and springs straight up into the air with both knees tucking up under him and robes, beard and cape lifting, clearly reaching an apex well above the ground, then drops and lands hard on both boots in a deep knee bend and rises back into the same upright ready stance, still holding the guandao with both hands. Make the airborne phase unmistakable. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxc0kb-90cb24",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-jump.mp4",
+      "generationSeconds": 46,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1528489,
+      "sha256": "f20d879e9ae8dd0c7ab63e9f7d36d37bf1fde88b6a5bc6da89b11002a3e927f9",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:25:17Z",
+      "file": "clips/raw/muse/gy-jump.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:jump",
+        "player:land"
+      ]
+    },
+    {
+      "clipId": "gy-jump-kick",
+      "fighter": "guan-yu",
+      "action": "jump-kick",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: ONE leaping jump kick and landing. From his ready stance he springs up and forward toward the right, tucking his trailing leg while driving his right leg out in a strong flying front kick with the boot thrust toward the right, holding the guandao diagonally across his torso with both hands, reaches the top of the leap at the kick, then lands on both boots and settles back into the same upright ready stance. Clearly readable airborne kick, realistic weight. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxd2zq-un0kyf",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-jump-kick.mp4",
+      "generationSeconds": 50,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1838113,
+      "sha256": "6c448fa00e558bdbbddde18f67b40147703abc40a4166f873d9556c6f7ece62a",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:26:12Z",
+      "file": "clips/raw/muse/gy-jump-kick.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:jumpKick"
+      ]
+    },
+    {
+      "clipId": "gy-knockdown",
+      "fighter": "guan-yu",
+      "action": "knockdown",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he is knocked off his feet backward. His body is thrown back, his boots leave the ground, he falls backward and crashes flat onto his back at ground level, the guandao dropping across or beside him, and he lies motionless on his back with his head toward the right and boots toward the left for the final second of the clip. Keep his whole body and the entire guandao inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxflzn-c9nl69",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-knockdown.mp4",
+      "generationSeconds": 47,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1554664,
+      "sha256": "cff83a3b5ef5cccf84d2f50524d4cef528bce7e071ab0ce3e63c1ac75a2536a8",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:28:06Z",
+      "file": "clips/raw/muse/gy-knockdown.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:knockdown",
+        "player:defeat"
+      ]
+    },
+    {
+      "clipId": "gy-rush",
+      "fighter": "guan-yu",
+      "action": "rush",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: ONE Shoulder Rush and recovery. From his ready stance he draws the guandao back along his side, drops his leading shoulder forward and lunges toward the right in a powerful low shoulder-first charge, the butt and shaft of the guandao driving forward with him, then he plants his boots hard, lets the momentum die and returns to the same upright ready stance. Explosive, grounded and heavy. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxatig-kkaea9",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-rush.mp4",
+      "generationSeconds": 52,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1860110,
+      "sha256": "5030ce97e2ecc635cfe0646d8588fb9b106c35ffc389f54a255f9c0a222dd177",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:24:27Z",
+      "file": "clips/raw/muse/gy-rush.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:rush"
+      ]
+    },
+    {
+      "clipId": "gy-thrown",
+      "fighter": "guan-yu",
+      "action": "thrown",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\refs\\gy-thrown-ref.png",
+      "prompt": "Using this reference image as the exact starting frame, continue the same photorealistic live-action historical war-film shot of Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, dark iron scale armor, Green Dragon crescent blade) with the exact same face, costume, armor, proportions, weapon and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he is hurled backward through the air toward the left. Starting from the helpless hanging pose, he is flung backward and tumbles through the air with arms and legs flailing, his guandao still in his grip, then crashes down hard on his back on the ground at the left side of the frame and slides to a stop, lying still on his back. Clear airborne tumble followed by a heavy flat landing. Keep his whole body and the guandao inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxjmrv-vmsf16",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-thrown.mp4",
+      "generationSeconds": 48,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2073105,
+      "sha256": "8940040dc20006bf59ef0270374eba915dce9a4ba59eb0927ca457ca9d3447bc",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:31:16Z",
+      "referenceNote": "Chained reference: frame near 0.6 s from gy-grabbed.mp4 extracted with production-archive/processing/last_frame.py to production-archive/clips/refs/gy-thrown-ref.png.",
+      "file": "clips/raw/muse/gy-thrown.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:downedThrow",
+        "player:thrown"
+      ]
+    },
+    {
+      "clipId": "gy-victory",
+      "fighter": "guan-yu",
+      "action": "victory",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he claims victory. He plants the butt of the Green Dragon crescent blade firmly beside him, straightens to his full height and squares his shoulders, shifts his grip to hold the polearm upright with one hand while he slowly strokes his long black beard with the other, a look of grim satisfaction on his face, and holds the proud victorious pose. Calm, dignified and heroic, not cartoonish. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxvf89-2lzwyh",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-victory.mp4",
+      "generationSeconds": 53,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1710399,
+      "sha256": "2dec4f6e515c48530227d2fb474056cea7897fadfbe3efac49805ed899ce5551",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:40:30Z",
+      "file": "clips/raw/muse/gy-victory.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:victory"
+      ]
+    },
+    {
+      "clipId": "gy-walk",
+      "fighter": "guan-yu",
+      "action": "walk",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\guan-yu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Guan Yu (broad mature Chinese general, long black beard, dark green headscarf, layered deep-green robes, weathered dark iron scale armor with dragon pauldrons) with the exact same face, costume, armor, proportions, Green Dragon crescent blade (guandao) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure magenta (#FF00FF) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he walks with a steady, deliberate, heavy warrior's stride toward the right, like marching in place on a treadmill: one boot steps forward, his weight shifts, the other boot follows, repeating a smooth two-step cycle while his body stays centered in the same spot in the frame. He keeps both hands on the guandao and carries it upright with the blade high; robes, cape, beard and armor skirt sway naturally with each step. The final pose returns close to the starting stance so the clip can loop. Keep his full body from headscarf to boots and the entire guandao (crescent blade tip to butt-spike) inside the frame throughout. Realistic heavy footsteps, smooth natural balance, one continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpwyoji-b660qx",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\gy-walk.mp4",
+      "generationSeconds": 50,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1656242,
+      "sha256": "941f5db955a1b3e877628212fba71beac72e2e8d3a5d34465bd7632dd58147cc",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:15:10Z",
+      "file": "clips/raw/muse/gy-walk.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "player:walk"
+      ]
+    },
+    {
+      "clipId": "lb-broad-swing",
+      "fighter": "lu-bu",
+      "action": "broad-swing",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: ONE massive Broad Swing and recovery. From his ready stance he hoists the halberd up and back over his shoulder with both hands, steps forward heavily with clear anticipation, then swings the halberd down and across the front of his body in one huge powerful sweeping arc at chest height, his torso twisting and crimson cape whipping around him, finishes with the halberd extended across in front of him, then deliberately pulls the weapon back up into the same upright ready stance. Realistic heavy weight and momentum, clearly readable wind-up, devastating sweep and controlled recovery. One attack only. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpx72cb-5x65d6",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-broad-swing.mp4",
+      "generationSeconds": 55,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2307826,
+      "sha256": "7df5ad3dc49ed21318b6ecf13d60aade4a3add7d7b24e434eac5853399d56d4f",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:21:35Z",
+      "file": "clips/raw/muse/lb-broad-swing.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:broadSwing"
+      ]
+    },
+    {
+      "fighter": "lu-bu",
+      "action": "broad-swing",
+      "attempt": 2,
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "taskId": "muse-mxpzhr9n-v5mrmu",
+      "generationSeconds": 50,
+      "generatedAt": "2026-12-16T10:25:46Z",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: one long central spear point plus two symmetrical crescent side blades), design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters.\n\nAction: ONE slow, heavy, clearly readable Broad Swing and recovery. From his upright ready stance he lifts the halberd up and back over his right shoulder with both hands in a clear wind-up, leans back with anticipation, then steps forward and sweeps the halberd in one powerful diagonal arc across the front of his body from his right side to his left side at waist-to-chest height, his torso twisting and crimson cape whipping around him, and finally deliberately returns the halberd to the same upright ready stance. Contact happens around 2.3–2.7 seconds, recovery finishes by 3.9 seconds. One attack only, realistic weight and momentum.\n\nCRITICAL WEAPON CONTINUITY: the fangtian huaji must keep exactly the same large three-pronged head in every single frame: one long central spear point with two symmetric crescent side blades attached on both sides. It must never lose the crescent side blades and never morph into a single curved blade, scythe, glaive, axe, sword or any other weapon; shaft length and head design stay identical throughout. Keep the entire halberd (spear tip, both crescent blades, and butt-spike) visible and unobstructed throughout the swing, and keep his full body from plume tips to boots inside the frame. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "outcome": "rejected: fangtian head still loses both crescent side blades and degenerates into a thin single blade/segments during the swing",
+      "clipId": "lb-broad-swing-a2",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-broad-swing-a2.mp4",
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "account": "xmiao76@gmail.com",
+      "file": "clips/raw/muse/lb-broad-swing-a2.mp4",
+      "bytes": 2344452,
+      "sha256": "52e2c6741b2f43e687212f124663b11172690e5a4349cb9c2c84492986e41cb3",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": []
+    },
+    {
+      "fighter": "lu-bu",
+      "action": "broad-swing",
+      "attempt": 3,
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref-close.png",
+      "taskId": "muse-mxpzmb8i-4nviaa",
+      "generationSeconds": 48,
+      "generatedAt": "2026-12-16T10:29:17Z",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: one long central spear point plus two symmetrical crescent side blades), design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters.\n\nAction, played slowly and heavily like a weighty training demonstration: ONE broad two-handed halberd swing and recovery. From the reference pose he lifts the halberd slightly higher and tilts it back over his right shoulder (clear wind-up), steps forward with his left foot, then swings the halberd across the front of his body in one wide, level horizontal sweep from screen-right to screen-left at chest height, and then deliberately brings it back upright to the starting pose. He stays facing forward; only one step and one sweep; wardrobe and cape follow his movement naturally. The whole swing, from wind-up through follow-through to recovery, must be slow and clearly readable, with minimal motion blur. Contact with an unseen opponent happens as the shaft passes horizontally across the front of his chest, around 2.3–2.8 seconds; he holds the extended follow-through briefly and recovers by 3.9 seconds.\n\nWEAPON REQUIREMENTS, highest priority: the fangtian huaji must stay the exact same rigid object in every single frame. Its large three-pronged head — one long central spear point flanked by two symmetrical crescent side blades — must remain fully formed, attached, same size and clearly visible in the foreground during the whole swing; never hide the head behind his body or cape. Never lose the crescent side blades, never turn the head into a single curved blade, scythe, glaive, axe, sword, staff or any other shape, never let parts fly off or detach. The long dark shaft, gold fittings and red tassel stay identical. Keep his full body from plume tips to boots and the entire halberd from spear tip to butt-spike inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "outcome": "rejected: fangtian head disappears or shrinks to a small ornament for part of the swing; after three unsuitable attempts Broad Swing switched to the documented textured halberd-rig fallback (production-archive/processing/rigs/broadswing.json)",
+      "clipId": "lb-broad-swing-a3",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-broad-swing-a3.mp4",
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "account": "xmiao76@gmail.com",
+      "file": "clips/raw/muse/lb-broad-swing-a3.mp4",
+      "bytes": 2371910,
+      "sha256": "8686bc04f121c2e6b7dc1640a4030887f43f4e6caef40645f4c607e884caa1f7",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": []
+    },
+    {
+      "clipId": "lb-getup",
+      "fighter": "lu-bu",
+      "action": "getup",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\refs\\lb-getup-ref.png",
+      "prompt": "Using this reference image as the exact starting frame, continue the same photorealistic live-action historical war-film shot of Lü Bu (tall imposing Chinese warlord, blackened-bronze and dark steel armor, golden beast-head pauldrons, deep-crimson cape, bronze crown with pheasant plumes, sky-piercer halberd) with the exact same face, costume, armor, proportions, weapon and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: starting from lying on his back at ground level, he pushes himself up onto one knee, grabs his halberd, plants its butt on the ground and rises to his full height with a furious glare, then settles into his upright ready stance. Clear, heavy, menacing recovery to standing. Keep his whole body and the entire halberd inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxucjd-yv6jgm",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-getup.mp4",
+      "generationSeconds": 45,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2388986,
+      "sha256": "2eaf6df85c484346ebe8ad5cdeb5f6f10fab40b6a8e9af7e0a616e4a6f93196e",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:39:32Z",
+      "referenceNote": "Chained reference: last usable frame of lb-knockdown.mp4 (offset 0.25 s) extracted with production-archive/processing/last_frame.py to production-archive/clips/refs/lb-getup-ref.png.",
+      "file": "clips/raw/muse/lb-getup.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:getup"
+      ]
+    },
+    {
+      "clipId": "lb-grab-hold",
+      "fighter": "lu-bu",
+      "action": "grab-hold",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he holds an unseen victim aloft by the throat. Standing with his halberd upright in his right hand, his free left arm is extended forward and lifted, hand clenched around an invisible opponent's collar at arm's length so that the victim would hang off the ground in front of him; he holds the victim up with a tense, trembling arm and a cruel satisfied expression, cape and plumes swaying, then begins to swing his arm down. No second character is visible. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxnlev-mipi3i",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-grab-hold.mp4",
+      "generationSeconds": 50,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2860716,
+      "sha256": "d9206a9b626d5037debc234867d3d13606743e10106eac59fdeb12effd3f82e7",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:34:21Z",
+      "file": "clips/raw/muse/lb-grab-hold.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": []
+    },
+    {
+      "fighter": "lu-bu",
+      "action": "grab-hold",
+      "attempt": 2,
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "taskId": "muse-mxpzjd3d-sovo3v",
+      "generationSeconds": 44,
+      "generatedAt": "2026-12-16T10:26:55Z",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: one long central spear point plus two symmetrical crescent side blades), design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters.\n\nAction: he holds an unseen opponent up by the collar with his free left hand. From his upright ready stance he calmly extends his LEFT arm straight forward at shoulder height toward screen-left, elbow locked, hand clenched into a tight gripping fist around an invisible opponent's collar. Once extended, the left arm stays perfectly straight, horizontal and steady for the rest of the clip (about 1.0 s to 4.0 s), holding the invisible victim up at arm's length in front of him; his fingers stay closed and the arm does not lower, bend, or reach again. His right hand keeps the halberd planted upright beside him. He stands tall with feet planted, shoulders squared, head turned slightly toward his fist with a cold, satisfied glare. Only his crimson cape, plumes and breathing move. No second character is visible.\n\nCRITICAL WEAPON CONTINUITY: the fangtian huaji in his right hand must keep exactly the same large three-pronged head in every frame: one long central spear point with two symmetric crescent side blades; it never morphs, never changes shape or length. Keep his full body from plume tips to boots and the whole halberd inside the frame. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "outcome": "rejected after Round 2 review: arm held out but Muse zoomed in from ~1.7 s, cropping Lü Bu's lower legs and the halberd at the source frame bottom (hard cut at the 600 px canvas lower bound). Superseded by lb-grab-hold-a3 (wide full-body framing).",
+      "clipId": "lb-grab-hold-a2",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-grab-hold-a2.mp4",
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "account": "xmiao76@gmail.com",
+      "file": "clips/raw/muse/lb-grab-hold-a2.mp4",
+      "bytes": 1849221,
+      "sha256": "b8ea86f73a1500963d81b6eb81a8cf81520699601440dacf1f9ff84917e623b2",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": []
+    },
+    {
+      "clipId": "lb-grab-hold-a3",
+      "fighter": "lu-bu",
+      "action": "grab-hold",
+      "attempt": 3,
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "taskId": "muse-mxq211lv-uzzbij",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-grab-hold-a3.mp4",
+      "mediaTaskId": "muse-mxq222s9-b15ks9",
+      "generationSeconds": 48,
+      "generatedAt": "2026-12-16T11:36:43Z",
+      "account": "xmiao08@gmail.com",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: one long central spear point plus two symmetrical crescent side blades), design and lighting as the reference.\n\nABSOLUTELY LOCKED-OFF VERY WIDE SHOT. The camera must not pan, tilt, dolly, zoom in, push in, reframe, cut or shake, and the character must not walk, step or grow larger. Keep him occupying only about 55% of the frame height in the centre of the 1:1 image, with huge empty flat green margins above his plume tips and below his boots and halberd butt-spike in every single frame. Do not zoom in or crop his legs or halberd at any time.\n\nBackground: perfectly flat uniform solid pure green (#00FF00), no floor, no cast shadow, no horizon, no props, no other characters.\n\nAction (small, calm motion only): starting from the exact standing reference pose with the halberd held upright in his right hand beside his leg, he calmly raises his free LEFT arm straight forward at shoulder height toward screen-left, elbow locked, hand clenched into a tight gripping fist around an invisible opponent's collar. Once extended (by about 1.0 s), the left arm stays perfectly straight, horizontal and steady at arm's length until 4.0 s, holding an invisible victim up in front of him. His fingers stay closed; the arm does not lower, bend or reach again. His right hand keeps the halberd upright beside him. He stands tall with feet planted, shoulders squared, head turned slightly toward his fist with a cold, satisfied glare. Only his crimson cape, plumes and breathing move. No second character is visible.\n\nCRITICAL FRAMING: wide full-body shot — plume tips, both boots and the entire halberd from spear point to butt-spike must stay fully inside the frame with a wide green border on all four sides for the whole clip. No zoom-in, no closer framing, no cropping.\n\nCRITICAL WEAPON CONTINUITY: the fangtian huaji in his right hand must keep exactly the same large three-pronged head in every frame: one long central spear point with two symmetric crescent side blades; it never morphs, never changes shape or length. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "outcome": "accepted: full body from plume tips to boots and the entire halberd stay inside the 960x960 frame for the whole clip (bbox y108-886, x250-744 in sampled frames); left arm extends horizontally and holds steadily from ~1.8 s; halberd retains its spear point and two crescent side blades. Posted horizontally mirrored in the pipeline so the free arm reaches toward the boss's base facing (screen-left).",
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4
+      },
+      "bytes": 1510414,
+      "sha256": "a459fddfc48af578793c738152006b1302e336ed88f26addb02c4d7eb21036f9",
+      "file": "clips/raw/muse/lb-grab-hold-a3.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:grabHold"
+      ]
+    },
+    {
+      "clipId": "lb-grab-windup",
+      "fighter": "lu-bu",
+      "action": "grab-windup",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he prepares to seize an opponent. Still holding the halberd upright in his right hand, he shifts his weight forward, extends his free left arm toward the left at chest height, opens his hand and reaches out to grab an unseen opponent by the collar, leaning in with a menacing snarl and holding the reaching pose for a beat, then pulls his hand back toward his body and returns to his ready stance. Clear reaching anticipation, no second character visible. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxmcn6-ejijt4",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-grab-windup.mp4",
+      "generationSeconds": 53,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2050048,
+      "sha256": "df2c693c927fa3325ea75f9a3c9f33f623b9e3701200c57ae6ea850d4dc7ad0a",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:33:27Z",
+      "file": "clips/raw/muse/lb-grab-windup.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:grabWindup",
+        "boss:grabRecover"
+      ]
+    },
+    {
+      "clipId": "lb-guard",
+      "fighter": "lu-bu",
+      "action": "guard",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he snaps into a defensive Guard and holds it. From his ready stance he lifts the halberd and brings it diagonally across his body with both hands, plants his boots shoulder-width apart, hunkers down slightly behind the weapon and holds the braced defensive stance while watching his opponent, then lowers the halberd and returns to the same upright ready stance. Readable guard pose, one continuous shot. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. No text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxktou-xl8vr7",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-guard.mp4",
+      "generationSeconds": 54,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1666448,
+      "sha256": "df02a16aae48485269b220cd10c6f2264cc56a807ba735a1068e22c2c4ef66c6",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:32:29Z",
+      "file": "clips/raw/muse/lb-guard.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:guard"
+      ]
+    },
+    {
+      "clipId": "lb-hit",
+      "fighter": "lu-bu",
+      "action": "hit",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he takes one heavy blow to the torso. His upper body jerks backward, head snapping, armor rattling, he staggers back half a step with the halberd shaking in his grip, then steadies himself, rolls his shoulder and returns to the same upright ready stance. Clear hit reaction with realistic weight, no attacker visible. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxs0vj-b2m9z2",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-hit.mp4",
+      "generationSeconds": 49,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2078712,
+      "sha256": "5ec04db908fa4fbe8d91dab7bf035f075f20e149dc47c8b4aa917ff3f63fb26e",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:37:47Z",
+      "file": "clips/raw/muse/lb-hit.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:hit"
+      ]
+    },
+    {
+      "clipId": "lb-idle",
+      "fighter": "lu-bu",
+      "action": "idle",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: a menacing, powerful combat-ready IDLE LOOP. He breathes slowly and heavily, chest and shoulders rising, crimson cape and plumes swaying in the breeze, a subtle weight shift and small adjustment of his grip on the upright halberd, glaring toward the left with cold contempt. He stays in the same spot and returns close to the starting pose and position by the end of the clip so it can loop. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. Realistic weight, smooth natural motion, one continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpx4pbu-nahs8g",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-idle.mp4",
+      "generationSeconds": 54,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1405298,
+      "sha256": "d96512815cde6331dc7a6dd0116d1d42579ef69f24b182aa93ec01e160e31f21",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:19:44Z",
+      "file": "clips/raw/muse/lb-idle.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:idle"
+      ]
+    },
+    {
+      "clipId": "lb-knockdown",
+      "fighter": "lu-bu",
+      "action": "knockdown",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he is knocked off his feet backward. His body is thrown back, his boots leave the ground, cape flying, he falls backward and crashes flat onto his back at ground level with the halberd falling beside him, and lies motionless on his back for the final second of the clip. Keep his whole body and the entire halberd inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxt66j-14zito",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-knockdown.mp4",
+      "generationSeconds": 43,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1869558,
+      "sha256": "a7e88856b05d2f73cc3d1d49bece2001cc110b07793868c295e0cfa338ebc718",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:38:36Z",
+      "file": "clips/raw/muse/lb-knockdown.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:knockdown",
+        "boss:defeat"
+      ]
+    },
+    {
+      "clipId": "lb-phase-shift",
+      "fighter": "lu-bu",
+      "action": "phase-shift",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: a surge of battlefield fury. He slams the butt of the halberd into the ground beside him, throws his shoulders back, spreads his stance, clenches his free fist and bares his teeth in a furious silent roar, chest heaving as his crimson cape billows wide behind him and plumes whip, then settles into a lower, more aggressive ready stance with a burning glare toward the left. Powerful, intimidating, realistic. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxxt9h-ijfod0",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-phase-shift.mp4",
+      "generationSeconds": 56,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2446817,
+      "sha256": "3c8aef99401ec3b7ec4f1e59a9f383025409c671a1856d311349c322de0d2007",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:42:24Z",
+      "file": "clips/raw/muse/lb-phase-shift.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:phaseShift"
+      ]
+    },
+    {
+      "clipId": "lb-rush-charge",
+      "fighter": "lu-bu",
+      "action": "rush-charge",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: ONE explosive straight charging run and recovery. He lowers the fangtian huaji until it is level at hip height, spear tip pointing straight toward the left like a lance, then drives forward in a heavy, powerful running charge — three pounding strides with his torso leaning far forward, crimson cape streaming behind him and boots hammering the ground — staying centred in the frame as if sprinting on a treadmill (do not leave the frame). He then plants his boots hard, skids to a stop and straightens back up into the same upright ready stance with the halberd vertical. Fast, linear and weighty. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxz6e1-y84m2s",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-rush-charge.mp4",
+      "generationSeconds": 48,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2365572,
+      "sha256": "e975db51bf14578c1461f04bbeadf0323c8b3c0fa969402bb9b3a406d7edcda5",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:43:22Z",
+      "file": "clips/raw/muse/lb-rush-charge.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:rushCharge",
+        "boss:rushRecover"
+      ]
+    },
+    {
+      "clipId": "lb-rush-windup",
+      "fighter": "lu-bu",
+      "action": "rush-windup",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he coils into a charging stance. From his ready stance he lowers the fangtian huaji until it is level at hip height, points the spear tip toward the left like a lance, sinks into a crouch with one boot braced behind him, leans his weight forward and glares toward the left like a predator about to charge; he holds that coiled stance with tense small movements, then begins to rise back toward his upright ready stance at the end. This is the anticipation/warning for a straight charging rush, so the crouched, level-weapon pose must read clearly. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpx8bws-d0vdun",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-rush-windup.mp4",
+      "generationSeconds": 57,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1800327,
+      "sha256": "11cebd4399f050627834a48761bd0e34e7bd555d6f3c88c28b3633e628da82bd",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:22:37Z",
+      "file": "clips/raw/muse/lb-rush-windup.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:rushWindup"
+      ]
+    },
+    {
+      "clipId": "lb-spin",
+      "fighter": "lu-bu",
+      "action": "spin",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: ONE violent Spinning Breakaway and recovery. From a low coiled stance he pivots on one boot and whirls his entire body around in a fast full-circle spin, holding the fangtian huaji extended horizontally at arm's length with both hands so the crescent blades scythe through the air around him, his crimson cape swirling wide and plumes whipping, completes a full rotation facing left again, plants his feet wide and stops with the halberd extended, holds the finish briefly, then pulls the weapon back into the same upright ready stance. One spinning attack only. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxqv2j-zyg9zc",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-spin.mp4",
+      "generationSeconds": 49,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2250017,
+      "sha256": "81e8059b47a7fb6e45807924765e5af894e9d91de1d1ded00a73971f297849ad",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:36:54Z",
+      "file": "clips/raw/muse/lb-spin.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:spin"
+      ]
+    },
+    {
+      "clipId": "lb-spin-windup",
+      "fighter": "lu-bu",
+      "action": "spin-windup",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he coils for a spinning attack. He sinks into a low wide crouch, twists his torso and draws the halberd across his body with both hands, gathering his crimson cape around him, glares toward the left and holds the coiled stance for a beat, then begins to unwind. This is the warning/anticipation before a spinning breakaway, so the low twisted crouch must read clearly. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxpop6-gvv3rt",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-spin-windup.mp4",
+      "generationSeconds": 50,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2594986,
+      "sha256": "f8592db60bfc1ab72da12253d8ec508e192a35b28dae361cfab58f362a57dd7c",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:36:00Z",
+      "file": "clips/raw/muse/lb-spin-windup.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:spinWindup"
+      ]
+    },
+    {
+      "clipId": "lb-throw",
+      "fighter": "lu-bu",
+      "action": "throw",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he hurls an unseen opponent down. Standing with his halberd upright in his right hand, he extends his free left arm forward and up as if gripping an invisible victim, then twists his torso and swings that arm violently down in a powerful throwing arc, hurling the unseen victim to the ground in front of him, follows through with his shoulders, then straightens up and returns to his upright ready stance. No second character visible. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxor8r-b0zbwp",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-throw.mp4",
+      "generationSeconds": 39,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 1975568,
+      "sha256": "f9d6ad8eba3833b6cd6c7d692c9843209ed2f864685bc4cde66d091bdfadb46d",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:35:05Z",
+      "file": "clips/raw/muse/lb-throw.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:throw"
+      ]
+    },
+    {
+      "clipId": "lb-victory",
+      "fighter": "lu-bu",
+      "action": "victory",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he claims victory. He plants the halberd upright, throws his shoulders back and lifts his chin, raises his free fist in triumph while his crimson cape billows dramatically and his plumes whip, a triumphant roar on his face, then holds the proud victorious stance. Commanding and intimidating, not cartoonish. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpxwnvo-d0u08w",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-victory.mp4",
+      "generationSeconds": 49,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2378645,
+      "sha256": "0f327011eaa8b41c46ef24d17e75443922bb1fb6d13ea27dbfbe3680b77c4ea9",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:41:24Z",
+      "file": "clips/raw/muse/lb-victory.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:victory"
+      ]
+    },
+    {
+      "clipId": "lb-walk",
+      "fighter": "lu-bu",
+      "action": "walk",
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: long spear tip and two crescent side blades) design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters. Action: he advances toward the left with a slow, heavy, deliberate warlord's stride, like marching in place on a treadmill: one armored boot plants forward, his weight rolls onto it, the other boot follows, repeating a smooth two-step cycle while his body stays centered in the same spot in the frame. He carries the halberd upright in his right hand, cape and plumes billowing with each measured step. The final pose returns close to the starting stance so the clip can loop. Keep his full body from plume tips to boots and the entire halberd (spear tip to butt-spike) inside the frame throughout. Realistic heavy weight, smooth natural balance, one continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "account": "xmiao76@gmail.com",
+      "taskId": "muse-mxpx5ybw-1fgrnt",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-walk.mp4",
+      "generationSeconds": 48,
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4,
+        "reported": "960 × 960（1:1） · 时长 4 秒"
+      },
+      "bytes": 2036843,
+      "sha256": "feeb3a8f09aba0d6ea0f9c063cc027f1b7e86c55adc264d67516d818e4e0869b",
+      "attempt": 1,
+      "generatedAt": "2026-12-16T09:20:36Z",
+      "file": "clips/raw/muse/lb-walk.mp4",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": [
+        "boss:walk"
+      ]
+    }
+  ]
+}

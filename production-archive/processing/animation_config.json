@@ -1,0 +1,1145 @@
+{
+  "fighters": {
+    "player": {
+      "key": "magenta",
+      "namespace": "gy",
+      "canvas": [
+        560,
+        520
+      ],
+      "pivot": [
+        280,
+        470
+      ],
+      "characterHeight": 350,
+      "baseFacing": 1,
+      "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation"
+    },
+    "boss": {
+      "key": "green",
+      "namespace": "lb",
+      "canvas": [
+        640,
+        600
+      ],
+      "pivot": [
+        320,
+        548
+      ],
+      "characterHeight": 420,
+      "baseFacing": -1,
+      "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation"
+    }
+  },
+  "animations": [
+    {
+      "fighter": "player",
+      "key": "idle",
+      "title": "Idle",
+      "clip": "gy-idle",
+      "totalTicks": 180,
+      "step": 6,
+      "loop": true,
+      "anchors": [
+        [
+          0,
+          0.1
+        ],
+        [
+          180,
+          3.05
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "walk",
+      "title": "Walk",
+      "clip": "gy-walk",
+      "totalTicks": 180,
+      "step": 6,
+      "loop": true,
+      "anchors": [
+        [
+          0,
+          0.3
+        ],
+        [
+          180,
+          3.55
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "attack1",
+      "title": "Chain I",
+      "clip": "gy-attack1",
+      "totalTicks": 50,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          1.25
+        ],
+        [
+          22,
+          2.27
+        ],
+        [
+          50,
+          3.4
+        ]
+      ],
+      "contactTick": 20,
+      "calibAt": 0.0,
+      "settle": {
+        "sourceKey": "idle",
+        "sourceTick": 0,
+        "fromTick": 46,
+        "toTick": 50
+      }
+    },
+    {
+      "fighter": "player",
+      "key": "attack2",
+      "title": "Chain II",
+      "clip": "gy-attack2",
+      "totalTicks": 52,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.85
+        ],
+        [
+          22,
+          2.1
+        ],
+        [
+          52,
+          3.25
+        ]
+      ],
+      "contactTick": 22,
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "attack3",
+      "title": "Chain III",
+      "clip": "gy-attack3",
+      "totalTicks": 58,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          1.7
+        ],
+        [
+          25,
+          2.8
+        ],
+        [
+          58,
+          3.65
+        ]
+      ],
+      "contactTick": 25,
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "attack4",
+      "title": "Chain IV \u2014 Finisher",
+      "clip": "gy-attack4",
+      "totalTicks": 76,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          1.0
+        ],
+        [
+          36,
+          1.59
+        ],
+        [
+          48,
+          1.7
+        ],
+        [
+          64,
+          2.9
+        ],
+        [
+          76,
+          3.65
+        ]
+      ],
+      "contactTick": 36,
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "dash",
+      "title": "Dash",
+      "clip": "gy-dash",
+      "totalTicks": 18,
+      "step": 1,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          1.3
+        ],
+        [
+          18,
+          2.35
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "rush",
+      "title": "Shoulder Rush",
+      "clip": "gy-rush",
+      "totalTicks": 34,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.9
+        ],
+        [
+          6,
+          1.72
+        ],
+        [
+          12,
+          2.3
+        ],
+        [
+          34,
+          3.25
+        ]
+      ],
+      "events": [
+        {
+          "tick": 6,
+          "type": "active",
+          "label": "ACTIVE START"
+        },
+        {
+          "tick": 12,
+          "type": "activeEnd",
+          "label": "ACTIVE END"
+        }
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "jump",
+      "title": "Jump",
+      "clip": "gy-jump",
+      "totalTicks": 44,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          1.15
+        ],
+        [
+          8,
+          1.6
+        ],
+        [
+          22,
+          2.05
+        ],
+        [
+          34,
+          2.45
+        ],
+        [
+          44,
+          2.72
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "jumpKick",
+      "title": "Jump Kick",
+      "clip": "gy-jump-kick",
+      "totalTicks": 34,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.95
+        ],
+        [
+          6,
+          1.05
+        ],
+        [
+          8,
+          1.32
+        ],
+        [
+          20,
+          1.8
+        ],
+        [
+          34,
+          2.62
+        ]
+      ],
+      "contactTick": 8,
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "land",
+      "title": "Landing",
+      "clip": "gy-jump",
+      "totalTicks": 8,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          2.72
+        ],
+        [
+          8,
+          3.4
+        ]
+      ],
+      "calib": {
+        "calibFrom": "gy-jump"
+      }
+    },
+    {
+      "fighter": "player",
+      "key": "burst",
+      "title": "Dragon Burst",
+      "clip": "gy-dragon-burst",
+      "totalTicks": 52,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.6
+        ],
+        [
+          16,
+          0.88
+        ],
+        [
+          18,
+          0.947
+        ],
+        [
+          26,
+          1.12
+        ],
+        [
+          36,
+          2.35
+        ],
+        [
+          52,
+          3.2
+        ]
+      ],
+      "contactTick": 18,
+      "calibAt": 0.0,
+      "settle": {
+        "sourceKey": "idle",
+        "sourceTick": 0,
+        "fromTick": 48,
+        "toTick": 52
+      }
+    },
+    {
+      "fighter": "player",
+      "key": "hit",
+      "title": "Hit Reaction",
+      "clip": "gy-hit",
+      "totalTicks": 16,
+      "step": 1,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.35
+        ],
+        [
+          4,
+          0.8
+        ],
+        [
+          9,
+          1.3
+        ],
+        [
+          16,
+          2.1
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "knockdown",
+      "title": "Knockdown",
+      "clip": "gy-knockdown",
+      "totalTicks": 32,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.88
+        ],
+        [
+          8,
+          1.3
+        ],
+        [
+          16,
+          1.8
+        ],
+        [
+          24,
+          2.35
+        ],
+        [
+          32,
+          3.0
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "downedThrow",
+      "title": "Down After Throw",
+      "clip": "gy-thrown",
+      "totalTicks": 32,
+      "step": 3,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          2.15
+        ],
+        [
+          12,
+          2.8
+        ],
+        [
+          32,
+          3.65
+        ]
+      ],
+      "calib": {
+        "calibFrom": "gy-grabbed"
+      }
+    },
+    {
+      "fighter": "player",
+      "key": "getup",
+      "title": "Get Up",
+      "clip": "gy-getup",
+      "totalTicks": 36,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          1.3
+        ],
+        [
+          10,
+          1.95
+        ],
+        [
+          22,
+          2.7
+        ],
+        [
+          36,
+          3.65
+        ]
+      ],
+      "calib": {
+        "calibFrom": "gy-knockdown"
+      }
+    },
+    {
+      "fighter": "player",
+      "key": "grabbed",
+      "title": "Seized",
+      "clip": "gy-grabbed",
+      "totalTicks": 26,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          1.5
+        ],
+        [
+          16,
+          2.35
+        ],
+        [
+          26,
+          3.1
+        ]
+      ],
+      "offset": [
+        0,
+        -10
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "player",
+      "key": "thrown",
+      "title": "Thrown",
+      "clip": "gy-thrown",
+      "totalTicks": 24,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.25
+        ],
+        [
+          6,
+          0.85
+        ],
+        [
+          14,
+          1.45
+        ],
+        [
+          24,
+          2.0
+        ]
+      ],
+      "calib": {
+        "calibFrom": "gy-grabbed"
+      }
+    },
+    {
+      "fighter": "player",
+      "key": "victory",
+      "title": "Victory",
+      "clip": "gy-victory",
+      "totalTicks": 180,
+      "step": 6,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.55
+        ],
+        [
+          90,
+          3.2
+        ],
+        [
+          180,
+          3.95
+        ]
+      ],
+      "calibAt": 1.7,
+      "baseFacing": -1
+    },
+    {
+      "fighter": "player",
+      "key": "defeat",
+      "title": "Defeat",
+      "clip": "gy-knockdown",
+      "totalTicks": 64,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.88
+        ],
+        [
+          12,
+          1.4
+        ],
+        [
+          24,
+          2.0
+        ],
+        [
+          36,
+          2.75
+        ],
+        [
+          64,
+          3.6
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "boss",
+      "key": "idle",
+      "title": "Idle",
+      "clip": "lb-idle",
+      "totalTicks": 210,
+      "step": 7,
+      "loop": true,
+      "anchors": [
+        [
+          0,
+          0.1
+        ],
+        [
+          210,
+          3.6
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "boss",
+      "key": "walk",
+      "title": "Walk",
+      "clip": "lb-walk",
+      "totalTicks": 150,
+      "step": 6,
+      "loop": true,
+      "anchors": [
+        [
+          0,
+          0.4
+        ],
+        [
+          150,
+          2.55
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "boss",
+      "key": "broadSwing",
+      "title": "Broad Swing",
+      "clip": "lb-broad-swing",
+      "totalTicks": 96,
+      "step": 3,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.75
+        ],
+        [
+          40,
+          2.55
+        ],
+        [
+          96,
+          3.7
+        ]
+      ],
+      "contactTick": 40,
+      "calibAt": 0.0,
+      "rigWeapon": "rigs/broadswing.json"
+    },
+    {
+      "fighter": "boss",
+      "key": "guard",
+      "title": "Guard",
+      "clip": "lb-guard",
+      "totalTicks": 58,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.45
+        ],
+        [
+          7,
+          1.15
+        ],
+        [
+          46,
+          2.95
+        ],
+        [
+          58,
+          3.55
+        ]
+      ],
+      "events": [
+        {
+          "tick": 7,
+          "type": "active",
+          "label": "GUARD UP"
+        },
+        {
+          "tick": 46,
+          "type": "activeEnd",
+          "label": "GUARD DOWN"
+        }
+      ],
+      "calibAt": 0.0,
+      "baseFacing": 1
+    },
+    {
+      "fighter": "boss",
+      "key": "rushWindup",
+      "title": "Rolling Rush \u2014 Coil",
+      "clip": "lb-rush-windup",
+      "totalTicks": 36,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.45
+        ],
+        [
+          12,
+          1.6
+        ],
+        [
+          30,
+          2.95
+        ],
+        [
+          36,
+          3.35
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "boss",
+      "key": "rushCharge",
+      "title": "Rolling Rush \u2014 Charge",
+      "clip": "lb-rush-charge",
+      "totalTicks": 38,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          1.45
+        ],
+        [
+          6,
+          1.65
+        ],
+        [
+          24,
+          2.55
+        ],
+        [
+          38,
+          3.0
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "boss",
+      "key": "rushRecover",
+      "title": "Rolling Rush \u2014 Recovery",
+      "clip": "lb-rush-charge",
+      "totalTicks": 44,
+      "step": 3,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          3.0
+        ],
+        [
+          14,
+          3.3
+        ],
+        [
+          44,
+          3.75
+        ]
+      ],
+      "calib": {
+        "calibFrom": "lb-rush-charge"
+      }
+    },
+    {
+      "fighter": "boss",
+      "key": "grabWindup",
+      "title": "Grab \u2014 Reach",
+      "clip": "lb-grab-windup",
+      "totalTicks": 30,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.55
+        ],
+        [
+          30,
+          2.65
+        ]
+      ],
+      "contactTick": 30,
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "boss",
+      "key": "grabHold",
+      "title": "Grab \u2014 Hold",
+      "clip": "lb-grab-hold-a3",
+      "totalTicks": 26,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          1.8
+        ],
+        [
+          8,
+          2.2
+        ],
+        [
+          26,
+          3.6
+        ]
+      ],
+      "calibAt": 0.0,
+      "calib": {
+        "calibAt": 0.0,
+        "mirror": true
+      },
+      "mirror": true
+    },
+    {
+      "fighter": "boss",
+      "key": "grabRecover",
+      "title": "Grab \u2014 Whiff Recovery",
+      "clip": "lb-grab-windup",
+      "totalTicks": 34,
+      "step": 3,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          2.75
+        ],
+        [
+          34,
+          3.7
+        ]
+      ],
+      "calib": {
+        "calibFrom": "lb-grab-windup"
+      }
+    },
+    {
+      "fighter": "boss",
+      "key": "throw",
+      "title": "Grab and Throw",
+      "clip": "lb-throw",
+      "totalTicks": 46,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.8
+        ],
+        [
+          12,
+          1.9
+        ],
+        [
+          28,
+          2.65
+        ],
+        [
+          46,
+          3.6
+        ]
+      ],
+      "events": [
+        {
+          "tick": 12,
+          "type": "release",
+          "label": "RELEASE"
+        }
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "boss",
+      "key": "spinWindup",
+      "title": "Spinning Breakaway \u2014 Coil",
+      "clip": "lb-spin-windup",
+      "totalTicks": 34,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.45
+        ],
+        [
+          12,
+          1.5
+        ],
+        [
+          34,
+          3.2
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "boss",
+      "key": "spin",
+      "title": "Spinning Breakaway",
+      "clip": "lb-spin",
+      "totalTicks": 84,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          2.31
+        ],
+        [
+          2,
+          2.551
+        ],
+        [
+          6,
+          2.65
+        ],
+        [
+          84,
+          3.7
+        ]
+      ],
+      "events": [
+        {
+          "tick": 2,
+          "type": "active",
+          "label": "ACTIVE START"
+        },
+        {
+          "tick": 6,
+          "type": "activeEnd",
+          "label": "ACTIVE END"
+        }
+      ],
+      "calibAt": 0.0,
+      "offset": [
+        0,
+        16
+      ]
+    },
+    {
+      "fighter": "boss",
+      "key": "hit",
+      "title": "Hit Reaction",
+      "clip": "lb-hit",
+      "totalTicks": 16,
+      "step": 1,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.35
+        ],
+        [
+          5,
+          0.85
+        ],
+        [
+          16,
+          2.0
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "boss",
+      "key": "knockdown",
+      "title": "Knockdown",
+      "clip": "lb-knockdown",
+      "totalTicks": 40,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.9
+        ],
+        [
+          10,
+          1.45
+        ],
+        [
+          22,
+          2.1
+        ],
+        [
+          32,
+          2.8
+        ],
+        [
+          40,
+          3.3
+        ]
+      ],
+      "calibAt": 0.0
+    },
+    {
+      "fighter": "boss",
+      "key": "getup",
+      "title": "Get Up",
+      "clip": "lb-getup",
+      "totalTicks": 34,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          1.2
+        ],
+        [
+          10,
+          1.9
+        ],
+        [
+          22,
+          2.75
+        ],
+        [
+          34,
+          3.66
+        ]
+      ],
+      "calib": {
+        "calibFrom": "lb-knockdown"
+      }
+    },
+    {
+      "fighter": "boss",
+      "key": "phaseShift",
+      "title": "Wrath Rising",
+      "clip": "lb-phase-shift",
+      "totalTicks": 34,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.45
+        ],
+        [
+          8,
+          1.35
+        ],
+        [
+          20,
+          2.2
+        ],
+        [
+          34,
+          3.4
+        ]
+      ],
+      "calibAt": 1.8
+    },
+    {
+      "fighter": "boss",
+      "key": "victory",
+      "title": "Victory",
+      "clip": "lb-victory",
+      "totalTicks": 180,
+      "step": 6,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.55
+        ],
+        [
+          100,
+          3.3
+        ],
+        [
+          180,
+          3.95
+        ]
+      ],
+      "calibAt": 1.8
+    },
+    {
+      "fighter": "boss",
+      "key": "defeat",
+      "title": "Defeat",
+      "clip": "lb-knockdown",
+      "totalTicks": 68,
+      "step": 2,
+      "loop": false,
+      "anchors": [
+        [
+          0,
+          0.9
+        ],
+        [
+          12,
+          1.5
+        ],
+        [
+          24,
+          2.15
+        ],
+        [
+          38,
+          2.95
+        ],
+        [
+          68,
+          3.8
+        ]
+      ],
+      "calibAt": 0.0
+    }
+  ]
+}

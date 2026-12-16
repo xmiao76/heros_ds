@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Duel on Huarong Road — a single-player browser duel between Guan Yu and Lü Bu, built with TypeScript, Vite and Phaser."
+    />
+    <title>Duel on Huarong Road</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <div id="viewport">
+      <main id="stage" data-mode="loading" aria-label="Duel on Huarong Road">
+        <img
+          id="arena-bg"
+          src="./assets/arena/clearing-1280.webp"
+          srcset="./assets/arena/clearing-1280.webp 1280w, ./assets/arena/clearing-1920.webp 1920w"
+          sizes="(min-width: 1920px) 1920px, 1280px"
+          alt=""
+          draggable="false"
+        />
+        <div id="canvas-wrap" aria-hidden="true"></div>
+        <div id="grade-layer" aria-hidden="true"></div>
+
+        <header id="hud" aria-label="Duel status">
+          <div class="hud-side hud-left">
+            <div class="fighter-heading">
+              <span class="fighter-name">Guan Yu</span>
+              <span class="fighter-epithet">General of Jingzhou</span>
+              <span class="fighter-state" id="gy-state">Ready</span>
+            </div>
+            <div
+              class="bar health player-bar"
+              id="gy-bar"
+              role="progressbar"
+              aria-label="Guan Yu health"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="100"
+            >
+              <div class="bar-fill" id="gy-fill"></div>
+              <div class="bar-sheen"></div>
+            </div>
+            <div class="bar-meta">
+              <span id="gy-hp">100 / 100</span>
+              <span class="meta-quiet" id="gy-meta-quiet">Green Dragon crescent blade</span>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div class="timer" id="timer" aria-label="Elapsed time">00:00.0</div>
+            <div class="combo-line">
+              <span class="combo-label">Combo</span>
+              <span class="combo-value" id="combo">×0</span>
+              <span class="combo-best" id="combo-best">Best ×0</span>
+            </div>
+            <div class="hud-utils">
+              <button type="button" class="hud-btn" id="pause-button" title="Pause (P)">
+                <kbd>P</kbd><span>Pause</span>
+              </button>
+              <span class="util-dot" aria-hidden="true">·</span>
+              <button type="button" class="hud-btn" id="sound-button" title="Toggle sound (M)">
+                <kbd>M</kbd><span id="sound-label">Sound On</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hud-side hud-right">
+            <div class="fighter-heading">
+              <span class="fighter-state" id="lb-state">Ready</span>
+              <span class="fighter-epithet">The Flying General</span>
+              <span class="fighter-name">Lü Bu</span>
+            </div>
+            <div
+              class="bar health boss-bar"
+              id="lb-bar"
+              role="progressbar"
+              aria-label="Lü Bu health"
+              aria-valuemin="0"
+              aria-valuemax="600"
+              aria-valuenow="600"
+            >
+              <div class="bar-fill" id="lb-fill"></div>
+              <div class="bar-mark" style="left: 60%"><span>60%</span></div>
+              <div class="bar-mark" style="left: 30%"><span>30%</span></div>
+              <div class="bar-sheen"></div>
+            </div>
+            <div class="bar-meta">
+              <span class="phase-chips" id="phase-chips" aria-label="Lü Bu phases">
+                <span class="phase-chip" data-phase="1" title="Phase I: Broad Swing, Guard, Rolling Rush">I</span>
+                <span class="phase-chip" data-phase="2" title="Phase II: adds Grab and Throw">II</span>
+                <span class="phase-chip" data-phase="3" title="Phase III: adds Spinning Breakaway">III</span>
+              </span>
+              <span id="lb-hp">600 / 600</span>
+            </div>
+          </div>
+        </header>
+
+        <section id="title-layer" aria-label="Game title">
+          <p class="title-kicker">Huarong Road · Year 208</p>
+          <h1 class="game-title">Duel on Huarong Road</h1>
+          <p class="title-sub">Two warriors. One road north.</p>
+        </section>
+
+        <div id="fight-hint" aria-hidden="true">
+          <kbd>WASD</kbd>/<kbd>Arrows</kbd> Move &nbsp;·&nbsp; <kbd>J</kbd> Chain &nbsp;·&nbsp;
+          <kbd>K</kbd> then <kbd>J</kbd> Jump Kick &nbsp;·&nbsp; <kbd>J</kbd>+<kbd>K</kbd> Dragon Burst
+          &nbsp;·&nbsp; <kbd>P</kbd> Pause &nbsp;·&nbsp; <kbd>M</kbd> Sound
+        </div>
+
+        <section id="control-panel" aria-label="Start and controls">
+          <div class="start-block">
+            <button type="button" id="start-button" class="cta-button">
+              <kbd>Enter</kbd><span class="cta-text">Press Enter to fight</span>
+            </button>
+            <p class="start-sub">One duel. No second chances on the road.</p>
+            <p class="start-records" id="start-records">Fastest victory — &nbsp;·&nbsp; Longest combo —</p>
+          </div>
+          <div class="guide-grid" aria-label="Control guide">
+            <div class="guide-item">
+              <span class="keys"><kbd>WASD</kbd> / <kbd>Arrows</kbd></span
+              ><span class="guide-text">Move in range &amp; depth</span>
+            </div>
+            <div class="guide-item">
+              <span class="keys"><kbd>←</kbd><kbd>←</kbd> / <kbd>→</kbd><kbd>→</kbd></span
+              ><span class="guide-text">Dash · <kbd>J</kbd> during dash = Shoulder Rush</span>
+            </div>
+            <div class="guide-item">
+              <span class="keys"><kbd>J</kbd></span
+              ><span class="guide-text">Four-hit chain · 4th hit knocks down</span>
+            </div>
+            <div class="guide-item">
+              <span class="keys"><kbd>K</kbd> then <kbd>J</kbd></span
+              ><span class="guide-text">Jump, then jump kick</span>
+            </div>
+            <div class="guide-item">
+              <span class="keys"><kbd>J</kbd> + <kbd>K</kbd></span
+              ><span class="guide-text">Dragon Burst · protected spin, −5 HP on hit</span>
+            </div>
+            <div class="guide-item">
+              <span class="keys"><kbd>Enter</kbd></span
+              ><span class="guide-text">Start · resume · retry</span>
+            </div>
+            <div class="guide-item">
+              <span class="keys"><kbd>P</kbd> / <kbd>Esc</kbd></span
+              ><span class="guide-text">Pause &amp; controls</span>
+            </div>
+            <div class="guide-item">
+              <span class="keys"><kbd>M</kbd></span
+              ><span class="guide-text">Sound on / off</span>
+            </div>
+          </div>
+        </section>
+
+        <div id="phase-banner" aria-live="polite">
+          <p class="banner-kicker" id="banner-kicker"></p>
+          <p class="banner-title" id="banner-title"></p>
+          <p class="banner-sub" id="banner-sub"></p>
+        </div>
+
+        <section
+          id="pause-overlay"
+          class="overlay hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pause-title"
+        >
+          <div class="overlay-card pause-card">
+            <p class="card-kicker" id="pause-kicker">The duel waits</p>
+            <h2 id="pause-title">Paused</h2>
+            <p class="focus-note hidden" id="pause-focus-note">
+              Focus was lost, so held inputs were cleared. Press Enter or Resume when you are ready.
+            </p>
+            <div class="pause-guide">
+              <div>
+                <span class="pause-keys"><kbd>WASD</kbd> / <kbd>Arrows</kbd></span>
+                <span>Move horizontally and in depth; horizontal movement sets facing.</span>
+              </div>
+              <div>
+                <span class="pause-keys"><kbd>←</kbd><kbd>←</kbd> or <kbd>→</kbd><kbd>→</kbd></span>
+                <span>Dash. Press <kbd>J</kbd> during the dash for a Shoulder Rush.</span>
+              </div>
+              <div>
+                <span class="pause-keys"><kbd>J</kbd></span>
+                <span>Chain up to four confirmed hits; the fourth knocks Lü Bu down. A miss or block breaks the chain.</span>
+              </div>
+              <div>
+                <span class="pause-keys"><kbd>K</kbd> then <kbd>J</kbd></span>
+                <span>Jump, then perform a stationary or moving jump kick.</span>
+              </div>
+              <div>
+                <span class="pause-keys"><kbd>J</kbd> + <kbd>K</kbd></span>
+                <span>Dragon Burst: briefly protected spinning strike; a landed hit costs 5 HP once and leaves at least 1 HP.</span>
+              </div>
+              <div>
+                <span class="pause-keys"><kbd>Enter</kbd> / <kbd>P</kbd> / <kbd>Esc</kbd></span>
+                <span>Resume. <kbd>R</kbd> or the button below restarts the duel immediately.</span>
+              </div>
+            </div>
+            <div class="overlay-actions">
+              <button type="button" id="resume-button" class="btn primary">
+                <span>Resume</span><kbd>Enter</kbd>
+              </button>
+              <button type="button" id="restart-button" class="btn">
+                <span>Restart Duel</span><kbd>R</kbd>
+              </button>
+              <button type="button" id="pause-sound-button" class="btn ghost">
+                <span id="pause-sound-label">Sound On</span><kbd>M</kbd>
+              </button>
+            </div>
+            <p class="card-footnote">
+              Restart returns both fighters to full health with every combat state reset in the same clearing.
+            </p>
+          </div>
+        </section>
+
+        <section
+          id="result-overlay"
+          class="overlay hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="result-title"
+        >
+          <div class="overlay-card result-card">
+            <p class="card-kicker" id="result-kicker">The duel is decided</p>
+            <h2 id="result-title">Victory</h2>
+            <p class="result-sub" id="result-sub"></p>
+            <div class="stats-grid">
+              <div class="stat">
+                <span class="stat-label">Elapsed time</span>
+                <span class="stat-value" id="result-time">00:00.0</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Best combo</span>
+                <span class="stat-value" id="result-combo">×0</span>
+                <span class="badge hidden" id="badge-combo">New record</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Fastest victory</span>
+                <span class="stat-value" id="result-fastest">—</span>
+                <span class="badge hidden" id="badge-fastest">New record</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Longest combo</span>
+                <span class="stat-value" id="result-longest">0</span>
+              </div>
+            </div>
+            <button type="button" id="retry-button" class="cta-button result-cta">
+              <kbd>Enter</kbd><span class="cta-text">Enter to retry</span>
+            </button>
+            <p class="card-footnote" id="result-footnote">
+              Same clearing · full health · all combat state reset · <kbd>M</kbd> sound
+            </p>
+          </div>
+        </section>
+
+        <div id="loading-screen" aria-hidden="true">
+          <div class="loading-inner">
+            <span class="loading-kicker">Huarong Road · Year 208</span>
+            <span class="loading-title">Entering the clearing…</span>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

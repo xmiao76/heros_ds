@@ -1,0 +1,1497 @@
+{
+  "startedAt": "2026-12-16T20:38:59.198Z",
+  "scenarios": [
+    {
+      "name": "title-controls",
+      "browser": "chrome",
+      "checks": [
+        {
+          "name": "loads to title mode",
+          "ok": true,
+          "details": "mode=title"
+        },
+        {
+          "name": "title layer visible with title, kicker and subtitle",
+          "ok": true,
+          "details": "[\"Duel on Huarong Road\",\"Huarong Road · Year 208\",\"Two warriors. One road north.\"]"
+        },
+        {
+          "name": "Press Enter to fight call to action visible",
+          "ok": true,
+          "details": "EnterPress Enter to fight"
+        },
+        {
+          "name": "short control guide visible with 8 items",
+          "ok": true,
+          "details": "items=8"
+        },
+        {
+          "name": "HUD names Guan Yu and Lü Bu with full health and ready state",
+          "ok": true,
+          "details": "[\"100 / 100\",\"600 / 600\"]"
+        },
+        {
+          "name": "elapsed timer and combo shown at zero",
+          "ok": true,
+          "details": "00:00.0 ×0"
+        },
+        {
+          "name": "Lü Bu phase thresholds 60% / 30% marked and phase I active",
+          "ok": true,
+          "details": "[\"60%\",\"30%\"]"
+        },
+        {
+          "name": "no records yet on a fresh profile",
+          "ok": true,
+          "details": "Fastest victory —  ·  Longest combo —"
+        },
+        {
+          "name": "opening fighters are Guan Yu left of Lü Bu, outside attack range",
+          "ok": true,
+          "details": "[424,856]"
+        },
+        {
+          "name": "canvas backing store is 1280×720 and fills the 1280×720 stage",
+          "ok": true,
+          "details": "{\"w\":1280,\"h\":720}"
+        },
+        {
+          "name": "audio waits for a user gesture",
+          "ok": true,
+          "details": "{\"available\":false,\"unlocked\":false,\"contextState\":\"none\",\"muted\":false,\"paused\":false,\"musicPhase\":1,\"playedCues\":[]}"
+        },
+        {
+          "name": "Enter starts the duel and unlocks audio",
+          "ok": true,
+          "details": "{\"available\":true,\"unlocked\":true,\"contextState\":\"running\",\"muted\":false,\"paused\":false,\"musicPhase\":1,\"playedCues\":[\"uiConfirm\"]}"
+        },
+        {
+          "name": "start cue played and phase-I music active",
+          "ok": true,
+          "details": "[\"uiConfirm\"]"
+        },
+        {
+          "name": "title and control guide fade away during the fight",
+          "ok": true,
+          "details": "{\"title\":false,\"panel\":false,\"hintOpacity\":1,\"pauseHidden\":true,\"resultHidden\":true}"
+        },
+        {
+          "name": "pause and result overlays stay hidden while fighting",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "elapsed time advances at 60 Hz after starting",
+          "ok": true,
+          "details": "tick 9→37"
+        },
+        {
+          "name": "ArrowRight moves right and both fighters face each other",
+          "ok": true,
+          "details": "dx=36.3"
+        },
+        {
+          "name": "KeyA moves left while Guan Yu keeps facing Lü Bu (no turn-away)",
+          "ok": true,
+          "details": "dx=-29.1 facing=1/-1"
+        },
+        {
+          "name": "KeyW moves in depth (away) without changing mutual facing",
+          "ok": true,
+          "details": "dy=-21.6 facing=1/-1"
+        },
+        {
+          "name": "walking past Lü Bu flips both fighters to keep facing each other",
+          "ok": true,
+          "details": "{\"px\":716.2666666666664,\"bx\":700,\"pf\":-1,\"bf\":1}"
+        },
+        {
+          "name": "walking back across flips them again (mutual facing every tick)",
+          "ok": true,
+          "details": "{\"px\":687.1999999999998,\"bx\":700,\"pf\":1,\"bf\":-1}"
+        },
+        {
+          "name": "dash away left + J: Shoulder Rush keeps dashDir -1 and sprites face each other",
+          "ok": true,
+          "details": "{\"dashState\":\"dash\",\"rushDir\":-1,\"facing\":1,\"bossFacing\":-1,\"dashDir\":-1,\"pf\":1,\"bf\":-1,\"bhp\":600}"
+        },
+        {
+          "name": "dash-away left Rush moves further away and misses (HP600)",
+          "ok": true,
+          "details": "{\"xAtRush\":429.73333333333335,\"xAfter\":386.73333333333323,\"bhp\":600,\"pf\":1,\"bf\":-1}"
+        },
+        {
+          "name": "dash away right + J: Shoulder Rush keeps dashDir 1 and sprites face each other",
+          "ok": true,
+          "details": "{\"dashState\":\"dash\",\"rushDir\":1,\"facing\":-1,\"bossFacing\":1,\"dashDir\":1,\"pf\":-1,\"bf\":1,\"bhp\":600}"
+        },
+        {
+          "name": "dash-away right Rush moves further away and misses (HP600)",
+          "ok": true,
+          "details": "{\"xAtRush\":823.2666666666667,\"xAfter\":866.2666666666664,\"bhp\":600,\"pf\":-1,\"bf\":1}"
+        },
+        {
+          "name": "KeyS moves back in depth",
+          "ok": true,
+          "details": "dy=64.8"
+        },
+        {
+          "name": "P pauses and freezes the simulation clock",
+          "ok": true,
+          "details": "tick 61→61"
+        },
+        {
+          "name": "pause overlay shows controls and a Restart Duel option",
+          "ok": true,
+          "details": "{\"shown\":true,\"title\":\"Paused\"}"
+        },
+        {
+          "name": "manual pause does not show the focus-loss note",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "audio is paused softly while the duel is paused",
+          "ok": true,
+          "details": "{\"available\":true,\"unlocked\":true,\"contextState\":\"running\",\"muted\":false,\"paused\":true,\"musicPhase\":1,\"playedCues\":[\"uiConfirm\",\"bossStep\",\"uiConfirm\",\"uiConfirm\",\"step\",\"step\",\"uiConfirm\",\"dash\",\"rushStart\",\"uiConfirm\",\"dash\",\"rushStart\"]}"
+        },
+        {
+          "name": "Enter resumes the paused duel and time advances again",
+          "ok": true,
+          "details": "tick=66"
+        },
+        {
+          "name": "Esc pauses and the Resume button resumes",
+          "ok": true,
+          "details": "tick=69"
+        },
+        {
+          "name": "focus loss pauses and shows the focus note",
+          "ok": true,
+          "details": "{\"noteHidden\":false,\"note\":\"\\n              Focus was lost, so held inputs were cleared. Press Enter or Resume when you are ready.\\n            \",\"kicker\":\"Focus lost\",\"hidden\":false}"
+        },
+        {
+          "name": "focus-loss pause freezes the clock",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "held input was cleared on focus loss (no drift after resume)",
+          "ok": true,
+          "details": "drift=0.00"
+        },
+        {
+          "name": "paused restart starts a fresh duel with full health and reset state",
+          "ok": true,
+          "details": "{\"tick\":2,\"hp\":[100,600],\"phase\":1,\"bstate\":\"walk\"}"
+        },
+        {
+          "name": "restart clears the previous pause state",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "M mutes audio, updates the label and saves the preference",
+          "ok": true,
+          "details": "{\"label\":\"Sound Off\",\"storage\":{\"fastestVictoryMs\":null,\"longestCombo\":0,\"muted\":true}}"
+        },
+        {
+          "name": "M unmutes again",
+          "ok": true,
+          "details": "Sound On"
+        },
+        {
+          "name": "mute preference persists across reload before audio unlocks",
+          "ok": true,
+          "details": "{\"muted\":true,\"label\":\"Sound Off\",\"pauseLabel\":\"Sound Off\",\"audio\":{\"available\":false,\"unlocked\":false,\"contextState\":\"none\",\"muted\":true,\"paused\":false,\"musicPhase\":1,\"playedCues\":[]}}"
+        },
+        {
+          "name": "reloading and starting keeps the saved mute state",
+          "ok": true,
+          "details": "{\"available\":true,\"unlocked\":true,\"contextState\":\"running\",\"muted\":true,\"paused\":false,\"musicPhase\":1,\"playedCues\":[\"uiConfirm\"]}"
+        },
+        {
+          "name": "unmuting persists again after reload",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "status": "passed",
+      "seconds": 12.9
+    },
+    {
+      "name": "combat-showcase",
+      "browser": "chrome",
+      "checks": [
+        {
+          "name": "chain reaches attack2 after a confirmed hit (HP 594, combo 1)",
+          "ok": true,
+          "details": "{\"hp\":594,\"combo\":1}"
+        },
+        {
+          "name": "chain reaches attack3 after a confirmed hit (HP 588, combo 2)",
+          "ok": true,
+          "details": "{\"hp\":588,\"combo\":2}"
+        },
+        {
+          "name": "chain reaches attack4 after a confirmed hit (HP 580, combo 3)",
+          "ok": true,
+          "details": "{\"hp\":580,\"combo\":3}"
+        },
+        {
+          "name": "attack4 reached its contact stateTick 36–38 via real chain input",
+          "ok": true,
+          "details": "{\"tick\":155,\"pTick\":37,\"bhp\":566,\"bstate\":\"knockdown\",\"bst\":1}"
+        },
+        {
+          "name": "four confirmed hits deal 6+6+8+14 and build combo 4",
+          "ok": true,
+          "details": "{\"hp\":566,\"combo\":4}"
+        },
+        {
+          "name": "the fourth chain hit knocks Lü Bu down",
+          "ok": true,
+          "details": "{\"pstate\":\"attack\",\"action\":\"attack4\",\"pTick\":37,\"bstate\":\"knockdown\"}"
+        },
+        {
+          "name": "Dragon Burst deals 20 once, costs 5 HP once, and knocks down",
+          "ok": true,
+          "details": "{\"bhp\":580,\"php\":95,\"combo\":1}"
+        },
+        {
+          "name": "J+K chord prioritised: no single attack or jump was performed",
+          "ok": true,
+          "details": "burst"
+        },
+        {
+          "name": "burst hit cue and cost cue were played",
+          "ok": true,
+          "details": "[\"swingLight\",\"hitLight\",\"swingHeavy\",\"hitHeavy\",\"uiConfirm\",\"burstStart\",\"burstCost\",\"burstHit\"]"
+        },
+        {
+          "name": "K then J performs a stationary jump kick for 12 damage",
+          "ok": true,
+          "details": "{\"bhp\":588,\"x\":500}"
+        },
+        {
+          "name": "a moving jump kick carries Guan Yu forward and lands for 12",
+          "ok": true,
+          "details": "{\"bhp\":588,\"x\":533.4000000000001}"
+        },
+        {
+          "name": "double-tap right dashes; J during dash becomes a 10-damage Shoulder Rush",
+          "ok": true,
+          "details": "{\"bhp\":590,\"combo\":1}"
+        },
+        {
+          "name": "browser dispatched J during the final rendered dash ticks (left)",
+          "ok": true,
+          "details": "{\"at\":17,\"tick\":33}"
+        },
+        {
+          "name": "a J press on rendered dash stateTick 17 (left) resolves to Shoulder Rush, not attack1",
+          "ok": true,
+          "details": "{\"state\":\"rush\",\"action\":\"rush\",\"pressedAt\":17}"
+        },
+        {
+          "name": "browser dispatched J during the final rendered dash ticks (right)",
+          "ok": true,
+          "details": "{\"at\":16,\"tick\":22}"
+        },
+        {
+          "name": "a J press on rendered dash stateTick 16 (right) resolves to Shoulder Rush, not attack1",
+          "ok": true,
+          "details": "{\"state\":\"rush\",\"action\":\"rush\",\"pressedAt\":16}"
+        },
+        {
+          "name": "a J press after the dash ends is a normal attack1 (not rush)",
+          "ok": true,
+          "details": "{\"state\":\"attack\",\"action\":\"attack1\"}"
+        },
+        {
+          "name": "a frontal guard blocks the strike: no damage and the chain/combo is broken",
+          "ok": true,
+          "details": "{\"bhp\":600,\"best\":0}"
+        },
+        {
+          "name": "block cue was played",
+          "ok": true,
+          "details": "[\"swingLight\",\"uiConfirm\",\"guardRaise\",\"swingLight\",\"block\",\"guardLower\"]"
+        },
+        {
+          "name": "attacking the guard from behind bypasses the block for 6 damage",
+          "ok": true,
+          "details": "{\"bhp\":594,\"state\":\"guard\"}"
+        },
+        {
+          "name": "a guarded Dragon Burst deals no damage and costs no HP",
+          "ok": true,
+          "details": "{\"bhp\":600,\"php\":100}"
+        },
+        {
+          "name": "crossing 60% triggers phase II banner and HUD phase chips",
+          "ok": true,
+          "details": "{\"bannerCls\":\"show\",\"kicker\":\"Phase II\",\"title\":\"Crimson Fury\",\"sub\":\"Grab and Throw join Lü Bu's arsenal\",\"chips\":[\"phase-chip unlocked\",\"phase-chip unlocked active\",\"phase-chip\"],\"audioPhase\":2}"
+        },
+        {
+          "name": "phase II raises the music intensity layer",
+          "ok": true,
+          "details": "musicPhase=2"
+        },
+        {
+          "name": "phase II stance plays without stopping the simulation",
+          "ok": true,
+          "details": "{\"state\":\"phaseShift\",\"st\":2}"
+        },
+        {
+          "name": "crossing 30% triggers phase III banner and HUD phase chips",
+          "ok": true,
+          "details": "{\"bannerCls\":\"phase-3 show\",\"kicker\":\"Phase III\",\"title\":\"Desperate Wrath\",\"sub\":\"Spinning Breakaway unlocked · idle gaps shortened\",\"chips\":[\"phase-chip unlocked\",\"phase-chip unlocked\",\"phase-chip unlocked active\"],\"audioPhase\":3,\"pool\":[\"broadSwing\",\"guard\",\"grab\",\"spin\"]}"
+        },
+        {
+          "name": "phase III raises the music layer again and unlocks Spinning Breakaway under pressure",
+          "ok": true,
+          "details": "{\"audioPhase\":3,\"pool\":[\"broadSwing\",\"guard\",\"grab\",\"spin\"]}"
+        },
+        {
+          "name": "phase threshold labels remain visible on the single health bar",
+          "ok": true,
+          "details": "[\"60%\",\"30%\"]"
+        },
+        {
+          "name": "Broad Swing warning is telegraphed and a real depth step avoids all damage",
+          "ok": true,
+          "details": "{\"hp\":100,\"cues\":[\"hitLight\",\"phaseGong\",\"uiConfirm\",\"warnBroad\",\"step\",\"swingBoss\",\"step\",\"step\",\"step\",\"step\"]}"
+        },
+        {
+          "name": "Rolling Rush warning is distinct and a real depth step avoids all damage",
+          "ok": true,
+          "details": "{\"hp\":100,\"cues\":[\"uiConfirm\",\"warnRush\",\"step\",\"step\",\"step\",\"step\",\"step\",\"step\"]}"
+        },
+        {
+          "name": "grab connects and lifts Guan Yu without immediate damage",
+          "ok": true,
+          "details": "{\"php\":100,\"pstate\":\"grabbed\",\"bstate\":\"grabHold\"}"
+        },
+        {
+          "name": "damage has still not been applied mid-flight",
+          "ok": true,
+          "details": "hp=100"
+        },
+        {
+          "name": "throw applies 15 damage exactly once on landing and knocks Guan Yu down",
+          "ok": true,
+          "details": "{\"php\":85,\"cues\":[\"step\",\"step\",\"step\",\"step\",\"uiConfirm\",\"warnGrab\",\"grabConnect\",\"grabRelease\",\"throwLand\",\"hitPlayerHeavy\"]}"
+        },
+        {
+          "name": "the throw carries the landing clear of Lü Bu (no head-behind-boss overlap)",
+          "ok": true,
+          "details": "{\"px\":256,\"bx\":700,\"gap\":444}"
+        },
+        {
+          "name": "grab, release and landing cues are distinct",
+          "ok": true,
+          "details": "[\"step\",\"step\",\"step\",\"step\",\"step\",\"step\",\"uiConfirm\",\"warnGrab\",\"grabConnect\",\"grabRelease\",\"throwLand\",\"hitPlayerHeavy\"]"
+        },
+        {
+          "name": "stepping out of reach makes the grab whiff and leaves Guan Yu free to move",
+          "ok": true,
+          "details": "{\"php\":100,\"pstate\":\"walk\",\"bstate\":\"grabRecover\"}"
+        },
+        {
+          "name": "Spinning Breakaway warning is distinct and a real depth step clears the ellipse",
+          "ok": true,
+          "details": "{\"hp\":100,\"cues\":[\"warnSpin\",\"step\",\"spinActive\",\"step\",\"step\",\"step\",\"step\",\"step\"]}"
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "status": "passed",
+      "seconds": 29
+    },
+    {
+      "name": "warning-zones",
+      "browser": "chrome",
+      "checks": [
+        {
+          "name": "broad-left: reviewer point is inside the drawn warning and takes 14 once",
+          "ok": true,
+          "details": "{\"hp\":86,\"pstate\":\"hit\",\"px\":595.598,\"py\":625}"
+        },
+        {
+          "name": "broad-right: reviewer point is inside the drawn warning and takes 14 once",
+          "ok": true,
+          "details": "{\"hp\":86,\"pstate\":\"hit\",\"px\":680,\"py\":625}"
+        },
+        {
+          "name": "grab-left: reviewer point is inside the drawn warning and takes 15 once",
+          "ok": true,
+          "details": "{\"hp\":85,\"pstate\":\"knockdown\",\"px\":356,\"py\":585}"
+        },
+        {
+          "name": "grab-right: reviewer point is inside the drawn warning and takes 15 once",
+          "ok": true,
+          "details": "{\"hp\":85,\"pstate\":\"knockdown\",\"px\":924,\"py\":585}"
+        },
+        {
+          "name": "rush-left: reviewer point is inside the drawn warning and takes 13 once",
+          "ok": true,
+          "details": "{\"hp\":87,\"pstate\":\"hit\",\"px\":343.42083279999997,\"py\":585}"
+        },
+        {
+          "name": "rush-right: reviewer point is inside the drawn warning and takes 13 once",
+          "ok": true,
+          "details": "{\"hp\":87,\"pstate\":\"hit\",\"px\":936.5791672,\"py\":585}"
+        },
+        {
+          "name": "broad-outside-depth: just outside the real reach stays safe",
+          "ok": true,
+          "details": "{\"hp\":100,\"pstate\":\"idle\",\"px\":650,\"py\":632}"
+        },
+        {
+          "name": "grab-outside-depth: just outside the real reach stays safe",
+          "ok": true,
+          "details": "{\"hp\":100,\"pstate\":\"idle\",\"px\":675,\"py\":620}"
+        },
+        {
+          "name": "rush-outside-reach: just outside the real reach stays safe",
+          "ok": true,
+          "details": "{\"hp\":100,\"pstate\":\"idle\",\"px\":311,\"py\":585}"
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "status": "passed",
+      "seconds": 18.8
+    },
+    {
+      "name": "natural-grab",
+      "browser": "chrome",
+      "checks": [
+        {
+          "name": "phase-II AI naturally selected Grab at close range (no forced move)",
+          "ok": true,
+          "details": "{\"bstate\":\"grabHold\",\"pstate\":\"grabbed\",\"php\":100,\"tick\":89}"
+        },
+        {
+          "name": "natural AI throw lands for 15 once and clears Lü Bu",
+          "ok": true,
+          "details": "{\"php\":85,\"bhp\":330,\"gap\":444,\"tick\":137}"
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "status": "passed",
+      "seconds": 9.1
+    },
+    {
+      "name": "results-records",
+      "browser": "chrome",
+      "checks": [
+        {
+          "name": "victory opens the result overlay with result, elapsed time and best combo",
+          "ok": true,
+          "details": "{\"title\":\"Victory\",\"time\":\"00:01.0\",\"combo\":\"×1\"}"
+        },
+        {
+          "name": "result overlay offers Enter to retry",
+          "ok": true,
+          "details": "EnterEnter to retry"
+        },
+        {
+          "name": "first victory saves fastest victory and longest combo locally",
+          "ok": true,
+          "details": "{\"fastestVictoryMs\":1083,\"longestCombo\":1,\"muted\":false}"
+        },
+        {
+          "name": "result elapsed time matches the simulation clock frozen at knockout",
+          "ok": true,
+          "details": "00:01.0 vs 00:01.0"
+        },
+        {
+          "name": "Enter on the result overlay restarts immediately with full health and reset phase/combo",
+          "ok": true,
+          "details": "{\"tick\":7,\"hp\":[100,600],\"bstate\":\"walk\"}"
+        },
+        {
+          "name": "a faster victory replaces the fastest record and shows a new-record badge",
+          "ok": true,
+          "details": "{\"old\":1083,\"now\":433}"
+        },
+        {
+          "name": "a longer combo updates the longest combo and shows a new-record badge",
+          "ok": true,
+          "details": "{\"combo\":\"×3\",\"storage\":{\"fastestVictoryMs\":433,\"longestCombo\":3,\"muted\":false}}"
+        },
+        {
+          "name": "the previous fastest victory is retained when a later run is slower",
+          "ok": true,
+          "details": "{\"fastest\":433,\"expected\":433}"
+        },
+        {
+          "name": "Guan Yu at 0 HP produces a Defeat overlay",
+          "ok": true,
+          "details": "{\"title\":\"Defeat\",\"sub\":\"Guan Yu falls. Lü Bu holds the road.\"}"
+        },
+        {
+          "name": "defeat does not overwrite the fastest victory or longest combo",
+          "ok": true,
+          "details": "{\"fastestVictoryMs\":433,\"longestCombo\":3,\"muted\":false}"
+        },
+        {
+          "name": "retry after defeat resets both fighters and all combat state",
+          "ok": true,
+          "details": "{\"hp\":[100,600],\"phase\":1,\"bstate\":\"walk\"}"
+        },
+        {
+          "name": "a simultaneous knockout produces a Draw overlay",
+          "ok": true,
+          "details": "{\"title\":\"Draw\",\"result\":\"draw\",\"hp\":[0,0]}"
+        },
+        {
+          "name": "draw neither sets a fastest victory nor replaces existing records",
+          "ok": true,
+          "details": "{\"fastestVictoryMs\":433,\"longestCombo\":3,\"muted\":false}"
+        },
+        {
+          "name": "repeated retry after draw restores a clean duel",
+          "ok": true,
+          "details": "{\"hp\":[100,600],\"bstate\":\"walk\"}"
+        },
+        {
+          "name": "start screen shows the persisted fastest victory and longest combo after reload",
+          "ok": true,
+          "details": "Fastest victory 00:00.4  ·  Longest combo ×3"
+        },
+        {
+          "name": "result overlay shows persisted fastest victory and longest combo",
+          "ok": true,
+          "details": "{\"fastest\":\"00:00.4\",\"longest\":\"×3\",\"combo\":\"×1\"}"
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "status": "passed",
+      "seconds": 20.2
+    },
+    {
+      "name": "corner-escapes",
+      "browser": "chrome",
+      "checks": [
+        {
+          "name": "top-left/broadSwing: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "top-left corner: broadSwing is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "top-left/rush: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "top-left corner: rush is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "top-left/spin: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "top-left corner: spin is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "bottom-left/broadSwing: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "bottom-left corner: broadSwing is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "bottom-left/rush: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "bottom-left corner: rush is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "bottom-left/spin: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "bottom-left corner: spin is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "top-right/broadSwing: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "top-right corner: broadSwing is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "top-right/rush: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "top-right corner: rush is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "top-right/spin: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "top-right corner: spin is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "bottom-right/broadSwing: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "bottom-right corner: broadSwing is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "bottom-right/rush: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "bottom-right corner: rush is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "bottom-right/spin: boss move forced",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "bottom-right corner: spin is fully escaped with the depth-away key (100 HP)",
+          "ok": true,
+          "details": "{\"hp\":100,\"state\":\"walk\"}"
+        },
+        {
+          "name": "standing still at the corner takes 14 damage from broadSwing",
+          "ok": true,
+          "details": "hp=86"
+        },
+        {
+          "name": "standing still at the corner takes 13 damage from rush",
+          "ok": true,
+          "details": "hp=87"
+        },
+        {
+          "name": "standing still at the corner takes 14 damage from spin",
+          "ok": true,
+          "details": "hp=86"
+        },
+        {
+          "name": "top-left wall-trap Grab is withheld (no warning, no throw, no warp)",
+          "ok": true,
+          "details": "{\"started\":false,\"hp\":100,\"px\":92,\"bx\":217,\"bstate\":\"idle\"}"
+        },
+        {
+          "name": "bottom-left wall-trap Grab is withheld (no warning, no throw, no warp)",
+          "ok": true,
+          "details": "{\"started\":false,\"hp\":100,\"px\":92,\"bx\":217,\"bstate\":\"idle\"}"
+        },
+        {
+          "name": "top-right wall-trap Grab is withheld (no warning, no throw, no warp)",
+          "ok": true,
+          "details": "{\"started\":false,\"hp\":100,\"px\":1188,\"bx\":1063,\"bstate\":\"idle\"}"
+        },
+        {
+          "name": "bottom-right wall-trap Grab is withheld (no warning, no throw, no warp)",
+          "ok": true,
+          "details": "{\"started\":false,\"hp\":100,\"px\":1188,\"bx\":1063,\"bstate\":\"idle\"}"
+        },
+        {
+          "name": "top-left wall boss facing inward: Grab starts",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "top-left inward throw lands at x=536 (444 px, fully on-screen, monotonic)",
+          "ok": true,
+          "details": "{\"px\":536,\"bx\":92,\"gap\":444}"
+        },
+        {
+          "name": "bottom-left wall boss facing inward: Grab starts",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "bottom-left inward throw lands at x=536 (444 px, fully on-screen, monotonic)",
+          "ok": true,
+          "details": "{\"px\":536,\"bx\":92,\"gap\":444}"
+        },
+        {
+          "name": "top-right wall boss facing inward: Grab starts",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "top-right inward throw lands at x=744 (444 px, fully on-screen, monotonic)",
+          "ok": true,
+          "details": "{\"px\":744,\"bx\":1188,\"gap\":444}"
+        },
+        {
+          "name": "bottom-right wall boss facing inward: Grab starts",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "bottom-right inward throw lands at x=744 (444 px, fully on-screen, monotonic)",
+          "ok": true,
+          "details": "{\"px\":744,\"bx\":1188,\"gap\":444}"
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        }
+      ],
+      "failures": [],
+      "notes": [
+        {
+          "cornerEscapeCases": [
+            {
+              "corner": "top-left",
+              "move": "broadSwing",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 96
+            },
+            {
+              "corner": "top-left",
+              "move": "rush",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 95
+            },
+            {
+              "corner": "top-left",
+              "move": "spin",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 119
+            },
+            {
+              "corner": "bottom-left",
+              "move": "broadSwing",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 97
+            },
+            {
+              "corner": "bottom-left",
+              "move": "rush",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 95
+            },
+            {
+              "corner": "bottom-left",
+              "move": "spin",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 118
+            },
+            {
+              "corner": "top-right",
+              "move": "broadSwing",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 96
+            },
+            {
+              "corner": "top-right",
+              "move": "rush",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 95
+            },
+            {
+              "corner": "top-right",
+              "move": "spin",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 118
+            },
+            {
+              "corner": "bottom-right",
+              "move": "broadSwing",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 97
+            },
+            {
+              "corner": "bottom-right",
+              "move": "rush",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 95
+            },
+            {
+              "corner": "bottom-right",
+              "move": "spin",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 118
+            }
+          ]
+        }
+      ],
+      "status": "passed",
+      "seconds": 45.6
+    },
+    {
+      "name": "storage-unavailable",
+      "browser": "chrome",
+      "checks": [
+        {
+          "name": "test setup: localStorage access throws",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "title loads with empty records when storage is unavailable",
+          "ok": true,
+          "details": "Fastest victory —  ·  Longest combo —"
+        },
+        {
+          "name": "duel starts normally with storage unavailable",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "victory results and in-memory records work without storage",
+          "ok": true,
+          "details": "{\"shown\":true,\"title\":\"Victory\",\"time\":\"00:00.4\",\"fastest\":\"00:00.4\",\"badgeFastest\":true,\"badgeCombo\":true}"
+        },
+        {
+          "name": "Enter retry works with in-memory records",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "mute still toggles in memory without storage",
+          "ok": true,
+          "details": "{\"muted\":true,\"label\":\"Sound Off\"}"
+        },
+        {
+          "name": "reload with storage blocked starts clean without crashing",
+          "ok": true,
+          "details": "{\"text\":\"Fastest victory —  ·  Longest combo —\",\"muted\":false}"
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "status": "passed",
+      "seconds": 7.9
+    },
+    {
+      "name": "full-playthrough",
+      "browser": "chrome",
+      "checks": [
+        {
+          "name": "the real-key browser bot completes the duel and reaches the result overlay",
+          "ok": true,
+          "details": "{\"phasesSeen\":[1,2,3],\"warningsSeen\":[\"rush\",\"broadSwing\",\"guard\",\"spin\"],\"movesSeen\":[\"rush\",\"broadSwing\",\"spin\"],\"iterations\":2366,\"wallSeconds\":115,\"simSeconds\":104.6,\"hpLeft\":72,\"bestCombo\":6,\"resultMode\":true,\"mode\":\"result\"}"
+        },
+        {
+          "name": "the full playthrough ends in Victory",
+          "ok": true,
+          "details": "{\"result\":\"victory\",\"hp\":72,\"bossHp\":0}"
+        },
+        {
+          "name": "the full playthrough visits all three phases",
+          "ok": true,
+          "details": "[1,2,3]"
+        },
+        {
+          "name": "the full playthrough uses a four-hit chain (best combo ≥ 4)",
+          "ok": true,
+          "details": "bestCombo=6"
+        },
+        {
+          "name": "victory lands in a reasonable practiced-player window (60–210 s)",
+          "ok": true,
+          "details": "seconds=104.6"
+        },
+        {
+          "name": "victory overlay reports Victory, elapsed time, best combo and retry",
+          "ok": true,
+          "details": "{\"shown\":true,\"title\":\"Victory\",\"time\":\"01:44.6\",\"combo\":\"×6\",\"retry\":true,\"storage\":{\"fastestVictoryMs\":104633,\"longestCombo\":6,\"muted\":false}}"
+        },
+        {
+          "name": "the playthrough victory is saved to local records",
+          "ok": true,
+          "details": "{\"fastestVictoryMs\":104633,\"longestCombo\":6,\"muted\":false}"
+        },
+        {
+          "name": "Enter retry after the full playthrough restores a fresh duel",
+          "ok": true,
+          "details": "{\"tick\":4,\"hp\":[100,600],\"bstate\":\"walk\"}"
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        }
+      ],
+      "failures": [],
+      "notes": [
+        {
+          "phasesSeen": [
+            1,
+            2,
+            3
+          ],
+          "warningsSeen": [
+            "rush",
+            "broadSwing",
+            "guard",
+            "spin"
+          ],
+          "movesSeen": [
+            "rush",
+            "broadSwing",
+            "spin"
+          ],
+          "iterations": 2366,
+          "wallSeconds": 115,
+          "simSeconds": 104.6,
+          "hpLeft": 72,
+          "bestCombo": 6,
+          "resultMode": true,
+          "mode": "result"
+        }
+      ],
+      "status": "passed",
+      "seconds": 120
+    },
+    {
+      "name": "renderer-default",
+      "browser": "chrome",
+      "checks": [
+        {
+          "name": "default URL boots into title mode",
+          "ok": true,
+          "details": "{\"renderer\":2,\"mode\":\"title\",\"title\":\"Duel on Huarong Road\",\"textures\":21}"
+        },
+        {
+          "name": "default URL uses WebGL in Chrome when available (falls back to Canvas otherwise)",
+          "ok": true,
+          "details": "rendererType=2"
+        },
+        {
+          "name": "a real-key exchange works on the default renderer",
+          "ok": true,
+          "details": "{\"hp\":594,\"combo\":1}"
+        },
+        {
+          "name": "no console errors or failed requests on default URL",
+          "ok": true,
+          "details": "{\"console\":[],\"page\":[],\"req\":[]}"
+        }
+      ],
+      "failures": [],
+      "notes": [
+        {
+          "rendererType": 2,
+          "atlasTextures": 21
+        }
+      ],
+      "status": "passed",
+      "seconds": 20.3
+    },
+    {
+      "name": "matrix",
+      "browser": "chrome+msedge",
+      "checks": [
+        {
+          "name": "chrome-1280x720: stage fills the viewport at the expected scale",
+          "ok": true,
+          "details": "{\"stage\":{\"x\":0,\"y\":0,\"w\":1280,\"h\":720,\"right\":1280,\"bottom\":720},\"vw\":1280,\"vh\":720}"
+        },
+        {
+          "name": "chrome-1280x720: Phaser canvas backing store 1280×720 displayed across the stage",
+          "ok": true,
+          "details": "{\"x\":0,\"y\":0,\"w\":1280,\"h\":720,\"right\":1280,\"bottom\":720,\"backingW\":1280,\"backingH\":720}"
+        },
+        {
+          "name": "chrome-1280x720: title, controls and start button are on-screen inside the stage",
+          "ok": true,
+          "details": "{\"title\":{\"x\":0,\"y\":110,\"w\":1280,\"h\":41.8125,\"right\":1280,\"bottom\":151.8125},\"start\":{\"x\":47,\"y\":625,\"w\":252.875,\"h\":38,\"right\":299.875,\"bottom\":663},\"panel\":{\"x\":26,\"y\":610,\"w\":1228,\"h\":100,\"right\":1254,\"bottom\":710}}"
+        },
+        {
+          "name": "chrome-1280x720: UI scales with the stage (rendered title box grows with scale)",
+          "ok": true,
+          "details": "font=41 titleBoxH=41.8125 stageScale=1"
+        },
+        {
+          "name": "chrome-1280x720: a real-key two-hit chain deals 12 damage and builds combo 2",
+          "ok": true,
+          "details": "{\"hp\":588,\"combo\":2}"
+        },
+        {
+          "name": "chrome-1280x720: pause overlay fits inside the viewport",
+          "ok": true,
+          "details": "{\"x\":260,\"y\":146.484375,\"right\":1020,\"bottom\":573.5,\"title\":\"Paused\"}"
+        },
+        {
+          "name": "chrome-1280x720: mute toggles on",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "chrome-1280x720: mute toggles off",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "chrome-1280x720: Victory overlay fits inside the viewport and offers retry",
+          "ok": true,
+          "details": "{\"x\":225,\"y\":205.75,\"right\":1055,\"bottom\":514.234375,\"title\":\"Victory\",\"retry\":true}"
+        },
+        {
+          "name": "chrome-1280x720: Enter retry resets to a fresh duel",
+          "ok": true,
+          "details": "{\"tick\":4,\"hp\":[100,600]}"
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "chrome-1920x1080: stage fills the viewport at the expected scale",
+          "ok": true,
+          "details": "{\"stage\":{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080,\"right\":1920,\"bottom\":1080},\"vw\":1920,\"vh\":1080}"
+        },
+        {
+          "name": "chrome-1920x1080: Phaser canvas backing store 1280×720 displayed across the stage",
+          "ok": true,
+          "details": "{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080,\"right\":1920,\"bottom\":1080,\"backingW\":1280,\"backingH\":720}"
+        },
+        {
+          "name": "chrome-1920x1080: title, controls and start button are on-screen inside the stage",
+          "ok": true,
+          "details": "{\"title\":{\"x\":0,\"y\":165,\"w\":1920,\"h\":62.71875,\"right\":1920,\"bottom\":227.71875},\"start\":{\"x\":70.5,\"y\":937.5,\"w\":379.3125,\"h\":57,\"right\":449.8125,\"bottom\":994.5},\"panel\":{\"x\":39,\"y\":915,\"w\":1842,\"h\":150,\"right\":1881,\"bottom\":1065}}"
+        },
+        {
+          "name": "chrome-1920x1080: UI scales with the stage (rendered title box grows with scale)",
+          "ok": true,
+          "details": "font=41 titleBoxH=62.71875 stageScale=1.5"
+        },
+        {
+          "name": "chrome-1920x1080: a real-key two-hit chain deals 12 damage and builds combo 2",
+          "ok": true,
+          "details": "{\"hp\":588,\"combo\":2}"
+        },
+        {
+          "name": "chrome-1920x1080: pause overlay fits inside the viewport",
+          "ok": true,
+          "details": "{\"x\":390,\"y\":219.7265625,\"right\":1530,\"bottom\":860.25,\"title\":\"Paused\"}"
+        },
+        {
+          "name": "chrome-1920x1080: mute toggles on",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "chrome-1920x1080: mute toggles off",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "chrome-1920x1080: Victory overlay fits inside the viewport and offers retry",
+          "ok": true,
+          "details": "{\"x\":337.5,\"y\":308.625,\"right\":1582.5,\"bottom\":771.3515625,\"title\":\"Victory\",\"retry\":true}"
+        },
+        {
+          "name": "chrome-1920x1080: Enter retry resets to a fresh duel",
+          "ok": true,
+          "details": "{\"tick\":4,\"hp\":[100,600]}"
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "msedge-1280x720: stage fills the viewport at the expected scale",
+          "ok": true,
+          "details": "{\"stage\":{\"x\":0,\"y\":0,\"w\":1280,\"h\":720,\"right\":1280,\"bottom\":720},\"vw\":1280,\"vh\":720}"
+        },
+        {
+          "name": "msedge-1280x720: Phaser canvas backing store 1280×720 displayed across the stage",
+          "ok": true,
+          "details": "{\"x\":0,\"y\":0,\"w\":1280,\"h\":720,\"right\":1280,\"bottom\":720,\"backingW\":1280,\"backingH\":720}"
+        },
+        {
+          "name": "msedge-1280x720: title, controls and start button are on-screen inside the stage",
+          "ok": true,
+          "details": "{\"title\":{\"x\":0,\"y\":110,\"w\":1280,\"h\":41.8125,\"right\":1280,\"bottom\":151.8125},\"start\":{\"x\":47,\"y\":625,\"w\":252.875,\"h\":38,\"right\":299.875,\"bottom\":663},\"panel\":{\"x\":26,\"y\":610,\"w\":1228,\"h\":100,\"right\":1254,\"bottom\":710}}"
+        },
+        {
+          "name": "msedge-1280x720: UI scales with the stage (rendered title box grows with scale)",
+          "ok": true,
+          "details": "font=41 titleBoxH=41.8125 stageScale=1"
+        },
+        {
+          "name": "msedge-1280x720: a real-key two-hit chain deals 12 damage and builds combo 2",
+          "ok": true,
+          "details": "{\"hp\":588,\"combo\":2}"
+        },
+        {
+          "name": "msedge-1280x720: pause overlay fits inside the viewport",
+          "ok": true,
+          "details": "{\"x\":260,\"y\":146.484375,\"right\":1020,\"bottom\":573.5,\"title\":\"Paused\"}"
+        },
+        {
+          "name": "msedge-1280x720: mute toggles on",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "msedge-1280x720: mute toggles off",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "msedge-1280x720: Victory overlay fits inside the viewport and offers retry",
+          "ok": true,
+          "details": "{\"x\":225,\"y\":205.75,\"right\":1055,\"bottom\":514.234375,\"title\":\"Victory\",\"retry\":true}"
+        },
+        {
+          "name": "msedge-1280x720: Enter retry resets to a fresh duel",
+          "ok": true,
+          "details": "{\"tick\":4,\"hp\":[100,600]}"
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "msedge-1920x1080: stage fills the viewport at the expected scale",
+          "ok": true,
+          "details": "{\"stage\":{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080,\"right\":1920,\"bottom\":1080},\"vw\":1920,\"vh\":1080}"
+        },
+        {
+          "name": "msedge-1920x1080: Phaser canvas backing store 1280×720 displayed across the stage",
+          "ok": true,
+          "details": "{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080,\"right\":1920,\"bottom\":1080,\"backingW\":1280,\"backingH\":720}"
+        },
+        {
+          "name": "msedge-1920x1080: title, controls and start button are on-screen inside the stage",
+          "ok": true,
+          "details": "{\"title\":{\"x\":0,\"y\":165,\"w\":1920,\"h\":62.71875,\"right\":1920,\"bottom\":227.71875},\"start\":{\"x\":70.5,\"y\":937.5,\"w\":379.3125,\"h\":57,\"right\":449.8125,\"bottom\":994.5},\"panel\":{\"x\":39,\"y\":915,\"w\":1842,\"h\":150,\"right\":1881,\"bottom\":1065}}"
+        },
+        {
+          "name": "msedge-1920x1080: UI scales with the stage (rendered title box grows with scale)",
+          "ok": true,
+          "details": "font=41 titleBoxH=62.71875 stageScale=1.5"
+        },
+        {
+          "name": "msedge-1920x1080: a real-key two-hit chain deals 12 damage and builds combo 2",
+          "ok": true,
+          "details": "{\"hp\":588,\"combo\":2}"
+        },
+        {
+          "name": "msedge-1920x1080: pause overlay fits inside the viewport",
+          "ok": true,
+          "details": "{\"x\":390,\"y\":219.7265625,\"right\":1530,\"bottom\":860.25,\"title\":\"Paused\"}"
+        },
+        {
+          "name": "msedge-1920x1080: mute toggles on",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "msedge-1920x1080: mute toggles off",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "msedge-1920x1080: Victory overlay fits inside the viewport and offers retry",
+          "ok": true,
+          "details": "{\"x\":337.5,\"y\":308.625,\"right\":1582.5,\"bottom\":771.3515625,\"title\":\"Victory\",\"retry\":true}"
+        },
+        {
+          "name": "msedge-1920x1080: Enter retry resets to a fresh duel",
+          "ok": true,
+          "details": "{\"tick\":4,\"hp\":[100,600]}"
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no uncaught page errors",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no failed network requests",
+          "ok": true,
+          "details": ""
+        },
+        {
+          "name": "no HTTP error responses",
+          "ok": true,
+          "details": ""
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "status": "passed",
+      "seconds": 41.4
+    }
+  ],
+  "checks": 251,
+  "passed": 251,
+  "failed": 0,
+  "finishedAt": "2026-12-16T20:44:24.424Z",
+  "totalSeconds": 325.2
+}
