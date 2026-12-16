@@ -365,7 +365,15 @@ Changes (implementation details, test evidence and facing screenshots in
      directions, early tick 3 and late tick 19; crossing during the chord window both
      directions), e2e real-keyboard dash-away checks both directions (title-controls 46)
      and unit/anim coverage (146 tests/11 files). Balance rechecked 12/12, 103.8 s.
-- Facing re-review requested on this fix commit; verdict recorded here when received. Fresh
-  G5 artifacts for the final facing build (After captures, contact traces, exchange/
-  full-duel footage/audio, build manifest, full browser suite) are refreshed after the
-  clip/rush rework and listed in `docs/VERIFICATION.md`.
+- **Final facing verdict: PASS** on `279a59e` / evidence `934ce50` (GPT-6.3 Astra reviewer
+  `astra-facing-reviewer`, after the original reviewer session hit repeated TRANSPORT
+  failures and a fresh-reviewer attempt was stopped before reporting): *"PASS — 279a59e /
+  934ce50. No blocking findings. All 146 tests passed, including the nine facing tests and
+  both-direction Shoulder Rush regressions. Guard and victory screenshots visibly confirm
+  corrected orientation. Independent live Chrome replay was not completed."* Limitation
+  recorded: the final reviewer verified code, tests and screenshots but did not finish its
+  own live Chrome replay; live browser evidence is the agent's real-keyboard e2e suite
+  (251/251 on 279a59e) and captures, which the reviewer had previously probed live in the
+  rework pass. Fresh G5 artifacts for the final facing build (After captures, contact
+  traces, exchange/full-duel footage/audio, build manifest, full browser suite) are
+  refreshed and listed in `docs/VERIFICATION.md`.

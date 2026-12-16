@@ -109,9 +109,13 @@ movement sets facing"). Implemented in `DuelSimulation`:
   scenarios are rerun on the final facing clip/rush build before handoff. `docs/facing-evidence.json`
   + `docs/screenshots/facing/` (8 captures) show walk-away, walked-past, jump-over,
   guard-behind (backstab still lands), Broad-Swing-crossed (warning locked left, HP100) and
-  the victory pose; all entries report `mutual: true`. Independent GPT-6.3 Astra review of
-  this follow-up is tracked in `docs/REVIEWS.md`; the first facing pass was sent back for
-  the guard clip orientation and Rush direction, both fixed above and re-submitted.
+  the victory pose; all entries report `mutual: true`. **Independent GPT-6.3 Astra review
+  verdict: PASS** on `279a59e` / `934ce50` (no blocking findings; 146 tests rerun by the
+  reviewer including the nine facing tests and Shoulder Rush regressions; guard/victory
+  screenshots confirmed; the reviewer did not finish an independent live Chrome replay —
+  live-browser evidence is the agent's 251-check suite and captures). The first facing pass
+  was sent back for the guard clip orientation and Rush direction, both fixed above and
+  re-submitted; details in `docs/REVIEWS.md`.
 
 ### Requirement coverage (§§1–6)
 
