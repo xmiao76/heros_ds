@@ -223,7 +223,11 @@ export const BOSS = {
     landingDamage: 15,
     damageRadius: 0,
     missRecover: 34,
-    knockbackSpeed: 300,
+    // Held at arm's length in front of Lü Bu (his extended hand reaches the
+    // victim's collar around 190 px from his pivot), then thrown well clear:
+    // 204 px hold offset + 600 px/s * 24 ticks = 444 px landing separation.
+    holdOffset: 204,
+    knockbackSpeed: 600,
     arcHeight: 92,
   },
   spin: {

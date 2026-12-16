@@ -316,17 +316,58 @@ async function combatShowcase() {
       ['attack4', 580, 3],
     ];
     for (const [next, hpAfterPrev, comboAfterPrev] of linkExpect) {
+      if (next === 'attack4') {
+        // Visual-evidence staging only: open the gap to 202 px (inside the
+        // 204 px attack4 reach) during attack3's chain window so the finisher
+        // contact screenshot shows the forward-extended guandao between the
+        // fighters instead of hiding it behind Lü Bu's body. Damage/logic stay
+        // real: the chain only continues because all prior hits confirmed.
+        await waitSnap(page, "s.view.player.state === 'attack' && s.view.player.action === 'attack3' && s.view.player.stateTick >= 34", 4000, 'attack3 chain window');
+        await page.evaluate(() => {
+          const sim = window.__duel.sim;
+          sim.boss.x = Math.min(1160, sim.player.x + 202);
+          sim.boss.y = sim.player.y;
+        });
+      }
       await tapJ(page);
       await waitSnap(page, `s.view.player.state === 'attack' && s.view.player.action === '${next}'`, 10000, `${next} start`);
       const linkSnap = await snapshot(page);
       check(report, sc, `chain reaches ${next} after a confirmed hit (HP ${hpAfterPrev}, combo ${comboAfterPrev})`, linkSnap.view.boss.hp === hpAfterPrev && linkSnap.view.combo === comboAfterPrev, JSON.stringify({ hp: linkSnap.view.boss.hp, combo: linkSnap.view.combo }));
     }
-    await waitSnap(page, "s.view.boss.hp === 566 && s.view.boss.state === 'knockdown'", 8000, 'chain finisher knockdown');
-    await waitSnap(page, "s.view.boss.stateTick >= 2 && s.view.boss.stateTick <= 20", 3000, 'finisher pose');
+    // Freeze the simulation on the exact attack4 contact stateTick (36) via
+    // the verification-only hold hook so the still shows the forward-extended
+    // blade at contact. The state is reached through real J presses + the
+    // confirmed chain; only the freeze/screenshot is instrumented.
+    const contactWatcher = page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const d = window.__duel;
+          const started = Date.now();
+          const loop = () => {
+            const s = d.snapshot();
+            const p = s.view.player;
+            if (p.state === 'attack' && p.action === 'attack4' && p.stateTick >= 36) {
+              d.hold(true);
+              resolve({ tick: s.view.tick, pTick: p.stateTick, bhp: s.view.boss.hp, bstate: s.view.boss.state, bst: s.view.boss.stateTick });
+              return;
+            }
+            if (Date.now() - started > 4000) {
+              resolve({ timeout: true, state: p.state, action: p.action, pTick: p.stateTick });
+              return;
+            }
+            requestAnimationFrame(loop);
+          };
+          requestAnimationFrame(loop);
+        }),
+    );
+    const frozen = await contactWatcher;
+    check(report, sc, 'attack4 reached its contact stateTick 36–38 via real chain input', !!frozen && frozen.pTick >= 36 && frozen.pTick <= 38 && frozen.bhp === 566, JSON.stringify(frozen));
+    await waitSnap(page, "s.view.boss.hp === 566 && s.view.boss.state === 'knockdown'", 3000, 'chain finisher knockdown');
     const chainSnap = await snapshot(page);
     check(report, sc, 'four confirmed hits deal 6+6+8+14 and build combo 4', chainSnap.view.boss.hp === 566 && chainSnap.view.combo === 4 && chainSnap.view.bestCombo === 4, JSON.stringify({ hp: chainSnap.view.boss.hp, combo: chainSnap.view.combo }));
-    check(report, sc, 'the fourth chain hit knocks Lü Bu down', chainSnap.view.boss.state === 'knockdown' && chainSnap.view.player.state === 'attack' && chainSnap.view.player.action === 'attack4');
+    check(report, sc, 'the fourth chain hit knocks Lü Bu down', chainSnap.view.boss.state === 'knockdown' && chainSnap.view.player.state === 'attack' && chainSnap.view.player.action === 'attack4', JSON.stringify({ pstate: chainSnap.view.player.state, action: chainSnap.view.player.action, pTick: chainSnap.view.player.stateTick, bstate: chainSnap.view.boss.state }));
     await shot(page, '02-chain-finisher-chrome-1280x720');
+    await page.evaluate(() => window.__duel.hold(false));
 
     // 2) Dragon Burst (J+K chord, prioritised over individual inputs).
     await freshDuel(page, { px: 500, py: 590, bx: 650, by: 590 });
@@ -336,7 +377,7 @@ async function combatShowcase() {
     await page.keyboard.up('KeyJ');
     await page.keyboard.up('KeyK');
     await waitSnap(page, "s.view.player.state === 'burst'", 5000, 'burst start');
-    await waitSnap(page, "s.view.player.state === 'burst' && s.view.player.stateTick >= 6 && s.view.player.stateTick <= 17", 5000, 'burst mid spin');
+    await waitSnap(page, "s.view.player.state === 'burst' && s.view.player.stateTick >= 8 && s.view.player.stateTick <= 17", 5000, 'burst mid spin');
     await shot(page, '03-dragon-burst-chrome-1280x720');
     await waitSnap(page, "s.view.boss.hp === 580 && s.view.boss.state === 'knockdown'", 6000, 'burst hit');
     let s = await snapshot(page);
@@ -383,6 +424,85 @@ async function combatShowcase() {
     await waitSnap(page, "s.view.boss.hp === 590", 6000, 'rush hit');
     s = await snapshot(page);
     check(report, sc, 'double-tap right dashes; J during dash becomes a 10-damage Shoulder Rush', s.view.boss.hp === 590 && s.view.combo === 1 && s.view.player.hp === 100, JSON.stringify({ bhp: s.view.boss.hp, combo: s.view.combo }));
+
+    // 4b) Late J during a dash (final rendered dash ticks) must still be a
+    // Shoulder Rush, not a normal attack, even though the chord window ends
+    // after the dash. Playwright polling can miss the 3-tick window, and the
+    // headless renderer may present every other simulation tick, so an in-page
+    // requestAnimationFrame watcher dispatches the J keydown into the real
+    // window handler on the first rendered dash stateTick >= 15 (the last
+    // rendered ticks). Both directions are covered; the unit suite covers all
+    // 18 exact dash ticks deterministically.
+    for (const late of [
+      { dir: 'KeyA', px: 760, bx: 600, label: 'left' },
+      { dir: 'KeyD', px: 520, bx: 680, label: 'right' },
+    ]) {
+      let info = null;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        await freshDuel(page, { px: late.px, py: 590, bx: late.bx, by: 590 });
+        const watcher = page.evaluate(
+          () =>
+            new Promise((resolve) => {
+              const d = window.__duel;
+              const started = Date.now();
+              let sent = false;
+              const loop = () => {
+                if (!d || typeof d.snapshot !== 'function') {
+                  resolve({ timeout: true, reason: 'no debug api' });
+                  return;
+                }
+                const s = d.snapshot();
+                const p = s.view.player;
+                if (!sent && s.mode === 'fighting' && p.state === 'dash' && p.stateTick >= 15) {
+                  sent = true;
+                  const at = p.stateTick;
+                  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyJ', key: 'j', bubbles: true, cancelable: true }));
+                  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyJ', key: 'j', bubbles: true, cancelable: true }));
+                  resolve({ at, tick: s.view.tick });
+                  return;
+                }
+                if (Date.now() - started > 4000) {
+                  resolve({ timeout: true, state: p.state, st: p.stateTick });
+                  return;
+                }
+                requestAnimationFrame(loop);
+              };
+              requestAnimationFrame(loop);
+            }),
+        );
+        // Real double-tap in the requested direction starts the dash.
+        await page.keyboard.down(late.dir);
+        await waitMs(page, 13);
+        await page.keyboard.up(late.dir);
+        await waitMs(page, 26);
+        await page.keyboard.down(late.dir);
+        await waitMs(page, 13);
+        await page.keyboard.up(late.dir);
+        info = await watcher;
+        if (info && info.at >= 15 && info.at <= 17) break;
+      }
+      check(report, sc, `browser dispatched J during the final rendered dash ticks (${late.label})`, !!info && info.at >= 15 && info.at <= 17, JSON.stringify(info));
+      await waitSnap(page, "s.view.player.state === 'rush'", 3000, `late dash J ${late.label} → rush`);
+      s = await snapshot(page);
+      check(report, sc, `a J press on rendered dash stateTick ${info && info.at} (${late.label}) resolves to Shoulder Rush, not attack1`, s.view.player.state === 'rush' && s.view.player.action !== 'attack1', JSON.stringify({ state: s.view.player.state, action: s.view.player.action, pressedAt: info && info.at }));
+      await waitTicks(page, 2);
+    }
+    // A J after the dash has ended is an ordinary attack1.
+    await freshDuel(page, { px: 500, py: 590, bx: 800, by: 590 });
+    await page.keyboard.down('KeyD');
+    await waitMs(page, 13);
+    await page.keyboard.up('KeyD');
+    await waitMs(page, 26);
+    await page.keyboard.down('KeyD');
+    await waitMs(page, 13);
+    await page.keyboard.up('KeyD');
+    await waitSnap(page, "s.view.player.state === 'dash'", 5000, 'post-dash setup');
+    await waitSnap(page, "s.view.player.state === 'idle' || s.view.player.state === 'walk'", 4000, 'dash ended');
+    await waitTicks(page, 2);
+    await tapJ(page);
+    await waitSnap(page, "s.view.player.state === 'attack'", 4000, 'post-dash J');
+    s = await snapshot(page);
+    check(report, sc, 'a J press after the dash ends is a normal attack1 (not rush)', s.view.player.action === 'attack1', JSON.stringify({ state: s.view.player.state, action: s.view.player.action }));
 
     // 5) Guard blocks frontal attacks; back attack bypasses; burst blocked costs nothing.
     await freshDuel(page, { px: 500, py: 590, bx: 650, by: 590 });
@@ -444,10 +564,10 @@ async function combatShowcase() {
     }));
     check(report, sc, 'crossing 60% triggers phase II banner and HUD phase chips', /show/.test(p2.bannerCls) && p2.kicker === 'Phase II' && p2.title === 'Crimson Fury' && /Grab and Throw/.test(p2.sub) && p2.chips[0].includes('unlocked') && p2.chips[1].includes('active') && !p2.chips[2].includes('unlocked'), JSON.stringify(p2));
     check(report, sc, 'phase II raises the music intensity layer', p2.audioPhase === 2, `musicPhase=${p2.audioPhase}`);
-    await waitSnap(page, "s.view.boss.state === 'phaseShift' && s.view.boss.stateTick >= 6", 8000, 'phase II stance');
-    await shot(page, '10-phase-2-stance-chrome-1280x720');
+    await waitSnap(page, "s.view.boss.state === 'phaseShift' && s.view.boss.stateTick >= 2", 8000, 'phase II stance');
     s = await snapshot(page);
-    check(report, sc, 'phase II stance plays without stopping the simulation', s.view.tick > 0 && s.view.boss.state === 'phaseShift', JSON.stringify({ state: s.view.boss.state }));
+    check(report, sc, 'phase II stance plays without stopping the simulation', s.view.tick > 0 && s.view.boss.state === 'phaseShift', JSON.stringify({ state: s.view.boss.state, st: s.view.boss.stateTick }));
+    await shot(page, '10-phase-2-stance-chrome-1280x720');
 
     await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
     await page.evaluate(() => {
@@ -475,7 +595,7 @@ async function combatShowcase() {
     }));
     check(report, sc, 'crossing 30% triggers phase III banner and HUD phase chips', /show/.test(p3.bannerCls) && p3.kicker === 'Phase III' && p3.title === 'Desperate Wrath' && /Spinning Breakaway/.test(p3.sub) && p3.chips[2].includes('active') && p3.chips[0].includes('unlocked'), JSON.stringify(p3));
     check(report, sc, 'phase III raises the music layer again and unlocks Spinning Breakaway under pressure', p3.audioPhase === 3 && p3.pool.includes('spin') && p3.pool.includes('grab') && p3.pool.includes('broadSwing') && p3.pool.includes('guard'), JSON.stringify({ audioPhase: p3.audioPhase, pool: p3.pool }));
-    await waitSnap(page, "s.view.boss.state === 'phaseShift' && s.view.boss.stateTick >= 6", 8000, 'phase III stance');
+    await waitSnap(page, "s.view.boss.state === 'phaseShift' && s.view.boss.stateTick >= 2", 8000, 'phase III stance');
     await shot(page, '11-phase-3-stance-chrome-1280x720');
     const markers = await page.evaluate(() => [...document.querySelectorAll('.bar-mark span')].map((e) => e.textContent));
     check(report, sc, 'phase threshold labels remain visible on the single health bar', JSON.stringify(markers) === JSON.stringify(['60%', '30%']), JSON.stringify(markers));
@@ -519,6 +639,7 @@ async function combatShowcase() {
     await shot(page, '08-throw-landing-chrome-1280x720');
     s = await snapshot(page);
     check(report, sc, 'throw applies 15 damage exactly once on landing and knocks Guan Yu down', s.view.player.hp === 85 && s.audio.playedCues.includes('throwLand') && s.view.boss.hp === 600, JSON.stringify({ php: s.view.player.hp, cues: s.audio.playedCues.slice(-10) }));
+    check(report, sc, 'the throw carries the landing clear of Lü Bu (no head-behind-boss overlap)', Math.abs(s.view.player.x - s.view.boss.x) > 420, JSON.stringify({ px: s.view.player.x, bx: s.view.boss.x, gap: Math.abs(s.view.player.x - s.view.boss.x) }));
     check(report, sc, 'grab, release and landing cues are distinct', s.audio.playedCues.includes('warnGrab') && s.audio.playedCues.includes('grabConnect') && s.audio.playedCues.includes('grabRelease') && s.audio.playedCues.includes('throwLand'), JSON.stringify(s.audio.playedCues.slice(-12)));
 
     // Missed grab: step out with a real key; Guan Yu stays free to move.
@@ -1039,7 +1160,10 @@ async function matrix() {
       check(report, sc, `${combo.tag}: stage fills the viewport at the expected scale`, Math.abs(layout.stage.w - combo.width) < 2.5 && Math.abs(layout.stage.h - combo.height) < 2.5 && Math.abs(layout.stage.x) < 1.5 && Math.abs(layout.stage.y) < 1.5, JSON.stringify({ stage: layout.stage, vw: layout.vw, vh: layout.vh }));
       check(report, sc, `${combo.tag}: Phaser canvas backing store 1280×720 displayed across the stage`, layout.canvas.backingW === 1280 && layout.canvas.backingH === 720 && Math.abs(layout.canvas.w - combo.width) < 2.5 && Math.abs(layout.canvas.h - combo.height) < 2.5, JSON.stringify(layout.canvas));
       check(report, sc, `${combo.tag}: title, controls and start button are on-screen inside the stage`, layout.title && layout.title.x >= 0 && layout.title.right <= combo.width + 1 && layout.start && layout.start.right <= combo.width && layout.panel && layout.panel.bottom <= combo.height + 1 && layout.panel.x >= 0 && layout.panel.right <= combo.width + 1, JSON.stringify({ title: layout.title, start: layout.start, panel: layout.panel }));
-      check(report, sc, `${combo.tag}: UI scales with the stage (title font grows at 1920×1080)`, Math.abs(layout.fontSize - 41 * stageScale) < 2.5, `font=${layout.fontSize} expected≈${(41 * stageScale).toFixed(1)}`);
+      // The DOM overlay is design-sized at 1280×720 and visibly scaled by a CSS
+      // transform, so computed font-size stays 41px; the rendered box (rect)
+      // is what grows with the stage at 1920×1080.
+      check(report, sc, `${combo.tag}: UI scales with the stage (rendered title box grows with scale)`, Math.abs(layout.fontSize - 41) < 1.5 && layout.title.h > 32 * stageScale && layout.title.h < 90 * stageScale, `font=${layout.fontSize} titleBoxH=${layout.title.h} stageScale=${stageScale}`);
       await shot(page, `15-start-${combo.tag}`);
 
       await pressKey(page, 'Enter');
@@ -1096,6 +1220,102 @@ async function matrix() {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────
+// Scenario 8b — warning geometry: points that used to be outside the drawn
+// warning but took damage (reviewer report) must now be inside the warning and
+// take damage; points just outside the real reach must stay safe.
+// ─────────────────────────────────────────────────────────────────────────
+async function warningZones() {
+  const browser = await launchBrowser('chrome');
+  try {
+    const { context, page, diagnostics } = await openGame(browser, { baseUrl: BASE_URL, width: 1280, height: 720, query: '?renderer=canvas' });
+    const sc = scenarioResults[scenarioResults.length - 1];
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+
+    const insideCases = [
+      { id: 'broad-left', move: 'broadSwing', bx: 800, px: 600, py: 625, dmg: 14 },
+      { id: 'broad-right', move: 'broadSwing', bx: 480, px: 680, py: 625, dmg: 14 },
+      { id: 'grab-left', move: 'grab', bx: 800, px: 675, py: 615, dmg: 15 },
+      { id: 'grab-right', move: 'grab', bx: 480, px: 605, py: 615, dmg: 15 },
+      { id: 'rush-left', move: 'rush', bx: 800, px: 350, py: 585, dmg: 13 },
+      { id: 'rush-right', move: 'rush', bx: 480, px: 930, py: 585, dmg: 13 },
+    ];
+    for (const c of insideCases) {
+      await freshDuel(page, { px: c.px, py: c.py, bx: c.bx, by: 585 });
+      await page.evaluate((m) => window.__duel.forceBossMove(m), c.move);
+      await waitSnap(page, "s.view.boss.state !== 'idle' && s.view.boss.state !== 'walk'", 3000, `${c.id} start`);
+      await waitSnap(page, "s.view.boss.telegraph && s.view.boss.telegraph.progress >= 0.2", 3000, `${c.id} warning`);
+      await shot(page, `18-warning-${c.id}-chrome-1280x720`);
+      await waitSnap(page, `s.view.player.hp === ${100 - c.dmg}`, 6000, `${c.id} damaged`);
+      const snap = await snapshot(page);
+      check(report, sc, `${c.id}: reviewer point is inside the drawn warning and takes ${c.dmg} once`, snap.view.player.hp === 100 - c.dmg && (snap.view.player.state === 'hit' || snap.view.player.state === 'knockdown') && snap.view.boss.state !== 'victory', JSON.stringify({ hp: snap.view.player.hp, pstate: snap.view.player.state, px: snap.view.player.x, py: snap.view.player.y }));
+    }
+
+    const outsideCases = [
+      { id: 'broad-outside-depth', move: 'broadSwing', bx: 800, px: 650, py: 632 },
+      { id: 'grab-outside-depth', move: 'grab', bx: 800, px: 675, py: 620 },
+      { id: 'rush-outside-reach', move: 'rush', bx: 800, px: 311, py: 585 },
+    ];
+    for (const c of outsideCases) {
+      await freshDuel(page, { px: c.px, py: c.py, bx: c.bx, by: 585 });
+      await page.evaluate((m) => window.__duel.forceBossMove(m), c.move);
+      await waitSnap(page, "s.view.boss.state !== 'idle' && s.view.boss.state !== 'walk'", 3000, `${c.id} start`);
+      await waitSnap(page, "s.view.boss.state === 'idle' || s.view.boss.state === 'walk'", 9000, `${c.id} done`);
+      const snap = await snapshot(page);
+      check(report, sc, `${c.id}: just outside the real reach stays safe`, snap.view.player.hp === 100 && snap.view.player.state === 'idle' && snap.view.combo === 0, JSON.stringify({ hp: snap.view.player.hp, pstate: snap.view.player.state, px: snap.view.player.x, py: snap.view.player.y }));
+    }
+    cleanDiagnostics(diagnostics, report, sc);
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Scenario 8c — natural AI Grab/Throw in phase II (no forced boss move).
+// Seed 1 with a passive Guan Yu at dx=100 in phase II: the ordinary candidate
+// pool picks Grab at tick 70, holds, throws and lands for 15 damage.
+// ─────────────────────────────────────────────────────────────────────────
+async function naturalGrab() {
+  const browser = await launchBrowser('chrome');
+  try {
+    const { context, page, diagnostics } = await openGame(browser, { baseUrl: BASE_URL, width: 1280, height: 720, query: '?renderer=canvas' });
+    const sc = scenarioResults[scenarioResults.length - 1];
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+    await page.evaluate(() => {
+      const d = window.__duel;
+      const sim = d.sim;
+      d.freezeBossAi(false);
+      sim.reset(1);
+      d.place(500, 590, 600, 590);
+      sim.phase = 2;
+      sim.boss.hp = 330;
+      sim.thresholdsHit = [true, false];
+      sim.boss.pendingPhaseShifts = 0;
+    });
+    await waitSnap(page, "s.mode === 'fighting' && s.view.player.x === 500 && s.view.boss.x === 600", 3000, 'natural grab staged');
+    await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.player.state === 'grabbed'", 8000, 'natural AI grab');
+    await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.boss.stateTick >= 8", 3000, 'natural hold pose');
+    await shot(page, '19-natural-ai-grab-hold-chrome-1280x720');
+    const hold = await snapshot(page);
+    check(report, sc, 'phase-II AI naturally selected Grab at close range (no forced move)', hold.view.boss.state === 'grabHold' && hold.view.player.state === 'grabbed' && hold.view.player.hp === 100 && hold.view.boss.telegraph === null, JSON.stringify({ bstate: hold.view.boss.state, pstate: hold.view.player.state, php: hold.view.player.hp, tick: hold.view.tick }));
+    await waitSnap(page, "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true", 8000, 'natural throw landing');
+    // Snapshot the landing instant before the screenshot delay lets the boss
+    // start walking in again.
+    const land = await snapshot(page);
+    await shot(page, '19b-natural-ai-throw-landing-chrome-1280x720');
+    check(report, sc, 'natural AI throw lands for 15 once and clears Lü Bu', land.view.player.hp === 85 && land.view.boss.hp === 330 && Math.abs(land.view.player.x - land.view.boss.x) > 420, JSON.stringify({ php: land.view.player.hp, bhp: land.view.boss.hp, gap: Math.abs(land.view.player.x - land.view.boss.x), tick: land.view.tick }));
+    cleanDiagnostics(diagnostics, report, sc);
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+}
+
 // The matrix scenario records four browser/viewport combinations into one
 // scenario entry; wrap it so each combination's failures are reported clearly.
 async function matrixScenario() {
@@ -1120,6 +1340,8 @@ async function matrixScenario() {
 async function main() {
   await runScenario('title-controls', 'chrome', titleControls);
   await runScenario('combat-showcase', 'chrome', combatShowcase);
+  await runScenario('warning-zones', 'chrome', warningZones);
+  await runScenario('natural-grab', 'chrome', naturalGrab);
   await runScenario('results-records', 'chrome', resultsRecords);
   await runScenario('corner-escapes', 'chrome', cornerEscapes);
   await runScenario('storage-unavailable', 'chrome', storageUnavailable);

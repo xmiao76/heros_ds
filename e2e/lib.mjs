@@ -24,7 +24,7 @@ export async function launchBrowser(name = 'chrome', extraArgs = []) {
   if (!executablePath) throw new Error(`Unknown browser ${name}`);
   return chromium.launch({
     executablePath,
-    headless: true,
+    headless: process.env.CAPTURE_HEADED !== '1',
     args: ['--hide-scrollbars', '--force-color-profile=srgb', ...extraArgs],
   });
 }
@@ -37,13 +37,19 @@ export async function openGame(browser, opts = {}) {
     query = '?renderer=canvas',
     initScript = null,
     timeout = 45000,
+    recordVideoDir = null,
+    videoSize = null,
   } = opts;
-  const context = await browser.newContext({
+  const contextOptions = {
     viewport: { width, height },
     deviceScaleFactor: 1,
     locale: 'en-US',
     colorScheme: 'dark',
-  });
+  };
+  if (recordVideoDir) {
+    contextOptions.recordVideo = { dir: recordVideoDir, size: videoSize ?? { width, height } };
+  }
+  const context = await browser.newContext(contextOptions);
   if (initScript) await context.addInitScript(initScript);
   const page = await context.newPage();
   const diagnostics = { consoleErrors: [], pageErrors: [], requestFailures: [], badResponses: [], consoleAll: [] };

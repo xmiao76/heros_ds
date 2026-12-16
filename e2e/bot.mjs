@@ -116,7 +116,7 @@ function approach(cmd, p, b, faceDir, dist, dy, ady, desired) {
 
 /** Returns {moveX, moveY, attack, jump, burst, dashDir} for the current view. */
 export function browserBotCommand(view) {
-  const cmd = { moveX: 0, moveY: 0, attack: false, jump: false, burst: false, dashDir: 0 };
+  const cmd = { moveX: 0, moveY: 0, attack: false, jump: false, burst: false, rush: false, dashDir: 0 };
   if (view.result) return cmd;
   const p = view.player;
   const b = view.boss;

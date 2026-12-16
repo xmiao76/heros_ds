@@ -194,13 +194,16 @@ describe('knockdown and wake-up protection', () => {
     expect(sim.player.state).toBe('knockdown');
     expect(sim.player.invulnTicks).toBeGreaterThan(50);
     const hpNow = sim.player.hp;
+    // The throw carries Guan Yu well clear of Lü Bu's normal reach.
+    expect(Math.abs(sim.player.x - sim.boss.x)).toBeGreaterThan(420);
 
-    // Let Lü Bu finish his throw recovery, then immediately start a Broad Swing
-    // that reaches contact while Guan Yu is still in wake-up protection.
+    // Let Lü Bu finish his throw recovery. For this protection check, stage
+    // him already in range (as if he had walked in while Guan Yu was down) and
+    // start a Broad Swing that reaches contact during wake-up protection.
     events = run(sim, 9);
     expect(sim.boss.state).toBe('idle');
-    const dxAtStart = Math.abs(sim.player.x - sim.boss.x);
-    expect(dxAtStart).toBeLessThan(BOSS.broadSwing.range - 5);
+    sim.player.x = sim.boss.x - 130;
+    sim.player.y = sim.boss.y;
     expect(sim.player.invulnTicks).toBeGreaterThan(35);
     startBossMove(sim, 'broadSwing');
     events = events.concat(run(sim, 42));
@@ -212,6 +215,8 @@ describe('knockdown and wake-up protection', () => {
     events = run(sim, 60);
     expect(sim.player.invulnTicks).toBe(0);
     expect(sim.player.state).toBe('idle');
+    sim.player.x = sim.boss.x - 130;
+    sim.player.y = sim.boss.y;
     startBossMove(sim, 'broadSwing');
     events = events.concat(run(sim, 42));
     const taken = events.filter((e) => e.type === 'hit' && e.who === 'player');

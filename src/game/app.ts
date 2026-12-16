@@ -195,8 +195,16 @@ export class GameApp {
     }
   }
 
+  /** Verification-only freeze used to capture an exact contact frame. */
+  private simHold = false;
+
+  setSimHold(hold: boolean): void {
+    this.simHold = hold;
+  }
+
   /** Called once per rendered frame by DuelScene. */
   tick(deltaMs: number): void {
+    if (this.simHold) return;
     if (this.mode === 'fighting') {
       this.stepper.advance(deltaMs, () => this.stepOnce());
       this.syncHud();
@@ -451,7 +459,9 @@ export class GameApp {
         if (GAMEPLAY_CODES.has(code)) {
           ev.preventDefault();
           if (!this.audio.unlocked) this.audio.unlock();
-          if (!this.sim.result) this.controller.press(code, this.sim.tickCount);
+          if (!this.sim.result) {
+            this.controller.press(code, this.sim.tickCount, { dashActive: this.sim.player.state === 'dash' });
+          }
         }
         break;
       }
@@ -741,6 +751,7 @@ export class GameApp {
       forceBossMove: (move: BossMove): boolean => app.sim.forceBossMove(move),
       freezeBossAi: (frozen = true): void => app.sim.freezeBossAi(frozen),
       holdBossDecisions: (): void => app.sim.holdBossDecisions(),
+      hold: (hold = true): void => app.setSimHold(hold),
       place: (px: number, py: number, bx: number, by: number): void => {
         const p = app.sim.player;
         const b = app.sim.boss;

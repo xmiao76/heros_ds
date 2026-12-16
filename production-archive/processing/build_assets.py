@@ -31,6 +31,7 @@ from assetlib import (
     sha256_file,
     write_json,
 )
+from postprocess import apply_rig_weapon, apply_settle
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -412,6 +413,22 @@ def main() -> None:
                 cal = resolve_calibration(cfg["clip"], fighter, all_cfgs, cache)
             info = clip_meta(cfg["clip"])
             frames = build_frames_for_anim(cfg, fighter, cal, all_cfgs)
+            # Post-processing (after the raw clip frames are keyed/calibrated):
+            # - settle: blend one-shot recovery into the idle ready pose.
+            # - rigWeapon: documented textured-rig fallback for Broad Swing
+            #   after three failed Muse attempts (see postprocess.py).
+            post_used: list[str] = []
+            if cfg.get("settle"):
+                apply_settle(frames, cfg, built)
+                post_used.append("settle")
+            if cfg.get("rigWeapon"):
+                if apply_rig_weapon(frames, cfg, HERE):
+                    post_used.append("rigWeapon")
+            if post_used:
+                for fr in frames:
+                    Image.fromarray(fr["rgba"], "RGBA").save(
+                        FINALS / cfg["fighter"] / cfg["key"] / fr["file"], optimize=False
+                    )
             anchors = cfg.get("anchors") or [[0, cfg.get("start", 0.0)], [cfg["totalTicks"], cfg.get("end", info["duration"])]]
             times = [tick_to_time([[float(a[0]), float(a[1])] for a in anchors], f["tick"]) for f in frames]
             built_cfg = dict(cfg)
@@ -421,6 +438,7 @@ def main() -> None:
                 "totalTicks": int(cfg["totalTicks"]),
                 "source": fighter.get("source", "Muse Video"),
                 "clipWindow": [round(min(times), 3), round(max(times), 3)],
+                "postprocess": post_used,
             })
             built.append(built_cfg)
             calib_report[f"{cfg['fighter']}:{cfg['key']}"] = {
@@ -466,7 +484,7 @@ def main() -> None:
         "clips": {c: {"sha256": sha256_file(CLIPS_DIR / f"{c}.mp4"), "fps": clip_meta(c)["fps"], "duration": clip_meta(c)["duration"]} for c in clips_used},
         "calibration": calib_report,
         "pages": pages_report,
-        "animations": {f"{c['fighter']}:{c['key']}": {"clip": c["clip"], "frames": len(c["frames"]), "totalTicks": c["totalTicks"], "loop": c["loop"], "clipWindow": c["clipWindow"]} for c in built},
+        "animations": {f"{c['fighter']}:{c['key']}": {"clip": c["clip"], "frames": len(c["frames"]), "totalTicks": c["totalTicks"], "loop": c["loop"], "clipWindow": c["clipWindow"], "postprocess": c.get("postprocess", [])} for c in built},
         "seconds": round(time.time() - t_start, 1),
     }
     write_json(PROVENANCE_PATH, prov)

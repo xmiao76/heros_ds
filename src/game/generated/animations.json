@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-16T09:47:05Z",
+  "generatedAt": "2026-12-16T11:09:05Z",
   "fighters": {
     "player": {
       "canvas": [
@@ -615,8 +615,8 @@
           "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation",
           "clip": "gy-attack1",
           "clipWindow": [
-            1.15,
-            3.35
+            1.25,
+            3.4
           ],
           "title": "Chain I",
           "events": [
@@ -796,7 +796,7 @@
           "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation",
           "clip": "gy-attack2",
           "clipWindow": [
-            0.8,
+            0.85,
             3.25
           ],
           "title": "Chain II",
@@ -1054,201 +1054,171 @@
             },
             {
               "tick": 14,
-              "durationTicks": 2,
+              "durationTicks": 4,
               "page": "gy-3",
               "frame": "attack4_007"
-            },
-            {
-              "tick": 16,
-              "durationTicks": 2,
-              "page": "gy-3",
-              "frame": "attack4_008"
             },
             {
               "tick": 18,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_009"
+              "frame": "attack4_008"
             },
             {
               "tick": 20,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_010"
+              "frame": "attack4_009"
             },
             {
               "tick": 22,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_011"
+              "frame": "attack4_010"
             },
             {
               "tick": 24,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_012"
+              "frame": "attack4_011"
             },
             {
               "tick": 26,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_013"
+              "frame": "attack4_012"
             },
             {
               "tick": 28,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_014"
+              "frame": "attack4_013"
             },
             {
               "tick": 30,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_015"
+              "frame": "attack4_014"
             },
             {
               "tick": 32,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_016"
+              "frame": "attack4_015"
             },
             {
               "tick": 34,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_017"
+              "frame": "attack4_016"
             },
             {
               "tick": 36,
-              "durationTicks": 2,
+              "durationTicks": 6,
               "page": "gy-3",
-              "frame": "attack4_018"
-            },
-            {
-              "tick": 38,
-              "durationTicks": 2,
-              "page": "gy-3",
-              "frame": "attack4_019"
-            },
-            {
-              "tick": 40,
-              "durationTicks": 2,
-              "page": "gy-3",
-              "frame": "attack4_020"
+              "frame": "attack4_017"
             },
             {
               "tick": 42,
-              "durationTicks": 2,
+              "durationTicks": 6,
               "page": "gy-3",
-              "frame": "attack4_021"
-            },
-            {
-              "tick": 44,
-              "durationTicks": 2,
-              "page": "gy-3",
-              "frame": "attack4_022"
-            },
-            {
-              "tick": 46,
-              "durationTicks": 2,
-              "page": "gy-3",
-              "frame": "attack4_023"
+              "frame": "attack4_018"
             },
             {
               "tick": 48,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_024"
+              "frame": "attack4_019"
             },
             {
               "tick": 50,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_025"
+              "frame": "attack4_020"
             },
             {
               "tick": 52,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_026"
+              "frame": "attack4_021"
             },
             {
               "tick": 54,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_027"
+              "frame": "attack4_022"
             },
             {
               "tick": 56,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_028"
+              "frame": "attack4_023"
             },
             {
               "tick": 58,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_029"
+              "frame": "attack4_024"
             },
             {
               "tick": 60,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_030"
+              "frame": "attack4_025"
             },
             {
               "tick": 62,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_031"
+              "frame": "attack4_026"
             },
             {
               "tick": 64,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_032"
+              "frame": "attack4_027"
             },
             {
               "tick": 66,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_033"
+              "frame": "attack4_028"
             },
             {
               "tick": 68,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_034"
+              "frame": "attack4_029"
             },
             {
               "tick": 70,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_035"
+              "frame": "attack4_030"
             },
             {
               "tick": 72,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_036"
+              "frame": "attack4_031"
             },
             {
               "tick": 74,
               "durationTicks": 2,
               "page": "gy-3",
-              "frame": "attack4_037"
+              "frame": "attack4_032"
             },
             {
               "tick": 76,
               "durationTicks": 0,
               "page": "gy-3",
-              "frame": "attack4_038"
+              "frame": "attack4_033"
             }
           ],
           "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation",
           "clip": "gy-attack4",
           "clipWindow": [
-            1.1,
+            1.0,
             3.65
           ],
           "title": "Chain IV — Finisher",
@@ -1350,31 +1320,31 @@
             {
               "tick": 14,
               "durationTicks": 1,
-              "page": "gy-4",
+              "page": "gy-3",
               "frame": "dash_014"
             },
             {
               "tick": 15,
               "durationTicks": 1,
-              "page": "gy-4",
+              "page": "gy-3",
               "frame": "dash_015"
             },
             {
               "tick": 16,
               "durationTicks": 1,
-              "page": "gy-4",
+              "page": "gy-3",
               "frame": "dash_016"
             },
             {
               "tick": 17,
               "durationTicks": 1,
-              "page": "gy-4",
+              "page": "gy-3",
               "frame": "dash_017"
             },
             {
               "tick": 18,
               "durationTicks": 0,
-              "page": "gy-4",
+              "page": "gy-3",
               "frame": "dash_018"
             }
           ],
@@ -1695,31 +1665,31 @@
             {
               "tick": 6,
               "durationTicks": 2,
-              "page": "gy-5",
+              "page": "gy-4",
               "frame": "jumpKick_003"
             },
             {
               "tick": 8,
               "durationTicks": 2,
-              "page": "gy-5",
+              "page": "gy-4",
               "frame": "jumpKick_004"
             },
             {
               "tick": 10,
               "durationTicks": 2,
-              "page": "gy-5",
+              "page": "gy-4",
               "frame": "jumpKick_005"
             },
             {
               "tick": 12,
               "durationTicks": 2,
-              "page": "gy-5",
+              "page": "gy-4",
               "frame": "jumpKick_006"
             },
             {
               "tick": 14,
               "durationTicks": 2,
-              "page": "gy-5",
+              "page": "gy-4",
               "frame": "jumpKick_007"
             },
             {
@@ -1835,8 +1805,8 @@
           "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation",
           "clip": "gy-jump",
           "clipWindow": [
-            2.62,
-            3.35
+            2.72,
+            3.4
           ],
           "title": "Landing"
         },
@@ -2010,7 +1980,7 @@
           "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation",
           "clip": "gy-dragon-burst",
           "clipWindow": [
-            0.55,
+            0.6,
             3.2
           ],
           "title": "Dragon Burst",
@@ -2040,31 +2010,31 @@
             {
               "tick": 2,
               "durationTicks": 1,
-              "page": "gy-6",
+              "page": "gy-5",
               "frame": "hit_002"
             },
             {
               "tick": 3,
               "durationTicks": 1,
-              "page": "gy-6",
+              "page": "gy-5",
               "frame": "hit_003"
             },
             {
               "tick": 4,
               "durationTicks": 1,
-              "page": "gy-6",
+              "page": "gy-5",
               "frame": "hit_004"
             },
             {
               "tick": 5,
               "durationTicks": 1,
-              "page": "gy-6",
+              "page": "gy-5",
               "frame": "hit_005"
             },
             {
               "tick": 6,
               "durationTicks": 1,
-              "page": "gy-6",
+              "page": "gy-5",
               "frame": "hit_006"
             },
             {
@@ -2373,31 +2343,31 @@
             {
               "tick": 10,
               "durationTicks": 2,
-              "page": "gy-7",
+              "page": "gy-6",
               "frame": "getup_005"
             },
             {
               "tick": 12,
               "durationTicks": 2,
-              "page": "gy-7",
+              "page": "gy-6",
               "frame": "getup_006"
             },
             {
               "tick": 14,
               "durationTicks": 2,
-              "page": "gy-7",
+              "page": "gy-6",
               "frame": "getup_007"
             },
             {
               "tick": 16,
               "durationTicks": 2,
-              "page": "gy-7",
+              "page": "gy-6",
               "frame": "getup_008"
             },
             {
               "tick": 18,
               "durationTicks": 2,
-              "page": "gy-7",
+              "page": "gy-6",
               "frame": "getup_009"
             },
             {
@@ -2561,7 +2531,7 @@
           "title": "Seized",
           "offset": [
             0.0,
-            -18.0
+            -10.0
           ]
         },
         "thrown": {
@@ -2710,31 +2680,31 @@
             {
               "tick": 48,
               "durationTicks": 6,
-              "page": "gy-8",
+              "page": "gy-7",
               "frame": "victory_008"
             },
             {
               "tick": 54,
               "durationTicks": 6,
-              "page": "gy-8",
+              "page": "gy-7",
               "frame": "victory_009"
             },
             {
               "tick": 60,
               "durationTicks": 6,
-              "page": "gy-8",
+              "page": "gy-7",
               "frame": "victory_010"
             },
             {
               "tick": 66,
               "durationTicks": 6,
-              "page": "gy-8",
+              "page": "gy-7",
               "frame": "victory_011"
             },
             {
               "tick": 72,
               "durationTicks": 6,
-              "page": "gy-8",
+              "page": "gy-7",
               "frame": "victory_012"
             },
             {
@@ -3017,31 +2987,31 @@
             {
               "tick": 52,
               "durationTicks": 2,
-              "page": "gy-9",
+              "page": "gy-8",
               "frame": "defeat_026"
             },
             {
               "tick": 54,
               "durationTicks": 2,
-              "page": "gy-9",
+              "page": "gy-8",
               "frame": "defeat_027"
             },
             {
               "tick": 56,
               "durationTicks": 2,
-              "page": "gy-9",
+              "page": "gy-8",
               "frame": "defeat_028"
             },
             {
               "tick": 58,
               "durationTicks": 2,
-              "page": "gy-9",
+              "page": "gy-8",
               "frame": "defeat_029"
             },
             {
               "tick": 60,
               "durationTicks": 2,
-              "page": "gy-9",
+              "page": "gy-8",
               "frame": "defeat_030"
             },
             {
@@ -4282,7 +4252,7 @@
           "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation",
           "clip": "lb-rush-charge",
           "clipWindow": [
-            2.65,
+            3.0,
             3.75
           ],
           "title": "Rolling Rush — Recovery"
@@ -4492,10 +4462,10 @@
             }
           ],
           "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation",
-          "clip": "lb-grab-hold",
+          "clip": "lb-grab-hold-a2",
           "clipWindow": [
-            0.35,
-            2.2
+            1.7,
+            3.6
           ],
           "title": "Grab — Hold"
         },

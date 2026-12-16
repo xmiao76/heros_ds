@@ -48,6 +48,7 @@ describe('J+K chord and individual inputs', () => {
         attack: later.attack || next.attack,
         jump: later.jump || next.jump,
         burst: later.burst || next.burst,
+        rush: later.rush || next.rush,
         dashDir: 0,
       };
     }

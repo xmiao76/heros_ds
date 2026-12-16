@@ -7,6 +7,12 @@ import {
   TICK_MS,
   type AttackSpec,
 } from '../constants';
+import {
+  broadSwingZone,
+  grabZone,
+  pointInZone,
+  spinZone,
+} from '../combatZones';
 import { Rng, hashSeed } from './rng';
 import {
   NEUTRAL_COMMAND,
@@ -670,6 +676,12 @@ export class DuelSimulation {
           this.startBurst();
           break;
         }
+        if (cmd.rush) {
+          // A J press made during a dash resolves after the chord window; the
+          // dash may already have ended, but the press still means Shoulder Rush.
+          this.startRush();
+          break;
+        }
         if (cmd.dashDir !== 0 && p.dashCooldown <= 0) {
           this.startDash(cmd.dashDir > 0 ? 1 : -1);
           break;
@@ -700,7 +712,7 @@ export class DuelSimulation {
           this.startBurst();
           break;
         }
-        if (cmd.attack) {
+        if (cmd.attack || cmd.rush) {
           this.startRush();
           break;
         }
@@ -1300,7 +1312,7 @@ export class DuelSimulation {
       case 'grabHold': {
         b.stateTick++;
         if (p.state === 'grabbed') {
-          p.x = clamp(b.x + b.facing * 68, ARENA.left, ARENA.right);
+          p.x = clamp(b.x + b.facing * BOSS.grab.holdOffset, ARENA.left, ARENA.right);
           p.y = b.y;
         }
         if (b.stateTick >= BOSS.grab.hold) {
@@ -1315,7 +1327,7 @@ export class DuelSimulation {
         b.stateTick++;
         if (!b.grabReleaseDone) {
           if (p.state === 'grabbed') {
-            p.x = clamp(b.x + b.facing * 68, ARENA.left, ARENA.right);
+            p.x = clamp(b.x + b.facing * BOSS.grab.holdOffset, ARENA.left, ARENA.right);
             p.y = b.y;
           }
           if (b.stateTick >= BOSS.grab.releaseTick) {
@@ -1490,7 +1502,15 @@ export class DuelSimulation {
 
     const forward = (b.x - p.x) * p.facing;
     const dy = Math.abs(b.y - p.y);
-    if (forward < -18 || forward > spec.range || dy > spec.depth) return;
+    if (kind === 'burst') {
+      // Dragon Burst is a spinning strike: its footprint is a 360-degree
+      // ellipse (full weapon reach on both sides, half-depth front and back).
+      const ex = (b.x - p.x) / spec.range;
+      const ey = (b.y - p.y) / spec.depth;
+      if (ex * ex + ey * ey > 1) return;
+    } else if (forward < -18 || forward > spec.range || dy > spec.depth) {
+      return;
+    }
     if (b.invulnTicks > 0) return;
 
     const move = this.playerStrikeMoveName(kind);
@@ -1640,9 +1660,7 @@ export class DuelSimulation {
     const p = this.player;
     const spec = BOSS.broadSwing;
     if (p.invulnTicks > 0 || this.playerUnhittable()) return;
-    const forward = (p.x - b.x) * b.facing;
-    const dy = Math.abs(p.y - b.y);
-    if (forward < -10 || forward > spec.range || dy > spec.depth || p.z > spec.height) return;
+    if (!pointInZone(broadSwingZone(b.x, b.y, b.facing), p.x, p.y) || p.z > spec.height) return;
     b.hitApplied = true;
     this.damagePlayer(spec.damage, b.facing, spec.knockback, false, 'broadSwing');
   }
@@ -1668,9 +1686,7 @@ export class DuelSimulation {
     if (b.hitApplied) return;
     if (p.invulnTicks > 0 || this.playerUnhittable()) return;
     const dx = p.x - b.x;
-    const dy = p.y - b.y;
-    const inside = (dx * dx) / (spec.radiusX * spec.radiusX) + (dy * dy) / (spec.radiusY * spec.radiusY) <= 1;
-    if (!inside || p.z > spec.height) return;
+    if (!pointInZone(spinZone(b.x, b.y), p.x, p.y) || p.z > spec.height) return;
     b.hitApplied = true;
     this.damagePlayer(spec.damage, signOr(dx, b.facing), spec.knockback, true, 'spin');
   }
@@ -1678,11 +1694,8 @@ export class DuelSimulation {
   private resolveGrab(): void {
     const b = this.boss;
     const p = this.player;
-    const spec = BOSS.grab;
     const valid = this.playerCanBeGrabbed();
-    const forward = (p.x - b.x) * b.facing;
-    const dy = Math.abs(p.y - b.y);
-    if (valid && forward >= -4 && forward <= spec.range && dy <= spec.depth) {
+    if (valid && pointInZone(grabZone(b.x, b.y, b.facing), p.x, p.y)) {
       b.grabLanded = true;
       b.state = 'grabHold';
       b.stateTick = 0;
@@ -1703,7 +1716,7 @@ export class DuelSimulation {
       p.wakeProtected = false;
       p.attackResolved = true;
       p.hitApplied = false;
-      p.x = clamp(b.x + b.facing * 68, ARENA.left, ARENA.right);
+      p.x = clamp(b.x + b.facing * BOSS.grab.holdOffset, ARENA.left, ARENA.right);
       p.y = b.y;
       this.emit('grabConnect', { who: 'boss', x: b.x, y: b.y });
     } else {

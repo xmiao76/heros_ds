@@ -46,9 +46,10 @@ export type BossState =
 export interface PlayerCommand {
   moveX: number; // -1, 0 or 1
   moveY: number; // -1, 0 or 1
-  attack: boolean; // J (attack, dash→rush, air→jump kick)
+  attack: boolean; // J (ground attack, air→jump kick)
   jump: boolean; // K
   burst: boolean; // J+K chord
+  rush: boolean; // a J press that landed while dashing (resolves even if the dash ended)
   dashDir: number; // -1, 0 or 1
 }
 
@@ -58,6 +59,7 @@ export const NEUTRAL_COMMAND: PlayerCommand = Object.freeze({
   attack: false,
   jump: false,
   burst: false,
+  rush: false,
   dashDir: 0,
 });
 

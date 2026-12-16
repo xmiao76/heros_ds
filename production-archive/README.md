@@ -11,15 +11,16 @@ arena background and procedural audio code.
 | Path | Contents |
 | --- | --- |
 | `masters/` | Full-resolution `gpt-image-2` masters: Guan Yu (flat magenta), Lü Bu (flat green) and the empty Huarong Road clearing. `masters.json` records prompts, model, dimensions, byte size and SHA-256. |
-| `clips/raw/muse/` | 33 original 960×960, 4 s MP4 clips from Muse image-to-video (`muse_draw_video`), one per generated action. `clips.json` records account, task ID, prompt, reference, generation time, bytes and SHA-256 for every clip. |
+| `clips/raw/muse/` | 36 original 960×960, 4 s MP4 clips from Muse image-to-video (`muse_draw_video`): the 33-clip first pass plus three review-driven retries (`lb-grab-hold-a2`, `lb-broad-swing-a2`, `lb-broad-swing-a3`). `clips.json` records account, task ID, prompt, reference, generation time, outcome, bytes and SHA-256 for every clip, including rejected attempts. |
 | `clips/refs/` | First-frame references extracted from this build's own clips for the three chained actions (`gy-getup`, `gy-thrown`, `lb-getup`). |
 | `CLIP_BRIEF.md` | Exact prompts and archiving rules for the 30 delegated actions. The extra `lb-rush-charge` prompt is stored in its clip log. |
 | `reference-sheets/<fighter>/<action>.png` | Numbered contact sheets of the final playable frames with tick offsets, clip times and contact/active/release markers. |
-| `processing/` | Reproducible Python pipeline (see below), `animation_config.json`, and pinned package versions. |
+| `reference-sheets/rig-fallback/` | Review sheets of the failed Broad Swing and Grab Hold generation attempts kept for the rig-fallback audit trail. |
+| `processing/` | Reproducible Python pipeline (see below), `animation_config.json`, `postprocess.py` (settle blends + halberd rig fallback), `rigs/broadswing.json` (rig keys/erasers), and pinned package versions. |
 | `work/` | Intermediates (git-ignored): `refs/` reference plates, `clip-log/` per-clip metadata, `clip-review/` raw-clip review sheets, `pipeline/final-frames/` canonical frames. |
 | `VIDEO_PROVIDER_PROBE.md` | Media provider notes: what was verified, which account was used and how quota moved. |
 | `ASSET_CREDITS.md` | Credits, licences and provenance summary. |
-| `asset-build.json`, `masters.json`, `clips.json` | Machine-readable provenance for the final build. |
+| `asset-build.json`, `masters.json`, `clips.json` | Machine-readable provenance for the final build, including per-animation post-processing (`settle`, `rigWeapon`) and the failed retry clips. |
 
 ## Regenerating the shipped assets
 
@@ -29,14 +30,15 @@ Pillow 13, NumPy 2.5, SciPy 1.18, imageio-ffmpeg 0.8.1). Run from the repository
 ```powershell
 $py = 'C:/Users/qiyu0/AppData/Local/DeepSeekSuperagent/game-tools/.venv/Scripts/python.exe'
 & $py production-archive/processing/prep_refs.py        # masters -> cutouts, reference plates, graded arena, cast check
-& $py production-archive/processing/build_assets.py     # clips -> canonical frames -> WebP atlases + manifest + sheets
+& $py production-archive/processing/build_assets.py     # clips -> canonical frames -> post-process -> WebP atlases + manifest + sheets
 & $py production-archive/processing/write_provenance.py # masters.json + clips.json checksums
 ```
 
 Helper scripts: `review_clips.py` (fast raw-clip review sheets), `last_frame.py` (chained
-reference extraction), `assetlib.py` (chroma key, premultiplied resize, canvas placement).
-Raw clips are generated outside the Python pipeline with `muse_draw_video`; they are
-archived under `clips/raw/muse/` and are the reproducible inputs.
+reference extraction), `assetlib.py` (chroma key, premultiplied resize, canvas placement),
+`postprocess.py` (settle blends and the Broad Swing halberd-rig fallback). Raw clips are
+generated outside the Python pipeline with `muse_draw_video`; they are archived under
+`clips/raw/muse/` and are the reproducible inputs.
 
 ### 1. Masters → cutouts and reference plates (`prep_refs.py`)
 
@@ -53,7 +55,9 @@ archived under `clips/raw/muse/` and are the reproducible inputs.
 
 ### 2. Clips → playable frames (`build_assets.py`, `animation_config.json`)
 
-- **33 clips → 39 playable animations** (20 Guan Yu, 19 Lü Bu). Some clips are sampled twice
+- **33 first-pass clips → 39 playable animations** (20 Guan Yu, 19 Lü Bu); after review,
+  `lb-grab-hold-a2` replaced the grab-hold clip and two rejected Broad Swing retries were
+  archived, for 36 Muse clips in `clips/raw/muse/` in total. Some clips are sampled twice
   for different phases of an action: `lb-rush-charge` → charge + recovery, `lb-grab-windup` →
   reach + whiff recovery, `lb-knockdown` → knockdown + defeat, `gy-knockdown` → knockdown +
   defeat, `gy-getup` → getup, `gy-thrown` → flight + lying-after-throw, `gy-jump` → jump + landing.
@@ -66,18 +70,36 @@ archived under `clips/raw/muse/` and are the reproducible inputs.
   collapsed), packed into transparent WebP atlas pages (≤ 4096 px), and written with Phaser
   atlas JSON and per-frame timings/pivots/event markers into
   `src/game/generated/animations.json`.
+- **Post-processing (`postprocess.py`).** After clip frames are keyed and calibrated:
+  - `settle` crossfades the last ticks of the four-attack recovery (and Dragon Burst)
+    into the `idle` ready pose, so one-shot actions end where the idle loop starts.
+  - `rigWeapon` is the documented textured-rig fallback for **Broad Swing** after three
+    unsuitable Muse attempts. Three clips (`lb-broad-swing`, `-a2`, `-a3`) preserved
+    body motion but lost the fangtian huaji's spear tip/two crescent blades during the
+    swing. The body, cape and plumes of the first clip are kept; a morphological body mask
+    plus hand-keyed erasers for the residual swing/recovery pixels (ticks 60–72) removes the
+    malformed weapon, and a single clean fangtian halberd cutout from the clip's intact first frame is
+    re-projected on every frame around its grip notch using the hand-keyed keyframes in
+    `processing/rigs/broadswing.json`. No generated character art is redrawn; only the
+    failed weapon region is replaced by the rig. Failed attempts and review sheets are
+    preserved under `clips/raw/muse/*-a2/a3.mp4` and `reference-sheets/rig-fallback/`.
+- `grabHold` uses the accepted retry `lb-grab-hold-a2`, whose left arm extends and holds
+  steadily toward screen-left; the simulation holds Guan Yu at the hand's 204 px reach.
 - Reference sheets in `reference-sheets/` show every final frame with tick, clip time and
-  contact / active / release markers.
+  contact / active / release markers (after post-processing).
 
 ## Motion clip generation
 
 All clips were generated in this build with `muse_draw_video`, account
-`xmiao76@gmail.com` (Power plan; free weekly quota went from 0 % to 12 %). Two probe clips
+`xmiao76@gmail.com` (Power plan; free weekly quota went from 0 % to 14 %). Two probe clips
 (`gy-idle`, `gy-attack1`) were generated first manually; the remaining 30 prompts in
 `CLIP_BRIEF.md` plus the extra `lb-rush-charge` were generated sequentially by a media runner
-subagent. Every action succeeded on its first attempt (no retries, no `_failures.json`); all
-returned 960×960 / 4.0 s. The log for every clip is in `work/clip-log/<clipId>.json` and is
-merged into `clips.json` with recomputed checksums.
+subagent. All 33 returned 960×960 / 4.0 s. After the independent review, three targeted
+retries were generated in the same session/account: `lb-grab-hold-a2` (accepted; left arm
+held out steadily, intact halberd) and `lb-broad-swing-a2` + `lb-broad-swing-a3` (both
+rejected for weapon continuity, which triggered the Broad Swing rig fallback above). The log
+for every clip is in `work/clip-log/<clipId>.json` and is merged into `clips.json` with
+recomputed checksums and `usedFor` mappings (rejected attempts have empty `usedFor`).
 
 ## Known limitations
 
@@ -90,6 +112,18 @@ merged into `clips.json` with recomputed checksums.
   source video.
 - Fast motions contain motion blur (weapon sweeps, falls) which can read as soft/haloed
   edges after keying.
+- **Broad Swing weapon is a rig fallback.** The body/cape motion and intact first-frame
+  fangtian cutout are from the Muse clip, but the halberd head, shaft registration and
+  hand-keyed erasers are a 2D rig (`rigs/broadswing.json`) because Muse lost the
+  three-pronged halberd head in all three attempts. The weapon can look slightly more
+  "pasted" than in untouched footage (notably the grip-notch gap and the 60→72 recovery
+  swing), and the rig keys are hand-keyed at 3-tick intervals. Other boss actions
+  (Rolling Rush, Spinning Breakaway, phase shift) still use untouched Muse footage where
+  fast rotations can redraw the halberd head smaller/differently for a few frames; this is
+  a known residual limitation of the video source, not a rig.
+- `lb-grab-hold-a2` has the arm fully extended by 1.67 s and holds it steadily; the
+  earlier `lb-grab-hold` attempt (arm crossing the chest) is kept only as a rejected
+  artifact.
 - `lb-getup` starts from the last frame of `lb-knockdown` in which Lü Bu's halberd lies mostly
   outside the plate; his get-up therefore brings the halberd back into frame rather than
   starting with the entire weapon visible.

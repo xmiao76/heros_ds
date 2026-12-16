@@ -83,7 +83,7 @@ def main() -> None:
             "archive": "clips",
             "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "provider": "Muse Video image-to-video (muse.ai)",
-            "account": "xmiao76@gmail.com (Power plan; weekly quota 0% → 12% after 31 delegated clips + 2 earlier probe clips)",
+            "account": "xmiao76@gmail.com (Power plan; weekly quota 0% → 14% after the 33-clip first pass plus 3 targeted retry clips; failed attempts retained)",
             "totalClips": len(items),
             "items": items,
         },

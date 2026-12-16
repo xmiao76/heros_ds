@@ -8,6 +8,7 @@ import {
 } from '../animTypes';
 import type { GameApp } from '../app';
 import { BOSS } from '../constants';
+import { broadSwingZone, grabZone, rushZone, spinZone, type RectZone } from '../combatZones';
 import type { DuelEvent, DuelView, FighterView } from '../sim/types';
 
 const MANIFEST = manifestJson as unknown as AnimationManifest;
@@ -270,7 +271,9 @@ export class DuelScene extends Phaser.Scene {
   // ── Frame loop ────────────────────────────────────────────────────────
 
   update(_time: number, delta: number): void {
-    const deltaClamped = Math.min(Math.max(0, delta), 60);
+    // Match the fixed stepper's 80 ms frame clamp (up to 5 ticks per frame), so
+    // slow software-rendered frames do not silently stretch combat wall time.
+    const deltaClamped = Math.min(Math.max(0, delta), 80);
     this.host.tick(deltaClamped);
     this.attractMs += deltaClamped;
     this.sceneTimeMs += this.host.mode === 'paused' ? 0 : deltaClamped;
@@ -353,7 +356,17 @@ export class DuelScene extends Phaser.Scene {
     const y = f.y + off[1];
     sprite.setPosition(x, y);
     sprite.setFlipX(f.facing !== fm.baseFacing);
-    sprite.setDepth(20 + f.y / 100 + (isPlayer ? 0.02 : 0.03));
+    // Lü Bu holds Guan Yu in front of his own torso, so the seized player is
+    // lifted above the boss layer while grabbed. Guan Yu is also drawn above
+    // Lü Bu during his own strikes so the guandao/crescent blade and its
+    // contact stay visible instead of disappearing behind the boss's body.
+    // At rest/while hit or downed, the taller boss still draws in front.
+    const grabbedInFront = isPlayer && f.state === 'grabbed';
+    const strikingInFront =
+      isPlayer && (f.state === 'attack' || f.state === 'rush' || f.state === 'jumpKick' || f.state === 'burst' || f.state === 'jump');
+    sprite.setDepth(
+      20 + f.y / 100 + (grabbedInFront ? 0.06 : strikingInFront ? 0.04 : isPlayer ? 0.02 : 0.03),
+    );
 
     // Ground shadow: shrinks and fades with height; a seized victim casts no
     // separate ground shadow (they are held off the ground).
@@ -394,27 +407,31 @@ export class DuelScene extends Phaser.Scene {
       switch (tv.kind) {
         case 'broadSwing': {
           const f = tv.facing;
-          const range = BOSS.broadSwing.range;
-          const halfDepth = tv.depth ?? BOSS.broadSwing.depth;
-          const pts: Phaser.Types.Math.Vector2Like[] = [{ x: tv.x, y: tv.y }];
-          const steps = 16;
-          for (let i = 0; i <= steps; i++) {
-            const a = -1.12 + (2.24 * i) / steps;
-            pts.push({ x: tv.x + f * Math.cos(a) * range * 0.94, y: tv.y + Math.sin(a) * halfDepth });
-          }
+          const zone = broadSwingZone(tv.x, tv.y, f);
+          // The warning is the exact damage rectangle (with a visible outline),
+          // so there is no "safe-looking" spot inside the real reach.
           gfx.fillStyle(0xff9a3d, 0.11 + 0.035 * pulse);
-          gfx.fillPoints(pts, true);
-          gfx.lineStyle(2, 0xffc06e, 0.55 + 0.18 * pulse);
-          gfx.strokePoints(pts, true);
-          // Sweeping indicator along the arc.
-          const sweep = -1.12 + 2.24 * tv.progress;
-          gfx.lineStyle(2.5, 0xffe0a2, 0.75);
-          gfx.lineBetween(
-            tv.x,
-            tv.y,
-            tv.x + f * Math.cos(sweep) * range * 0.92,
-            tv.y + Math.sin(sweep) * halfDepth,
-          );
+          gfx.fillRect(zone.x0, zone.y0, zone.x1 - zone.x0, zone.y1 - zone.y0);
+          gfx.lineStyle(2, 0xffc06e, 0.62 + 0.18 * pulse);
+          gfx.strokeRect(zone.x0, zone.y0, zone.x1 - zone.x0, zone.y1 - zone.y0);
+          // Sweep bar travelling across the full forward face inside the zone.
+          const farX = f > 0 ? zone.x1 : zone.x0;
+          const nearX = f > 0 ? zone.x0 : zone.x1;
+          const sweepY = zone.y0 + (zone.y1 - zone.y0) * (0.08 + 0.84 * tv.progress);
+          gfx.lineStyle(2.5, 0xffe0a2, 0.72);
+          gfx.lineBetween(nearX + f * 8, tv.y, farX - f * 6, sweepY);
+          gfx.lineStyle(4, 0xffd28c, 0.55 + 0.15 * pulse);
+          gfx.lineBetween(farX, zone.y0, farX, zone.y1);
+          // Forward chevrons hinting at the direction of the swing.
+          for (let k = 1; k <= 3; k++) {
+            const cx = nearX + (farX - nearX) * (k / 4);
+            for (const sy of [-0.45, 0.45]) {
+              const yy = tv.y + (zone.y1 - tv.y) * sy;
+              gfx.lineStyle(1.5, 0xffdca4, 0.4);
+              gfx.lineBetween(cx - f * 8, yy - 6, cx + f * 5, yy);
+              gfx.lineBetween(cx - f * 8, yy + 6, cx + f * 5, yy);
+            }
+          }
           label = 'BROAD SWING';
           labelColor = '#ffd08a';
           labelX = clamp(tv.x + f * 36, 130, CANVAS_W - 130);
@@ -422,72 +439,45 @@ export class DuelScene extends Phaser.Scene {
         }
         case 'rush': {
           const f = tv.facing;
-          const travel = tv.rushTravel ?? BOSS.rush.maxTravel;
-          const depth = tv.depth ?? BOSS.rush.depth;
-          const x0 = tv.x;
-          const x1 = clamp(tv.x + f * travel, 20, CANVAS_W - 20);
-          const left = Math.min(x0, x1);
-          const width = Math.abs(x1 - x0);
-          gfx.fillStyle(0xff6a45, 0.09 + 0.03 * pulse);
-          gfx.fillRect(left, tv.y - depth, width, depth * 2);
-          gfx.lineStyle(2, 0xff9568, 0.56 + 0.18 * pulse);
-          gfx.strokeRect(left, tv.y - depth, width, depth * 2);
-          // Leading edge bar.
-          gfx.lineStyle(3, 0xffc09c, 0.55);
-          gfx.lineBetween(x1, tv.y - depth, x1, tv.y + depth);
-          // Animated chevrons flowing in the rush direction.
-          const spacing = 64;
-          const offset = ((t * 140) % spacing) * (f > 0 ? 1 : -1);
-          for (let d = 18 + offset; d < travel - 14; d += spacing) {
-            const cx = tv.x + f * d;
-            if (cx < 24 || cx > CANVAS_W - 24) continue;
-            gfx.lineStyle(2, 0xffc892, 0.46);
-            gfx.lineBetween(cx - f * 9, tv.y - 9, cx + f * 3, tv.y);
-            gfx.lineBetween(cx - f * 9, tv.y + 9, cx + f * 3, tv.y);
-          }
+          const zone = rushZone(tv.x, tv.y, f);
+          this.drawRushLane(gfx, zone, f, t, pulse, 0.09 + 0.03 * pulse, 0.56 + 0.18 * pulse);
           label = 'ROLLING RUSH';
           labelColor = '#ffad87';
-          labelX = clamp(tv.x + f * Math.min(travel * 0.35, 150), 140, CANVAS_W - 140);
+          labelX = clamp(tv.x + f * Math.min(BOSS.rush.maxTravel * 0.35, 150), 140, CANVAS_W - 140);
           break;
         }
         case 'grab': {
           const f = tv.facing;
-          const range = tv.range ?? BOSS.grab.range;
-          const halfDepth = tv.depth ?? BOSS.grab.depth;
-          const pts: Phaser.Types.Math.Vector2Like[] = [{ x: tv.x, y: tv.y }];
-          const steps = 12;
-          for (let i = 0; i <= steps; i++) {
-            const a = -1.1 + (2.2 * i) / steps;
-            pts.push({ x: tv.x + f * Math.cos(a) * range * 0.95, y: tv.y + Math.sin(a) * halfDepth * 1.06 });
-          }
+          const zone = grabZone(tv.x, tv.y, f);
           gfx.fillStyle(0xdd85d6, 0.13 + 0.04 * pulse);
-          gfx.fillPoints(pts, true);
-          gfx.lineStyle(2, 0xf0a8e8, 0.58 + 0.18 * pulse);
-          gfx.strokePoints(pts, true);
-          // Small grip marks at the tip of the reach.
-          const tipX = tv.x + f * range * 0.86;
+          gfx.fillRect(zone.x0, zone.y0, zone.x1 - zone.x0, zone.y1 - zone.y0);
+          gfx.lineStyle(2, 0xf0a8e8, 0.62 + 0.18 * pulse);
+          gfx.strokeRect(zone.x0, zone.y0, zone.x1 - zone.x0, zone.y1 - zone.y0);
+          // Grip marks at the far edge, kept inside the real reach.
+          const farX = f > 0 ? zone.x1 - 20 : zone.x0 + 20;
           gfx.lineStyle(2, 0xffd1f8, 0.6 + 0.2 * pulse);
-          gfx.lineBetween(tipX - 8, tv.y - 7, tipX + 8, tv.y + 7);
-          gfx.lineBetween(tipX - 8, tv.y + 7, tipX + 8, tv.y - 7);
+          gfx.lineBetween(farX - 9, tv.y - 8, farX + 9, tv.y + 8);
+          gfx.lineBetween(farX - 9, tv.y + 8, farX + 9, tv.y - 8);
+          gfx.lineStyle(2, 0xf0a8e8, 0.42);
+          gfx.lineBetween(zone.x0 + 4, tv.y, zone.x1 - 4, tv.y);
           label = 'GRAB';
           labelColor = '#f2b6e8';
           labelX = clamp(tv.x + f * 24, 130, CANVAS_W - 130);
           break;
         }
         case 'spin': {
-          const rx = tv.radiusX ?? BOSS.spin.radiusX;
-          const ry = tv.radiusY ?? BOSS.spin.radiusY;
+          const zone = spinZone(tv.x, tv.y);
           gfx.fillStyle(0xdf4e3d, 0.1 + 0.045 * pulse);
-          gfx.fillEllipse(tv.x, tv.y, rx * 2, ry * 2);
-          gfx.lineStyle(2, 0xff8a6a, 0.56 + 0.2 * pulse);
-          gfx.strokeEllipse(tv.x, tv.y, rx * 2, ry * 2);
+          gfx.fillEllipse(zone.cx, zone.cy, zone.rx * 2, zone.ry * 2);
+          gfx.lineStyle(2, 0xff8a6a, 0.6 + 0.2 * pulse);
+          gfx.strokeEllipse(zone.cx, zone.cy, zone.rx * 2, zone.ry * 2);
           // Rotating dashed inner ring to distinguish the sweep.
           const spinRot = t * 3.2;
           for (let k = 0; k < 6; k++) {
             const a0 = spinRot + (k * Math.PI * 2) / 6;
             const a1 = a0 + 0.55;
-            const p0 = { x: tv.x + Math.cos(a0) * rx * 0.66, y: tv.y + Math.sin(a0) * ry * 0.66 };
-            const p1 = { x: tv.x + Math.cos(a1) * rx * 0.66, y: tv.y + Math.sin(a1) * ry * 0.66 };
+            const p0 = { x: zone.cx + Math.cos(a0) * zone.rx * 0.72, y: zone.cy + Math.sin(a0) * zone.ry * 0.72 };
+            const p1 = { x: zone.cx + Math.cos(a1) * zone.rx * 0.72, y: zone.cy + Math.sin(a1) * zone.ry * 0.72 };
             gfx.lineStyle(2, 0xffc3a6, 0.5);
             gfx.lineBetween(p0.x, p0.y, p1.x, p1.y);
           }
@@ -520,15 +510,17 @@ export class DuelScene extends Phaser.Scene {
         }
       }
     } else if (b.state === 'spin') {
-      // Active spin frames after the warning ellipse disappears.
-      const rx = BOSS.spin.radiusX;
-      const ry = BOSS.spin.radiusY;
+      // Active spin frames after the warning ellipse disappears: same footprint
+      // as the warning, so the damaging area is still fully marked.
+      const zone = spinZone(b.x, b.y);
+      const rx = zone.rx;
+      const ry = zone.ry;
       const activeEnd = BOSS.spin.activeEnd;
       const alpha = b.stateTick < activeEnd ? 0.5 : Math.max(0.08, 0.3 - (b.stateTick - activeEnd) * 0.02);
       gfx.fillStyle(0xdf4e3d, 0.08 * alpha * 2);
-      gfx.fillEllipse(b.x, b.y, rx * 2, ry * 2);
+      gfx.fillEllipse(zone.cx, zone.cy, rx * 2, ry * 2);
       gfx.lineStyle(2, 0xff8a6a, alpha);
-      gfx.strokeEllipse(b.x, b.y, rx * 2, ry * 2);
+      gfx.strokeEllipse(zone.cx, zone.cy, rx * 2, ry * 2);
       // Sweeping blade streak for the active frames.
       const sweepAngle = t * 14;
       for (let k = 0; k < 2; k++) {
@@ -544,25 +536,25 @@ export class DuelScene extends Phaser.Scene {
         labelX = clamp(b.x, 160, CANVAS_W - 160);
       }
     } else if (b.state === 'rushCharge') {
-      // Active rush lane so the locked direction stays readable.
+      // Active rush lane: draw the entire reachable lane (max travel + front
+      // hit reach, plus the small reach behind the start) for the locked
+      // direction, so every point that can still be hit is visibly covered.
       const f = simBoss.rushDir;
       const laneY = simBoss.rushLaneY;
       const depth = BOSS.rush.depth;
-      const x0 = simBoss.rushStartX;
-      const x1 = clamp(simBoss.x + f * BOSS.rush.hitReachFront, 20, CANVAS_W - 20);
-      const left = Math.min(x0, x1);
-      const width = Math.max(4, Math.abs(x1 - x0));
-      gfx.fillStyle(0xff6a45, 0.08);
-      gfx.fillRect(left, laneY - depth, width, depth * 2);
-      gfx.lineStyle(2, 0xffa27a, 0.42 + 0.18 * pulse);
-      gfx.lineBetween(clamp(simBoss.x, 12, CANVAS_W - 12), laneY - depth, clamp(simBoss.x, 12, CANVAS_W - 12), laneY + depth);
-      // Speed streaks behind the charging Lü Bu.
+      const zone = rushZone(simBoss.rushStartX, laneY, f);
+      this.drawRushLane(gfx, zone, f, t, pulse, 0.08, 0.42 + 0.18 * pulse);
+      // Speed streaks behind the charging Lü Bu, clamped inside the lane.
       for (let k = 0; k < 4; k++) {
         const yy = laneY - depth * 0.6 + (k * depth * 1.2) / 3;
         const len = 46 + ((t * 240 + k * 37) % 60);
         gfx.lineStyle(1.5, 0xffc7a4, 0.26);
         gfx.lineBetween(clamp(simBoss.x + f * 20, 4, CANVAS_W - 4), yy, clamp(simBoss.x + f * (20 + len), 4, CANVAS_W - 4), yy);
       }
+      // Current leading edge, kept inside the lane.
+      const front = clamp(simBoss.x + f * BOSS.rush.hitReachFront, Math.max(0, Math.min(zone.x0, zone.x1)), Math.min(CANVAS_W, Math.max(zone.x0, zone.x1)));
+      gfx.lineStyle(3, 0xffd0ae, 0.58);
+      gfx.lineBetween(front, laneY - depth, front, laneY + depth);
       label = 'ROLLING RUSH';
       labelColor = '#ffad87';
       labelX = clamp(simBoss.x, 140, CANVAS_W - 140);
@@ -575,6 +567,46 @@ export class DuelScene extends Phaser.Scene {
       this.warnText.setVisible(true).setText(label).setColor(labelColor).setPosition(labelX, labelY);
     } else {
       this.warnText.setVisible(false);
+    }
+  }
+
+  /**
+   * Draws the whole reachable Rolling Rush lane. The rectangle is derived from
+   * the same constants the simulation uses for hit resolution (max travel +
+   * front reach, back reach, lane depth), so the warning never understates the
+   * damaging strip. Only the on-screen part is painted.
+   */
+  private drawRushLane(
+    gfx: Phaser.GameObjects.Graphics,
+    zone: RectZone,
+    facing: number,
+    t: number,
+    pulse: number,
+    fillAlpha: number,
+    lineAlpha: number,
+  ): void {
+    const left = Math.max(0, zone.x0);
+    const right = Math.min(CANVAS_W, zone.x1);
+    const width = Math.max(3, right - left);
+    gfx.fillStyle(0xff6a45, fillAlpha);
+    gfx.fillRect(left, zone.y0, width, zone.y1 - zone.y0);
+    gfx.lineStyle(2, 0xff9568, lineAlpha);
+    gfx.strokeRect(left, zone.y0, width, zone.y1 - zone.y0);
+    // Leading-edge bar at the far end of the reachable strip.
+    const farX = clamp(facing > 0 ? zone.x1 : zone.x0, 4, CANVAS_W - 4);
+    gfx.lineStyle(3, 0xffc09c, 0.55 + 0.12 * pulse);
+    gfx.lineBetween(farX, zone.y0, farX, zone.y1);
+    // Animated chevrons flowing in the rush direction across the whole lane.
+    const nearX = facing > 0 ? zone.x0 : zone.x1;
+    const spacing = 64;
+    const offset = ((t * 140) % spacing) * (facing > 0 ? 1 : -1);
+    const laneLength = Math.abs(zone.x1 - zone.x0);
+    for (let d = 18 + offset; d < laneLength - 14; d += spacing) {
+      const cx = nearX + facing * d;
+      if (cx < 24 || cx > CANVAS_W - 24) continue;
+      gfx.lineStyle(2, 0xffc892, 0.46);
+      gfx.lineBetween(cx - facing * 9, zone.y0 + 12, cx + facing * 3, zone.y0 + 25);
+      gfx.lineBetween(cx - facing * 9, zone.y1 - 12, cx + facing * 3, zone.y1 - 25);
     }
   }
 

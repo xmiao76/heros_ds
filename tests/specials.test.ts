@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_HP, PLAYER } from '../src/game/constants';
+import { CHORD_WINDOW_TICKS, PlayerController } from '../src/game/sim/PlayerController';
 import type { DuelEvent } from '../src/game/sim/types';
 import { cmd, makeSim, ofType, place, playerHits, run, runWith, startBossMove } from './helpers';
 
@@ -55,6 +56,113 @@ describe('dash and shoulder rush', () => {
     expect(sim.boss.hp).toBe(MAX_HP.boss - 10);
     expect(sim.combo).toBe(1);
     expect(sim.player.state).toBe('idle');
+  });
+
+  it('controller keeps the dash context of a J press so late presses still resolve as rush', () => {
+    const c = new PlayerController();
+    c.press('KeyJ', 10, { dashActive: true });
+    c.press('KeyK', 11); // chord still wins over the individual action
+    const burst = c.step(11);
+    expect(burst.burst).toBe(true);
+    expect(burst.rush).toBe(false);
+    expect(burst.attack).toBe(false);
+
+    const c2 = new PlayerController();
+    c2.press('KeyJ', 10, { dashActive: true });
+    c2.step(10);
+    expect(c2.step(11).rush).toBe(false);
+    expect(c2.step(12).rush).toBe(false);
+    const resolved = c2.step(10 + CHORD_WINDOW_TICKS);
+    expect(resolved.rush).toBe(true);
+    expect(resolved.attack).toBe(false);
+  });
+
+  it('a J press on every dash tick (including the final three) becomes a Shoulder Rush, both directions', () => {
+    for (const dir of [-1, 1] as const) {
+      for (let pressAt = 0; pressAt < PLAYER.dash.ticks; pressAt++) {
+        const sim = makeSim(500 + pressAt + (dir === 1 ? 100 : 0));
+        sim.freezeBossAi(true);
+        place(sim, 600, 590, dir === 1 ? 1120 : 120, 590);
+        const c = new PlayerController();
+        const dirKey = dir === 1 ? 'KeyD' : 'KeyA';
+        let rushSeen = false;
+        let normalAttackSeen = false;
+        const pressTick = 2 + pressAt;
+        const endTick = pressTick + CHORD_WINDOW_TICKS + 3;
+        for (let t = 0; t <= endTick; t++) {
+          let pressed: string | null = null;
+          if (t === 0 || t === 1) {
+            c.press(dirKey, t);
+            pressed = dirKey;
+          } else if (t === pressTick) {
+            expect(sim.player.state).toBe('dash'); // the dash is active at press time
+            c.press('KeyJ', t, { dashActive: sim.player.state === 'dash' });
+            pressed = 'KeyJ';
+          }
+          const command = c.step(t);
+          sim.step(command);
+          if (pressed) c.release(pressed);
+          const events = sim.drainEvents();
+          if (events.some((e) => e.type === 'rushStart')) rushSeen = true;
+          if (events.some((e) => e.type === 'attackStart' && e.who === 'player')) normalAttackSeen = true;
+        }
+        expect(rushSeen, `dir=${dir} pressAt=${pressAt}`).toBe(true);
+        expect(normalAttackSeen, `dir=${dir} pressAt=${pressAt}`).toBe(false);
+      }
+    }
+  });
+
+  it('a J press after the dash ends is a normal attack, not a rush', () => {
+    const sim = makeSim(511);
+    sim.freezeBossAi(true);
+    place(sim, 600, 590, 1120, 590);
+    const c = new PlayerController();
+    let events: DuelEvent[] = [];
+    for (let t = 0; t < 2 + PLAYER.dash.ticks; t++) {
+      if (t === 0 || t === 1) c.press('KeyD', t);
+      sim.step(c.step(t));
+      c.release('KeyD');
+      events = events.concat(sim.drainEvents());
+    }
+    expect(sim.player.state).toBe('idle');
+    c.press('KeyJ', 100, { dashActive: sim.player.state === 'dash' });
+    for (let t = 100; t < 100 + CHORD_WINDOW_TICKS + 2; t++) {
+      if (t === 100) c.release('KeyJ');
+      sim.step(c.step(t));
+      events = events.concat(sim.drainEvents());
+    }
+    expect(ofType(events, 'rushStart')).toHaveLength(0);
+    expect(events.some((e) => e.type === 'attackStart' && e.who === 'player')).toBe(true);
+    expect(sim.player.state).toBe('attack');
+  });
+
+  it('J+K pressed while dashing still becomes Dragon Burst, not a rush', () => {
+    const sim = makeSim(512);
+    sim.freezeBossAi(true);
+    place(sim, 600, 590, 1120, 590);
+    const c = new PlayerController();
+    let events: DuelEvent[] = [];
+    for (let t = 0; t < 2 + PLAYER.dash.ticks; t++) {
+      let pressed: string | null = null;
+      if (t === 0 || t === 1) {
+        c.press('KeyD', t);
+        pressed = 'KeyD';
+      }
+      if (t === 2 + PLAYER.dash.ticks - 2) {
+        expect(sim.player.state).toBe('dash');
+        c.press('KeyJ', t, { dashActive: true });
+        pressed = 'KeyJ';
+      }
+      if (t === 2 + PLAYER.dash.ticks - 1) {
+        c.press('KeyK', t);
+        pressed = 'KeyK';
+      }
+      sim.step(c.step(t));
+      if (pressed) c.release(pressed);
+      events = events.concat(sim.drainEvents());
+    }
+    expect(ofType(events, 'burstStart')).toHaveLength(1);
+    expect(ofType(events, 'rushStart')).toHaveLength(0);
   });
 
   it('a missed Shoulder Rush recovers and resets the chain and combo', () => {
@@ -202,6 +310,38 @@ describe('Dragon Burst', () => {
     expect(sim.boss.hp).toBe(MAX_HP.boss - 20);
     expect(sim.bestCombo).toBe(1);
     expect(ofType(events, 'knockdown').filter((e) => e.who === 'boss')).toHaveLength(1);
+  });
+
+  it('is a 360-degree spinning strike: it hits behind and at the sides within its elliptical footprint', () => {
+    const cases: Array<{ name: string; bx: number; by: number; facing: 1 | -1; hit: boolean }> = [
+      { name: 'behind at same depth', bx: 400, by: 590, facing: 1, hit: true },
+      { name: 'in front', bx: 600, by: 590, facing: 1, hit: true },
+      { name: 'diagonal front-side', bx: 560, by: 640, facing: 1, hit: true },
+      { name: 'diagonal back-side (inside ellipse)', bx: 445, by: 635, facing: 1, hit: true },
+      { name: 'just beyond front axis', bx: 665, by: 590, facing: 1, hit: false },
+      { name: 'beyond back axis', bx: 335, by: 590, facing: 1, hit: false },
+      { name: 'beyond depth axis', bx: 500, by: 660, facing: 1, hit: false },
+      { name: 'outside diagonal ellipse', bx: 660, by: 650, facing: 1, hit: false },
+    ];
+    for (const tc of cases) {
+      const sim = makeSim(130);
+      sim.freezeBossAi(true);
+      place(sim, 500, 590, tc.bx, tc.by);
+      // Burst geometry is independent of Guan Yu's facing; force it to face
+      // away from a target behind him to prove the spin reaches all around.
+      sim.player.facing = tc.bx < 500 ? 1 : -1;
+      let events = run(sim, 1, { burst: true });
+      events = events.concat(run(sim, 40));
+      const hits = playerHits(events);
+      expect(hits.length, tc.name).toBe(tc.hit ? 1 : 0);
+      if (tc.hit) {
+        expect(hits[0].damage).toBe(20);
+        expect(ofType(events, 'burstCost')).toHaveLength(1);
+      } else {
+        expect(ofType(events, 'burstCost')).toHaveLength(0);
+        expect(sim.player.hp).toBe(MAX_HP.player);
+      }
+    }
   });
 
   it('never drops Guan Yu below 1 HP (cost is capped)', () => {

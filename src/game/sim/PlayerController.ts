@@ -45,7 +45,7 @@ const DOWN_CODES = ['KeyS', 'ArrowDown'] as const;
  */
 export class PlayerController {
   private readonly held = new Set<string>();
-  private pending: { kind: 'attack' | 'jump'; tick: number } | null = null;
+  private pending: { kind: 'attack' | 'jump'; tick: number; fromDash: boolean } | null = null;
   private pendingBurst = false;
   private pendingDashDir: -1 | 0 | 1 = 0;
   private lastTapDir: -1 | 0 | 1 = 0;
@@ -60,7 +60,12 @@ export class PlayerController {
     return this.pending !== null;
   }
 
-  press(code: string, tick: number): void {
+  /**
+   * Press a gameplay key. `context.dashActive` records whether the player was
+   * dashing at the moment of the press, so a J press late in the chord window
+   * still resolves into a shoulder rush after the dash ends.
+   */
+  press(code: string, tick: number, context?: { dashActive?: boolean }): void {
     if (this.held.has(code)) return;
     this.held.add(code);
 
@@ -71,7 +76,7 @@ export class PlayerController {
       } else if (this.pending?.kind === 'attack') {
         // Already waiting to attack; ignore the extra press.
       } else {
-        this.pending = { kind: 'attack', tick };
+        this.pending = { kind: 'attack', tick, fromDash: context?.dashActive === true };
       }
       return;
     }
@@ -83,7 +88,7 @@ export class PlayerController {
       } else if (this.pending?.kind === 'jump') {
         // Already waiting to jump.
       } else {
-        this.pending = { kind: 'jump', tick };
+        this.pending = { kind: 'jump', tick, fromDash: false };
       }
       return;
     }
@@ -131,12 +136,17 @@ export class PlayerController {
       attack: false,
       jump: false,
       burst: false,
+      rush: false,
       dashDir: 0,
     };
 
     if (this.pending && tick - this.pending.tick >= CHORD_WINDOW_TICKS) {
-      if (this.pending.kind === 'attack') command.attack = true;
-      else command.jump = true;
+      if (this.pending.kind === 'attack') {
+        if (this.pending.fromDash) command.rush = true;
+        else command.attack = true;
+      } else {
+        command.jump = true;
+      }
       this.pending = null;
     }
     if (this.pendingBurst) {

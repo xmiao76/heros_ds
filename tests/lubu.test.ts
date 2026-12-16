@@ -463,7 +463,7 @@ describe('Grab and Throw', () => {
     run(sim, 31);
     expect(sim.boss.state).toBe('grabHold');
     expect(sim.player.state).toBe('grabbed');
-    const held = sim.boss.x - 68;
+    const held = sim.boss.x - BOSS.grab.holdOffset;
     expect(sim.player.x).toBe(held);
     // Inputs during the hold do nothing.
     let events = run(sim, 10, { moveX: -1, attack: true, jump: true });
@@ -478,6 +478,37 @@ describe('Grab and Throw', () => {
     const xBefore = sim.player.x;
     run(sim, 20, { moveX: -1 });
     expect(sim.player.x).toBeLessThan(xBefore);
+  });
+
+  it('the phase-II AI itself chooses and completes a natural Grab/Throw at close range', () => {
+    // Passive, grounded Guan Yu standing 100 px from Lü Bu in phase II. No
+    // forced move: search seeds until the ordinary AI candidate pool picks grab,
+    // then require the natural capture → hold → throw → landing damage chain.
+    let found: { seed: number; events: DuelEvent[] } | null = null;
+    for (let seed = 1; seed <= 120 && !found; seed++) {
+      const sim = makeSim(seed);
+      place(sim, 500, 590, 600, 590);
+      sim.phase = 2;
+      sim.boss.hp = 330;
+      sim.thresholdsHit = [true, false];
+      const events = run(sim, 420);
+      if (events.some((e) => e.type === 'grabConnect')) found = { seed, events };
+    }
+    expect(found, 'ordinary phase-II AI never selected grab across 120 seeds').not.toBeNull();
+    const events = found!.events;
+    const connectAt = events.findIndex((e) => e.type === 'grabConnect');
+    expect(connectAt).toBeGreaterThanOrEqual(0);
+    const after = events.slice(connectAt);
+    const releaseAt = after.findIndex((e) => e.type === 'grabRelease');
+    expect(releaseAt, `seed ${found!.seed}: natural grab never released`).toBeGreaterThanOrEqual(0);
+    const land = after.slice(releaseAt).find((e) => e.type === 'throwLand');
+    expect(land, `seed ${found!.seed}: natural grab did not reach landing`).toBeDefined();
+    expect(land!.damage).toBe(BOSS.grab.landingDamage);
+    // Natural capture → hold → release → landing timing comes from the same
+    // rules as a forced grab (hold 26 + release tick 12; flight 24).
+    const releaseEv = after[releaseAt];
+    expect(releaseEv.tick - after[0].tick).toBe(BOSS.grab.hold + BOSS.grab.releaseTick);
+    expect(land!.tick - releaseEv.tick).toBe(BOSS.grab.flightTicks);
   });
 
   it('a missed grab leaves Guan Yu completely free to move and counter during Lü Bu recovery', () => {

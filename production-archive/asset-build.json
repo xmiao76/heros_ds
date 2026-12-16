@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T09:47:05Z",
+  "generatedAt": "2026-12-16T11:09:05Z",
   "config": "production-archive/processing/animation_config.json",
   "clips": {
     "gy-attack1": {
@@ -97,8 +97,8 @@
       "fps": 24.0,
       "duration": 4.0
     },
-    "lb-grab-hold": {
-      "sha256": "d9206a9b626d5037debc234867d3d13606743e10106eac59fdeb12effd3f82e7",
+    "lb-grab-hold-a2": {
+      "sha256": "b8ea86f73a1500963d81b6eb81a8cf81520699601440dacf1f9ff84917e623b2",
       "fps": 24.0,
       "duration": 4.0
     },
@@ -222,8 +222,8 @@
       "calibSource": "gy-attack1",
       "frames": 26,
       "cluster": [
-        1.15,
-        3.35
+        1.25,
+        3.4
       ]
     },
     "player:attack2": {
@@ -241,7 +241,7 @@
       "calibSource": "gy-attack2",
       "frames": 27,
       "cluster": [
-        0.8,
+        0.85,
         3.25
       ]
     },
@@ -277,9 +277,9 @@
       ],
       "heightRaw": 762.0,
       "calibSource": "gy-attack4",
-      "frames": 39,
+      "frames": 34,
       "cluster": [
-        1.1,
+        1.0,
         3.65
       ]
     },
@@ -374,8 +374,8 @@
       "calibSource": "gy-jump",
       "frames": 5,
       "cluster": [
-        2.62,
-        3.35
+        2.72,
+        3.4
       ]
     },
     "player:burst": {
@@ -393,7 +393,7 @@
       "calibSource": "gy-dragon-burst",
       "frames": 27,
       "cluster": [
-        0.55,
+        0.6,
         3.2
       ]
     },
@@ -678,7 +678,7 @@
       "calibSource": "lb-rush-charge",
       "frames": 16,
       "cluster": [
-        2.65,
+        3.0,
         3.75
       ]
     },
@@ -702,7 +702,7 @@
       ]
     },
     "boss:grabHold": {
-      "clip": "lb-grab-hold",
+      "clip": "lb-grab-hold-a2",
       "scale": 0.55851,
       "offset": [
         50.8,
@@ -716,8 +716,8 @@
       "calibSource": "lb-grab-hold",
       "frames": 14,
       "cluster": [
-        0.35,
-        2.2
+        1.7,
+        3.6
       ]
     },
     "boss:grabRecover": {
@@ -929,7 +929,7 @@
           3920,
           3640
         ],
-        "bytes": 620940
+        "bytes": 623880
       },
       {
         "page": 2,
@@ -938,7 +938,7 @@
           3920,
           3640
         ],
-        "bytes": 579066
+        "bytes": 574026
       },
       {
         "page": 3,
@@ -947,7 +947,7 @@
           3920,
           3640
         ],
-        "bytes": 555384
+        "bytes": 568032
       },
       {
         "page": 4,
@@ -956,7 +956,7 @@
           3920,
           3640
         ],
-        "bytes": 496856
+        "bytes": 488538
       },
       {
         "page": 5,
@@ -965,7 +965,7 @@
           3920,
           3640
         ],
-        "bytes": 534924
+        "bytes": 555684
       },
       {
         "page": 6,
@@ -974,7 +974,7 @@
           3920,
           3640
         ],
-        "bytes": 558668
+        "bytes": 558960
       },
       {
         "page": 7,
@@ -983,7 +983,7 @@
           3920,
           3640
         ],
-        "bytes": 732874
+        "bytes": 761572
       },
       {
         "page": 8,
@@ -992,16 +992,16 @@
           3920,
           3640
         ],
-        "bytes": 669382
+        "bytes": 633664
       },
       {
         "page": 9,
-        "frames": 7,
+        "frames": 2,
         "size": [
           3920,
           520
         ],
-        "bytes": 71692
+        "bytes": 25544
       }
     ],
     "boss": [
@@ -1021,7 +1021,7 @@
           3840,
           3600
         ],
-        "bytes": 673554
+        "bytes": 658500
       },
       {
         "page": 2,
@@ -1030,7 +1030,7 @@
           3840,
           3600
         ],
-        "bytes": 653780
+        "bytes": 623668
       },
       {
         "page": 3,
@@ -1048,7 +1048,7 @@
           3840,
           3600
         ],
-        "bytes": 614876
+        "bytes": 623938
       },
       {
         "page": 5,
@@ -1057,7 +1057,7 @@
           3840,
           3600
         ],
-        "bytes": 750854
+        "bytes": 786862
       },
       {
         "page": 6,
@@ -1124,7 +1124,8 @@
       "clipWindow": [
         0.1,
         2.952
-      ]
+      ],
+      "postprocess": []
     },
     "player:walk": {
       "clip": "gy-walk",
@@ -1134,7 +1135,8 @@
       "clipWindow": [
         0.3,
         3.442
-      ]
+      ],
+      "postprocess": []
     },
     "player:attack1": {
       "clip": "gy-attack1",
@@ -1142,8 +1144,11 @@
       "totalTicks": 50,
       "loop": false,
       "clipWindow": [
-        1.15,
-        3.35
+        1.25,
+        3.4
+      ],
+      "postprocess": [
+        "settle"
       ]
     },
     "player:attack2": {
@@ -1152,9 +1157,10 @@
       "totalTicks": 52,
       "loop": false,
       "clipWindow": [
-        0.8,
+        0.85,
         3.25
-      ]
+      ],
+      "postprocess": []
     },
     "player:attack3": {
       "clip": "gy-attack3",
@@ -1164,17 +1170,19 @@
       "clipWindow": [
         1.7,
         3.65
-      ]
+      ],
+      "postprocess": []
     },
     "player:attack4": {
       "clip": "gy-attack4",
-      "frames": 39,
+      "frames": 34,
       "totalTicks": 76,
       "loop": false,
       "clipWindow": [
-        1.1,
+        1.0,
         3.65
-      ]
+      ],
+      "postprocess": []
     },
     "player:dash": {
       "clip": "gy-dash",
@@ -1184,7 +1192,8 @@
       "clipWindow": [
         1.3,
         2.35
-      ]
+      ],
+      "postprocess": []
     },
     "player:rush": {
       "clip": "gy-rush",
@@ -1194,7 +1203,8 @@
       "clipWindow": [
         0.9,
         3.25
-      ]
+      ],
+      "postprocess": []
     },
     "player:jump": {
       "clip": "gy-jump",
@@ -1204,7 +1214,8 @@
       "clipWindow": [
         1.15,
         2.72
-      ]
+      ],
+      "postprocess": []
     },
     "player:jumpKick": {
       "clip": "gy-jump-kick",
@@ -1214,7 +1225,8 @@
       "clipWindow": [
         0.95,
         2.62
-      ]
+      ],
+      "postprocess": []
     },
     "player:land": {
       "clip": "gy-jump",
@@ -1222,9 +1234,10 @@
       "totalTicks": 8,
       "loop": false,
       "clipWindow": [
-        2.62,
-        3.35
-      ]
+        2.72,
+        3.4
+      ],
+      "postprocess": []
     },
     "player:burst": {
       "clip": "gy-dragon-burst",
@@ -1232,8 +1245,11 @@
       "totalTicks": 52,
       "loop": false,
       "clipWindow": [
-        0.55,
+        0.6,
         3.2
+      ],
+      "postprocess": [
+        "settle"
       ]
     },
     "player:hit": {
@@ -1244,7 +1260,8 @@
       "clipWindow": [
         0.35,
         2.1
-      ]
+      ],
+      "postprocess": []
     },
     "player:knockdown": {
       "clip": "gy-knockdown",
@@ -1254,7 +1271,8 @@
       "clipWindow": [
         0.88,
         3.0
-      ]
+      ],
+      "postprocess": []
     },
     "player:downedThrow": {
       "clip": "gy-thrown",
@@ -1264,7 +1282,8 @@
       "clipWindow": [
         2.15,
         3.65
-      ]
+      ],
+      "postprocess": []
     },
     "player:getup": {
       "clip": "gy-getup",
@@ -1274,7 +1293,8 @@
       "clipWindow": [
         1.3,
         3.65
-      ]
+      ],
+      "postprocess": []
     },
     "player:grabbed": {
       "clip": "gy-grabbed",
@@ -1284,7 +1304,8 @@
       "clipWindow": [
         1.5,
         3.1
-      ]
+      ],
+      "postprocess": []
     },
     "player:thrown": {
       "clip": "gy-thrown",
@@ -1294,7 +1315,8 @@
       "clipWindow": [
         0.25,
         2.0
-      ]
+      ],
+      "postprocess": []
     },
     "player:victory": {
       "clip": "gy-victory",
@@ -1304,7 +1326,8 @@
       "clipWindow": [
         0.55,
         3.95
-      ]
+      ],
+      "postprocess": []
     },
     "player:defeat": {
       "clip": "gy-knockdown",
@@ -1314,7 +1337,8 @@
       "clipWindow": [
         0.88,
         3.6
-      ]
+      ],
+      "postprocess": []
     },
     "boss:idle": {
       "clip": "lb-idle",
@@ -1324,7 +1348,8 @@
       "clipWindow": [
         0.1,
         3.483
-      ]
+      ],
+      "postprocess": []
     },
     "boss:walk": {
       "clip": "lb-walk",
@@ -1334,7 +1359,8 @@
       "clipWindow": [
         0.4,
         2.464
-      ]
+      ],
+      "postprocess": []
     },
     "boss:broadSwing": {
       "clip": "lb-broad-swing",
@@ -1344,6 +1370,9 @@
       "clipWindow": [
         0.75,
         3.7
+      ],
+      "postprocess": [
+        "rigWeapon"
       ]
     },
     "boss:guard": {
@@ -1354,7 +1383,8 @@
       "clipWindow": [
         0.45,
         3.55
-      ]
+      ],
+      "postprocess": []
     },
     "boss:rushWindup": {
       "clip": "lb-rush-windup",
@@ -1364,7 +1394,8 @@
       "clipWindow": [
         0.45,
         3.35
-      ]
+      ],
+      "postprocess": []
     },
     "boss:rushCharge": {
       "clip": "lb-rush-charge",
@@ -1374,7 +1405,8 @@
       "clipWindow": [
         1.45,
         3.0
-      ]
+      ],
+      "postprocess": []
     },
     "boss:rushRecover": {
       "clip": "lb-rush-charge",
@@ -1382,9 +1414,10 @@
       "totalTicks": 44,
       "loop": false,
       "clipWindow": [
-        2.65,
+        3.0,
         3.75
-      ]
+      ],
+      "postprocess": []
     },
     "boss:grabWindup": {
       "clip": "lb-grab-windup",
@@ -1394,17 +1427,19 @@
       "clipWindow": [
         0.55,
         2.65
-      ]
+      ],
+      "postprocess": []
     },
     "boss:grabHold": {
-      "clip": "lb-grab-hold",
+      "clip": "lb-grab-hold-a2",
       "frames": 14,
       "totalTicks": 26,
       "loop": false,
       "clipWindow": [
-        0.35,
-        2.2
-      ]
+        1.7,
+        3.6
+      ],
+      "postprocess": []
     },
     "boss:grabRecover": {
       "clip": "lb-grab-windup",
@@ -1414,7 +1449,8 @@
       "clipWindow": [
         2.75,
         3.7
-      ]
+      ],
+      "postprocess": []
     },
     "boss:throw": {
       "clip": "lb-throw",
@@ -1424,7 +1460,8 @@
       "clipWindow": [
         0.8,
         3.6
-      ]
+      ],
+      "postprocess": []
     },
     "boss:spinWindup": {
       "clip": "lb-spin-windup",
@@ -1434,7 +1471,8 @@
       "clipWindow": [
         0.45,
         3.2
-      ]
+      ],
+      "postprocess": []
     },
     "boss:spin": {
       "clip": "lb-spin",
@@ -1444,7 +1482,8 @@
       "clipWindow": [
         0.6,
         3.7
-      ]
+      ],
+      "postprocess": []
     },
     "boss:hit": {
       "clip": "lb-hit",
@@ -1454,7 +1493,8 @@
       "clipWindow": [
         0.35,
         2.0
-      ]
+      ],
+      "postprocess": []
     },
     "boss:knockdown": {
       "clip": "lb-knockdown",
@@ -1464,7 +1504,8 @@
       "clipWindow": [
         0.9,
         3.3
-      ]
+      ],
+      "postprocess": []
     },
     "boss:getup": {
       "clip": "lb-getup",
@@ -1474,7 +1515,8 @@
       "clipWindow": [
         1.2,
         3.66
-      ]
+      ],
+      "postprocess": []
     },
     "boss:phaseShift": {
       "clip": "lb-phase-shift",
@@ -1484,7 +1526,8 @@
       "clipWindow": [
         0.45,
         3.4
-      ]
+      ],
+      "postprocess": []
     },
     "boss:victory": {
       "clip": "lb-victory",
@@ -1494,7 +1537,8 @@
       "clipWindow": [
         0.55,
         3.95
-      ]
+      ],
+      "postprocess": []
     },
     "boss:defeat": {
       "clip": "lb-knockdown",
@@ -1504,8 +1548,9 @@
       "clipWindow": [
         0.9,
         3.8
-      ]
+      ],
+      "postprocess": []
     }
   },
-  "seconds": 238.9
+  "seconds": 260.6
 }

@@ -12,7 +12,7 @@ import type { PlayerCommand } from '../src/game/sim/types';
  * guarding it holds its ground and waits for the next commitment.
  */
 export function practiceBotCommand(sim: DuelSimulation): PlayerCommand {
-  const out: PlayerCommand = { moveX: 0, moveY: 0, attack: false, jump: false, burst: false, dashDir: 0 };
+  const out: PlayerCommand = { moveX: 0, moveY: 0, attack: false, jump: false, burst: false, rush: false, dashDir: 0 };
   const p = sim.player;
   const b = sim.boss;
   if (sim.result) return out;

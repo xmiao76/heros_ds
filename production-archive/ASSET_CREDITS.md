@@ -16,11 +16,24 @@ Prompts, dimensions and SHA-256 checksums are archived in `masters.json`.
 
 ## Motion clips
 
-- **33 original clips** (`clips/raw/muse/*.mp4`, 960×960, 4.0 s, 24 fps) were generated with
+- **36 clips** (`clips/raw/muse/*.mp4`, 960×960, 4.0 s, 24 fps) were generated with
   **Muse Video image-to-video** (`muse.ai`) through the `muse_draw_video` tool using the
-  account `xmiao76@gmail.com` (Power plan, free weekly quota; usage went from 0 % to 12 % over
-  the 31 delegated clips plus two earlier probe clips). No purchases, upgrades, other
-  providers or billing changes were made.
+  account `xmiao76@gmail.com` (Power plan, free weekly quota; usage went from 0 % to 14 %).
+  The first pass produced 33 clips (31 delegated + 2 probes). After independent review,
+  three targeted retries were generated: `lb-grab-hold-a2` (accepted), and
+  `lb-broad-swing-a2` + `lb-broad-swing-a3` (rejected for fangtian-halberd continuity, kept
+  with their prompts and review sheets in `reference-sheets/rig-fallback/`). No purchases,
+  upgrades, other providers or billing changes were made.
+- **Broad Swing weapon fallback.** Because all three Muse attempts lost the fangtian
+  huaji's spear tip/two crescent blades during the swing, the shipped Broad Swing frames
+  keep the body/cape/plume motion of the first clip and re-project a clean fangtian halberd
+  cutout extracted from that same clip's intact first frame (2D textured-rig fallback;
+  settings in `processing/rigs/broadswing.json`, code in `processing/postprocess.py`).
+  The failed attempts, retry prompts and sheets are preserved. No third-party art is used
+  in the rig.
+- **Post-review retimes.** Attack1/2/4, Dragon Burst, jump-land, Rolling Rush recovery and
+  Grab Hold were retimed/repaired in the pipeline for contact/recovery alignment and
+  forward-only source clocks (the former `lb-grab-hold` attempt is retained but unused).
 - Each clip shows one action, starting from the archived character reference plate
   (`work/refs/guan-yu-ref.png` or `lu-bu-ref.png`). Three chained clips start from a frame
   extracted from another clip of this same build: `gy-getup` from `gy-knockdown`, `gy-thrown`

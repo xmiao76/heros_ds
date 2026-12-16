@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "node e2e/run-e2e.mjs"
+    "e2e": "node e2e/run-e2e.mjs",
+    "capture:footage": "node e2e/capture-footage.mjs"
   },
   "dependencies": {
     "phaser": "3.90.0"

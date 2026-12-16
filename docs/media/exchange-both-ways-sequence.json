@@ -1,0 +1,10573 @@
+{
+ "name": "exchange-both-ways",
+ "recordedAt": "2026-12-16T11:27:53.052Z",
+ "viewport": "1280x720",
+ "realtime": {
+  "wallSeconds": 15.41,
+  "simSeconds": 12.4,
+  "scenes": 5,
+  "note": "Sim is fixed 60 Hz; simSeconds is the sum of simulated 60 Hz intervals across staged scenes, wallSeconds spans the recording. Their closeness indicates real-time capture fidelity (simulation tick values reset between staged scenes and retries)."
+ },
+ "notes": "Scripted/staged with the browser debug hooks for positions and forced boss moves; all strikes, movement, jump/attack and sidesteps use real Playwright keyboard events. Boss AI is frozen for the controlled exchange so each action is readable; a full AI-driven duel is in full-duel.mp4.",
+ "markers": [
+  {
+   "ms": 2,
+   "label": "Title → Enter: real-key duel starts",
+   "tick": 4,
+   "mode": "fighting"
+  },
+  {
+   "ms": 68,
+   "label": "Scene A staged (debug positions, boss AI frozen): Guan Yu 424, Lü Bu 760, both y=590",
+   "tick": 1,
+   "mode": "fighting"
+  },
+  {
+   "ms": 73,
+   "label": "ArrowRight down: Guan Yu approaches",
+   "tick": 1,
+   "mode": "fighting"
+  },
+  {
+   "ms": 1547,
+   "label": "ArrowRight up: in attack range",
+   "tick": 46,
+   "mode": "fighting"
+  },
+  {
+   "ms": 1633,
+   "label": "J tap: attack1 starts",
+   "tick": 49,
+   "mode": "fighting"
+  },
+  {
+   "ms": 2939,
+   "label": "attack1 contact: Lü Bu 600→594, hitstun reaction",
+   "tick": 74,
+   "mode": "fighting"
+  },
+  {
+   "ms": 3986,
+   "label": "attack1 finished: Guan Yu settles into idle ready (settle blend)",
+   "tick": 104,
+   "mode": "fighting"
+  },
+  {
+   "ms": 4579,
+   "label": "Scene B staged: Guan Yu 520, Lü Bu 800; force Rolling Rush",
+   "tick": 1,
+   "mode": "fighting"
+  },
+  {
+   "ms": 4585,
+   "label": "Rolling Rush warning (locked lane)",
+   "tick": 1,
+   "mode": "fighting"
+  },
+  {
+   "ms": 4588,
+   "label": "S down: depth sidestep",
+   "tick": 1,
+   "mode": "fighting"
+  },
+  {
+   "ms": 5171,
+   "label": "Rolling Rush charge starts",
+   "tick": 37,
+   "mode": "fighting"
+  },
+  {
+   "ms": 5868,
+   "label": "Rolling Rush recovery starts (no backward source clock)",
+   "tick": 78,
+   "mode": "fighting"
+  },
+  {
+   "ms": 6955,
+   "label": "Rolling Rush finished; Guan Yu HP 100 (sidestep avoided damage)",
+   "tick": 130,
+   "mode": "fighting"
+  },
+  {
+   "ms": 7355,
+   "label": "Scene C staged: Guan Yu 500, Lü Bu 620; force Grab",
+   "tick": 1,
+   "mode": "fighting"
+  },
+  {
+   "ms": 8195,
+   "label": "Grab hold: arm-extended lb-grab-hold-a2 pose, Guan Yu lifted at arm length",
+   "tick": 41,
+   "mode": "fighting"
+  },
+  {
+   "ms": 8571,
+   "label": "Throw release: Guan Yu leaves Lü Bu’s hand",
+   "tick": 69,
+   "mode": "fighting"
+  },
+  {
+   "ms": 9044,
+   "label": "Throw landing: −15 HP, gap 444 px (clear of Lü Bu)",
+   "tick": 95,
+   "mode": "fighting"
+  },
+  {
+   "ms": 10243,
+   "label": "Guan Yu gets up at the landing spot, idle",
+   "tick": 165,
+   "mode": "fighting"
+  },
+  {
+   "ms": 10530,
+   "label": "Scene D staged mirrored: Guan Yu 770 (right), Lü Bu 480 (left); Guan Yu faces left",
+   "tick": 2,
+   "mode": "fighting"
+  },
+  {
+   "ms": 10535,
+   "label": "ArrowLeft down: Guan Yu approaches from the right",
+   "tick": 2,
+   "mode": "fighting"
+  },
+  {
+   "ms": 11072,
+   "label": "ArrowLeft up: in attack range",
+   "tick": 36,
+   "mode": "fighting"
+  },
+  {
+   "ms": 11130,
+   "label": "J tap: left-facing attack1 starts",
+   "tick": 38,
+   "mode": "fighting"
+  },
+  {
+   "ms": 12182,
+   "label": "left-facing attack1 contact: Lü Bu 600→594",
+   "tick": 68,
+   "mode": "fighting"
+  },
+  {
+   "ms": 12653,
+   "label": "left-facing attack1 finished: idle ready",
+   "tick": 95,
+   "mode": "fighting"
+  },
+  {
+   "ms": 13176,
+   "label": "Scene E staged: Guan Yu 520, Lü Bu 700; force Broad Swing (rig-fallback weapon)",
+   "tick": 1,
+   "mode": "fighting"
+  },
+  {
+   "ms": 13423,
+   "label": "Broad Swing warning (textured rig fangtian halberd visible)",
+   "tick": 5,
+   "mode": "fighting"
+  },
+  {
+   "ms": 13427,
+   "label": "S down: depth sidestep",
+   "tick": 5,
+   "mode": "fighting"
+  },
+  {
+   "ms": 14027,
+   "label": "Broad Swing contact window (stateTick ~40) with fangtian rig extended forward",
+   "tick": 41,
+   "mode": "fighting"
+  },
+  {
+   "ms": 14947,
+   "label": "Broad Swing finished; Guan Yu HP 100 (sidestep avoided damage)",
+   "tick": 97,
+   "mode": "fighting"
+  }
+ ],
+ "rows": [
+  {
+   "ms": 45,
+   "tick": 0,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 424,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 0,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 0,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 88,
+   "tick": 2,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 428,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 0,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 2,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 128,
+   "tick": 3,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 431,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 1,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 3,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 172,
+   "tick": 4,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 435,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 2,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 4,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 206,
+   "tick": 5,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 439,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 3,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 5,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 251,
+   "tick": 7,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 446,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 5,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 7,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 283,
+   "tick": 8,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 449,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 6,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 8,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 335,
+   "tick": 9,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 453,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 7,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 9,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 361,
+   "tick": 10,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 457,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 8,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 10,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 414,
+   "tick": 11,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 460,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 9,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 11,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 448,
+   "tick": 13,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 468,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 11,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 13,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 493,
+   "tick": 14,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 471,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 12,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 14,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 535,
+   "tick": 15,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 475,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 13,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 15,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 573,
+   "tick": 16,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 478,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 14,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 16,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 2,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 615,
+   "tick": 18,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 486,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 16,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 18,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 650,
+   "tick": 19,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 489,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 17,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 19,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 680,
+   "tick": 20,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 493,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 18,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 20,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 726,
+   "tick": 21,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 497,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 19,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 21,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 773,
+   "tick": 22,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 20,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 22,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 806,
+   "tick": 23,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 504,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 21,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 23,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 842,
+   "tick": 25,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 511,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 23,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 25,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 885,
+   "tick": 26,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 515,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 24,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 26,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 933,
+   "tick": 27,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 518,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 25,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 27,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 963,
+   "tick": 28,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 522,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 26,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 28,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1015,
+   "tick": 30,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 529,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 28,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 30,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1042,
+   "tick": 31,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 533,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 29,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 31,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1094,
+   "tick": 32,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 537,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 30,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 32,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1121,
+   "tick": 33,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 540,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 31,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 33,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 3,
+    "lastCues": [
+     "uiConfirm",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1173,
+   "tick": 35,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 548,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 33,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 35,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1252,
+   "tick": 37,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 555,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 35,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 37,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1283,
+   "tick": 38,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 558,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 36,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 38,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1329,
+   "tick": 39,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 562,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 37,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 39,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1363,
+   "tick": 40,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 566,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 38,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 40,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1408,
+   "tick": 42,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 573,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 40,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 42,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1442,
+   "tick": 43,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 577,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 41,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 43,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1487,
+   "tick": 44,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 580,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 42,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 44,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1534,
+   "tick": 46,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 44,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 46,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1568,
+   "tick": 47,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 0,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 47,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1606,
+   "tick": 48,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 1,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 48,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1647,
+   "tick": 49,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 2,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 49,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1689,
+   "tick": 50,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 3,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 50,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1727,
+   "tick": 51,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 4,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 51,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 4,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 1937,
+   "tick": 53,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 1,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 53,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 1966,
+   "tick": 54,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 2,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 54,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2009,
+   "tick": 55,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 3,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 55,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2044,
+   "tick": 56,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 4,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 56,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2096,
+   "tick": 58,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 6,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 58,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2174,
+   "tick": 60,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 8,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 60,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2200,
+   "tick": 61,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 9,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 61,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2252,
+   "tick": 62,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 10,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 62,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2283,
+   "tick": 63,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 11,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 63,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2330,
+   "tick": 65,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 13,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 65,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2363,
+   "tick": 66,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 14,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 66,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2409,
+   "tick": 67,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 15,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 67,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2441,
+   "tick": 68,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 16,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 68,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2489,
+   "tick": 69,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 17,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 69,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2522,
+   "tick": 70,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 18,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 760,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 70,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 5,
+    "lastCues": [
+     "step",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 2936,
+   "tick": 73,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 21,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 761,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 1,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 2968,
+   "tick": 75,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 23,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 762,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 3,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3015,
+   "tick": 76,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 24,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 763,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 4,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3046,
+   "tick": 77,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 25,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 763,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 5,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3085,
+   "tick": 79,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 27,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 764,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 7,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3126,
+   "tick": 80,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 28,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 764,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 8,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3175,
+   "tick": 81,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 29,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 764,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 9,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3205,
+   "tick": 82,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 30,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 764,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 10,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3251,
+   "tick": 84,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 32,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 764,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 12,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3283,
+   "tick": 85,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 33,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 13,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3335,
+   "tick": 86,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 34,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 14,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3361,
+   "tick": 87,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 35,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 15,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3415,
+   "tick": 89,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 37,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 1,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3492,
+   "tick": 91,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 39,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 3,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3525,
+   "tick": 92,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 40,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 4,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3571,
+   "tick": 93,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 41,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 5,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3605,
+   "tick": 94,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 42,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 6,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3650,
+   "tick": 96,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 44,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 8,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3681,
+   "tick": 97,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 45,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 9,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3733,
+   "tick": 98,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 46,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 10,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3765,
+   "tick": 99,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 47,
+    "action": "attack1",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 11,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 3984,
+   "tick": 104,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 2,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 16,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4042,
+   "tick": 108,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 6,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 20,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4085,
+   "tick": 110,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 8,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 22,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4133,
+   "tick": 113,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 11,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 25,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4164,
+   "tick": 115,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 13,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 27,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4207,
+   "tick": 120,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 18,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 32,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4240,
+   "tick": 123,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 21,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 35,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4289,
+   "tick": 126,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 24,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 38,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4323,
+   "tick": 128,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 26,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 40,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4372,
+   "tick": 132,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 30,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 44,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4451,
+   "tick": 136,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 34,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 48,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4483,
+   "tick": 138,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 36,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 50,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4531,
+   "tick": 140,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 587,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 38,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 765,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 52,
+    "hp": 594,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 6,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 4576,
+   "tick": 1,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 1,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 1,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 7,
+    "lastCues": [
+     "swingLight",
+     "hitLight",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 4770,
+   "tick": 6,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 604,
+    "state": "walk",
+    "stateTick": 4,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "rushWindup",
+    "stateTick": 5,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "rush"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 8,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnRush"
+    ]
+   }
+  },
+  {
+   "ms": 4801,
+   "tick": 9,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 612,
+    "state": "walk",
+    "stateTick": 7,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "rushWindup",
+    "stateTick": 8,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "rush"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 8,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnRush"
+    ]
+   }
+  },
+  {
+   "ms": 4847,
+   "tick": 12,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 620,
+    "state": "walk",
+    "stateTick": 10,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "rushWindup",
+    "stateTick": 11,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "rush"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 8,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnRush"
+    ]
+   }
+  },
+  {
+   "ms": 4881,
+   "tick": 15,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 628,
+    "state": "walk",
+    "stateTick": 13,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "rushWindup",
+    "stateTick": 14,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "rush"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 8,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnRush"
+    ]
+   }
+  },
+  {
+   "ms": 4926,
+   "tick": 17,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 633,
+    "state": "walk",
+    "stateTick": 15,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "rushWindup",
+    "stateTick": 16,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "rush"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 8,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnRush"
+    ]
+   }
+  },
+  {
+   "ms": 4961,
+   "tick": 20,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 641,
+    "state": "walk",
+    "stateTick": 18,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "rushWindup",
+    "stateTick": 19,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "rush"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 9,
+    "lastCues": [
+     "uiConfirm",
+     "warnRush",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5005,
+   "tick": 26,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 24,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "rushWindup",
+    "stateTick": 25,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "rush"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 9,
+    "lastCues": [
+     "uiConfirm",
+     "warnRush",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5041,
+   "tick": 28,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 26,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "rushWindup",
+    "stateTick": 27,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "rush"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 9,
+    "lastCues": [
+     "uiConfirm",
+     "warnRush",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5084,
+   "tick": 31,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 29,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "rushWindup",
+    "stateTick": 30,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "rush"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 9,
+    "lastCues": [
+     "uiConfirm",
+     "warnRush",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5137,
+   "tick": 35,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 33,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "rushWindup",
+    "stateTick": 34,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "rush"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 10,
+    "lastCues": [
+     "warnRush",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5166,
+   "tick": 37,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 35,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 800,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 0,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 10,
+    "lastCues": [
+     "warnRush",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5201,
+   "tick": 39,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 37,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 779,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 2,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 10,
+    "lastCues": [
+     "warnRush",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5254,
+   "tick": 41,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 39,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 759,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 4,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 10,
+    "lastCues": [
+     "warnRush",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5280,
+   "tick": 43,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 41,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 738,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 6,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 10,
+    "lastCues": [
+     "warnRush",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5334,
+   "tick": 47,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 45,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 697,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 10,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 10,
+    "lastCues": [
+     "warnRush",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5603,
+   "tick": 54,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 52,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 624,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 17,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 11,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5655,
+   "tick": 57,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 55,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 593,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 20,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 11,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5682,
+   "tick": 60,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 58,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 562,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 23,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 11,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5735,
+   "tick": 66,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 64,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 500,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 29,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 12,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5761,
+   "tick": 69,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 67,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 469,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 32,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 12,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5814,
+   "tick": 72,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 70,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 438,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 35,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 12,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5840,
+   "tick": 75,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 73,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushCharge",
+    "stateTick": 38,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 12,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5897,
+   "tick": 81,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 79,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 5,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 12,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5923,
+   "tick": 83,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 81,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 7,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 13,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 5975,
+   "tick": 85,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 83,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 9,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 13,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6002,
+   "tick": 87,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 85,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 11,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 13,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6055,
+   "tick": 91,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 89,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 15,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 13,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6134,
+   "tick": 95,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 93,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 19,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 13,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6175,
+   "tick": 97,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 95,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 21,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 13,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6212,
+   "tick": 98,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 96,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 22,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 14,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6249,
+   "tick": 100,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 98,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 24,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 14,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6289,
+   "tick": 104,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 102,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 28,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 14,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6335,
+   "tick": 106,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 104,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 30,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 14,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6369,
+   "tick": 108,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 106,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 32,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 14,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6409,
+   "tick": 110,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 108,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 34,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 14,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6448,
+   "tick": 112,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 110,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 36,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 14,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6703,
+   "tick": 116,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 114,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "rushRecover",
+    "stateTick": 40,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 15,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6944,
+   "tick": 126,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 124,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 6,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 15,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 6979,
+   "tick": 134,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 3,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 14,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 16,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 7044,
+   "tick": 142,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 11,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 22,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 16,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 7083,
+   "tick": 146,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 15,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 26,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 16,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 7131,
+   "tick": 150,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 19,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 30,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 16,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 7163,
+   "tick": 154,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 23,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 34,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 16,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 7209,
+   "tick": 160,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 29,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 40,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 16,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 7243,
+   "tick": 162,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 31,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 42,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 16,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 7291,
+   "tick": 164,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 33,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 44,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 16,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 7323,
+   "tick": 166,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 35,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 408,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 46,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 16,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 7360,
+   "tick": 1,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 1,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabWindup",
+    "stateTick": 0,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "grab"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 17,
+    "lastCues": [
+     "step",
+     "step",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 7411,
+   "tick": 5,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 5,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabWindup",
+    "stateTick": 4,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "grab"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 18,
+    "lastCues": [
+     "step",
+     "uiConfirm",
+     "warnGrab"
+    ]
+   }
+  },
+  {
+   "ms": 7441,
+   "tick": 7,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 7,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabWindup",
+    "stateTick": 6,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "grab"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 18,
+    "lastCues": [
+     "step",
+     "uiConfirm",
+     "warnGrab"
+    ]
+   }
+  },
+  {
+   "ms": 7490,
+   "tick": 9,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 9,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabWindup",
+    "stateTick": 8,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "grab"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 18,
+    "lastCues": [
+     "step",
+     "uiConfirm",
+     "warnGrab"
+    ]
+   }
+  },
+  {
+   "ms": 7531,
+   "tick": 11,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 11,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabWindup",
+    "stateTick": 10,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "grab"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 18,
+    "lastCues": [
+     "step",
+     "uiConfirm",
+     "warnGrab"
+    ]
+   }
+  },
+  {
+   "ms": 7569,
+   "tick": 13,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 13,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabWindup",
+    "stateTick": 12,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "grab"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 18,
+    "lastCues": [
+     "step",
+     "uiConfirm",
+     "warnGrab"
+    ]
+   }
+  },
+  {
+   "ms": 7790,
+   "tick": 18,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 18,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabWindup",
+    "stateTick": 17,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "grab"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 18,
+    "lastCues": [
+     "step",
+     "uiConfirm",
+     "warnGrab"
+    ]
+   }
+  },
+  {
+   "ms": 7816,
+   "tick": 21,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 21,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabWindup",
+    "stateTick": 20,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "grab"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 18,
+    "lastCues": [
+     "step",
+     "uiConfirm",
+     "warnGrab"
+    ]
+   }
+  },
+  {
+   "ms": 7842,
+   "tick": 24,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 24,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabWindup",
+    "stateTick": 23,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "grab"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 18,
+    "lastCues": [
+     "step",
+     "uiConfirm",
+     "warnGrab"
+    ]
+   }
+  },
+  {
+   "ms": 7896,
+   "tick": 27,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 27,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabWindup",
+    "stateTick": 26,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "grab"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 18,
+    "lastCues": [
+     "step",
+     "uiConfirm",
+     "warnGrab"
+    ]
+   }
+  },
+  {
+   "ms": 7923,
+   "tick": 30,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 500,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 30,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabWindup",
+    "stateTick": 29,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "grab"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 18,
+    "lastCues": [
+     "step",
+     "uiConfirm",
+     "warnGrab"
+    ]
+   }
+  },
+  {
+   "ms": 8161,
+   "tick": 37,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 416,
+    "y": 590,
+    "state": "grabbed",
+    "stateTick": 6,
+    "action": "grabbed",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabHold",
+    "stateTick": 6,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 19,
+    "lastCues": [
+     "uiConfirm",
+     "warnGrab",
+     "grabConnect"
+    ]
+   }
+  },
+  {
+   "ms": 8201,
+   "tick": 45,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 416,
+    "y": 590,
+    "state": "grabbed",
+    "stateTick": 14,
+    "action": "grabbed",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabHold",
+    "stateTick": 14,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 19,
+    "lastCues": [
+     "uiConfirm",
+     "warnGrab",
+     "grabConnect"
+    ]
+   }
+  },
+  {
+   "ms": 8251,
+   "tick": 49,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 416,
+    "y": 590,
+    "state": "grabbed",
+    "stateTick": 18,
+    "action": "grabbed",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabHold",
+    "stateTick": 18,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 19,
+    "lastCues": [
+     "uiConfirm",
+     "warnGrab",
+     "grabConnect"
+    ]
+   }
+  },
+  {
+   "ms": 8289,
+   "tick": 52,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 416,
+    "y": 590,
+    "state": "grabbed",
+    "stateTick": 21,
+    "action": "grabbed",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "grabHold",
+    "stateTick": 21,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 19,
+    "lastCues": [
+     "uiConfirm",
+     "warnGrab",
+     "grabConnect"
+    ]
+   }
+  },
+  {
+   "ms": 8514,
+   "tick": 58,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 416,
+    "y": 590,
+    "state": "grabbed",
+    "stateTick": 27,
+    "action": "grabbed",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 1,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 19,
+    "lastCues": [
+     "uiConfirm",
+     "warnGrab",
+     "grabConnect"
+    ]
+   }
+  },
+  {
+   "ms": 8530,
+   "tick": 65,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 416,
+    "y": 590,
+    "state": "grabbed",
+    "stateTick": 34,
+    "action": "grabbed",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 8,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 19,
+    "lastCues": [
+     "uiConfirm",
+     "warnGrab",
+     "grabConnect"
+    ]
+   }
+  },
+  {
+   "ms": 8567,
+   "tick": 69,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 416,
+    "y": 590,
+    "state": "thrown",
+    "stateTick": 0,
+    "action": "thrown",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 12,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "warnGrab",
+     "grabConnect",
+     "grabRelease"
+    ]
+   }
+  },
+  {
+   "ms": 8615,
+   "tick": 72,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 386,
+    "y": 590,
+    "state": "thrown",
+    "stateTick": 3,
+    "action": "thrown",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 15,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "warnGrab",
+     "grabConnect",
+     "grabRelease"
+    ]
+   }
+  },
+  {
+   "ms": 8652,
+   "tick": 75,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 356,
+    "y": 590,
+    "state": "thrown",
+    "stateTick": 6,
+    "action": "thrown",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 18,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "warnGrab",
+     "grabConnect",
+     "grabRelease"
+    ]
+   }
+  },
+  {
+   "ms": 8689,
+   "tick": 78,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 326,
+    "y": 590,
+    "state": "thrown",
+    "stateTick": 9,
+    "action": "thrown",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 21,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "warnGrab",
+     "grabConnect",
+     "grabRelease"
+    ]
+   }
+  },
+  {
+   "ms": 8730,
+   "tick": 83,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 276,
+    "y": 590,
+    "state": "thrown",
+    "stateTick": 14,
+    "action": "thrown",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 26,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "warnGrab",
+     "grabConnect",
+     "grabRelease"
+    ]
+   }
+  },
+  {
+   "ms": 8762,
+   "tick": 86,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 246,
+    "y": 590,
+    "state": "thrown",
+    "stateTick": 17,
+    "action": "thrown",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 29,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "warnGrab",
+     "grabConnect",
+     "grabRelease"
+    ]
+   }
+  },
+  {
+   "ms": 8808,
+   "tick": 89,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 216,
+    "y": 590,
+    "state": "thrown",
+    "stateTick": 20,
+    "action": "thrown",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 32,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "warnGrab",
+     "grabConnect",
+     "grabRelease"
+    ]
+   }
+  },
+  {
+   "ms": 8849,
+   "tick": 91,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 196,
+    "y": 590,
+    "state": "thrown",
+    "stateTick": 22,
+    "action": "thrown",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 34,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "warnGrab",
+     "grabConnect",
+     "grabRelease"
+    ]
+   }
+  },
+  {
+   "ms": 9037,
+   "tick": 95,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "knockdown",
+    "stateTick": 2,
+    "action": "knockdown",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 38,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9091,
+   "tick": 101,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "knockdown",
+    "stateTick": 8,
+    "action": "knockdown",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "throw",
+    "stateTick": 44,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9327,
+   "tick": 104,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "knockdown",
+    "stateTick": 11,
+    "action": "knockdown",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 1,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9367,
+   "tick": 111,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "knockdown",
+    "stateTick": 18,
+    "action": "knockdown",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 8,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9415,
+   "tick": 115,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "knockdown",
+    "stateTick": 22,
+    "action": "knockdown",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 12,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9447,
+   "tick": 119,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "knockdown",
+    "stateTick": 26,
+    "action": "knockdown",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 16,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9488,
+   "tick": 126,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 1,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 23,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9527,
+   "tick": 129,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 4,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 26,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9574,
+   "tick": 132,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 7,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 29,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9605,
+   "tick": 135,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 10,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 32,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9652,
+   "tick": 140,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 15,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 37,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9684,
+   "tick": 142,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 17,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 39,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9728,
+   "tick": 144,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 19,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 41,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9765,
+   "tick": 146,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 21,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 43,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9807,
+   "tick": 148,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 23,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 45,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9845,
+   "tick": 150,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 25,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 47,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9885,
+   "tick": 154,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 29,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 51,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9923,
+   "tick": 156,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 31,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 53,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 9963,
+   "tick": 158,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "getup",
+    "stateTick": 33,
+    "action": "getup",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 55,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 10240,
+   "tick": 165,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 4,
+    "action": "idle",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 62,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 10289,
+   "tick": 171,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 10,
+    "action": "idle",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 68,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 10321,
+   "tick": 174,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 13,
+    "action": "idle",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 71,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 10369,
+   "tick": 177,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 16,
+    "action": "idle",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 74,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 10401,
+   "tick": 180,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 19,
+    "action": "idle",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 77,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 10444,
+   "tick": 186,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 25,
+    "action": "idle",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 83,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 10481,
+   "tick": 189,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 176,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 28,
+    "action": "idle",
+    "hp": 85,
+    "facing": 1
+   },
+   "boss": {
+    "x": 620,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 86,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "grabRelease",
+     "throwLand",
+     "hitPlayerHeavy"
+    ]
+   }
+  },
+  {
+   "ms": 10528,
+   "tick": 2,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 770,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 2,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 2,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "throwLand",
+     "hitPlayerHeavy",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 10565,
+   "tick": 4,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 763,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 1,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 4,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "throwLand",
+     "hitPlayerHeavy",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 10604,
+   "tick": 6,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 755,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 3,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 6,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "throwLand",
+     "hitPlayerHeavy",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 10643,
+   "tick": 10,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 741,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 7,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 10,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "throwLand",
+     "hitPlayerHeavy",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 10694,
+   "tick": 12,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 734,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 9,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 12,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "throwLand",
+     "hitPlayerHeavy",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 10729,
+   "tick": 14,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 726,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 11,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 14,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "throwLand",
+     "hitPlayerHeavy",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 10772,
+   "tick": 16,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 719,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 13,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 16,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "throwLand",
+     "hitPlayerHeavy",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 10807,
+   "tick": 20,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 705,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 17,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 20,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitPlayerHeavy",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 10850,
+   "tick": 22,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 697,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 19,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 22,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitPlayerHeavy",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 10887,
+   "tick": 24,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 690,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 21,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 24,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitPlayerHeavy",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 10930,
+   "tick": 26,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 683,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 23,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 26,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitPlayerHeavy",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 10967,
+   "tick": 28,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 676,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 25,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 28,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitPlayerHeavy",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 11008,
+   "tick": 32,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 661,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 29,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 32,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitPlayerHeavy",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 11047,
+   "tick": 34,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "walk",
+    "stateTick": 31,
+    "action": "walk",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 34,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitPlayerHeavy",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 11082,
+   "tick": 36,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 1,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 36,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitPlayerHeavy",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 11138,
+   "tick": 40,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 5,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 40,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitPlayerHeavy",
+     "uiConfirm",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 11416,
+   "tick": 42,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 0,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 42,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 11447,
+   "tick": 46,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 4,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 46,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 11494,
+   "tick": 48,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 6,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 48,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 11526,
+   "tick": 50,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 8,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 50,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 11566,
+   "tick": 54,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 12,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 54,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 11605,
+   "tick": 56,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 14,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 56,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 11653,
+   "tick": 58,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 16,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 58,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 11685,
+   "tick": 60,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 18,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 480,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 60,
+    "hp": 600,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "step",
+     "swingLight"
+    ]
+   }
+  },
+  {
+   "ms": 12167,
+   "tick": 65,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 23,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 478,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 3,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12210,
+   "tick": 71,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 29,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 476,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 9,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12250,
+   "tick": 74,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 32,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 476,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 12,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12290,
+   "tick": 77,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 35,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "hit",
+    "stateTick": 15,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12320,
+   "tick": 80,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 38,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 2,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12373,
+   "tick": 86,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 44,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 8,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12410,
+   "tick": 89,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "attack",
+    "stateTick": 47,
+    "action": "attack1",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 11,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12650,
+   "tick": 95,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 3,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 17,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12685,
+   "tick": 98,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 6,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 20,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12722,
+   "tick": 103,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 11,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 25,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12765,
+   "tick": 106,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 14,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 28,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12812,
+   "tick": 109,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 17,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 31,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12843,
+   "tick": 112,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 20,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 34,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12886,
+   "tick": 118,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 26,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 40,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12923,
+   "tick": 121,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 29,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 43,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 12971,
+   "tick": 123,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 31,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 45,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 13002,
+   "tick": 125,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 33,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 47,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 13049,
+   "tick": 127,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 35,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 49,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 13081,
+   "tick": 129,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 654,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 37,
+    "action": "idle",
+    "hp": 100,
+    "facing": -1
+   },
+   "boss": {
+    "x": 475,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 51,
+    "hp": 594,
+    "facing": 1,
+    "telegraph": null
+   },
+   "combo": 1,
+   "bestCombo": 1,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingLight",
+     "hitLight"
+    ]
+   }
+  },
+  {
+   "ms": 13121,
+   "tick": 0,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 0,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 0,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "swingLight",
+     "hitLight",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 13173,
+   "tick": 1,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 1,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 1,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "swingLight",
+     "hitLight",
+     "uiConfirm"
+    ]
+   }
+  },
+  {
+   "ms": 13420,
+   "tick": 5,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 5,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 4,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnBroad"
+    ]
+   }
+  },
+  {
+   "ms": 13449,
+   "tick": 7,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 595,
+    "state": "walk",
+    "stateTick": 1,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 6,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnBroad"
+    ]
+   }
+  },
+  {
+   "ms": 13486,
+   "tick": 9,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 601,
+    "state": "walk",
+    "stateTick": 3,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 8,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnBroad"
+    ]
+   }
+  },
+  {
+   "ms": 13527,
+   "tick": 11,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 606,
+    "state": "walk",
+    "stateTick": 5,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 10,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnBroad"
+    ]
+   }
+  },
+  {
+   "ms": 13564,
+   "tick": 13,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 612,
+    "state": "walk",
+    "stateTick": 7,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 12,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnBroad"
+    ]
+   }
+  },
+  {
+   "ms": 13607,
+   "tick": 15,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 617,
+    "state": "walk",
+    "stateTick": 9,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 14,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnBroad"
+    ]
+   }
+  },
+  {
+   "ms": 13646,
+   "tick": 19,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 628,
+    "state": "walk",
+    "stateTick": 13,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 18,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnBroad"
+    ]
+   }
+  },
+  {
+   "ms": 13687,
+   "tick": 21,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 633,
+    "state": "walk",
+    "stateTick": 15,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 20,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "hitLight",
+     "uiConfirm",
+     "warnBroad"
+    ]
+   }
+  },
+  {
+   "ms": 13723,
+   "tick": 23,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 639,
+    "state": "walk",
+    "stateTick": 17,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 22,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "warnBroad",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 13777,
+   "tick": 27,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 649,
+    "state": "walk",
+    "stateTick": 21,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 26,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "warnBroad",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 13855,
+   "tick": 31,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 25,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 30,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "warnBroad",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 13882,
+   "tick": 33,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 27,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 32,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "warnBroad",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 13934,
+   "tick": 35,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 29,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 34,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "uiConfirm",
+     "warnBroad",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 13976,
+   "tick": 39,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 33,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 38,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "warnBroad",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14009,
+   "tick": 41,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 35,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 40,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "swingBoss"
+    ]
+   }
+  },
+  {
+   "ms": 14042,
+   "tick": 43,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 37,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 42,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": "broadSwing"
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "swingBoss"
+    ]
+   }
+  },
+  {
+   "ms": 14084,
+   "tick": 45,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 39,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 44,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "swingBoss"
+    ]
+   }
+  },
+  {
+   "ms": 14136,
+   "tick": 47,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 41,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 46,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "swingBoss"
+    ]
+   }
+  },
+  {
+   "ms": 14163,
+   "tick": 49,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 43,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 48,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "swingBoss"
+    ]
+   }
+  },
+  {
+   "ms": 14388,
+   "tick": 56,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 50,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 55,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingBoss",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14415,
+   "tick": 59,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 53,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 58,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingBoss",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14441,
+   "tick": 61,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 55,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 60,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingBoss",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14495,
+   "tick": 64,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 58,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 63,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingBoss",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14521,
+   "tick": 67,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 61,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 66,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "swingBoss",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14574,
+   "tick": 72,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 66,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 71,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "swingBoss",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14602,
+   "tick": 75,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 69,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 74,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "swingBoss",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14654,
+   "tick": 78,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 72,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 77,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "swingBoss",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14694,
+   "tick": 81,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 75,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 80,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "swingBoss",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14733,
+   "tick": 83,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 77,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 82,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "swingBoss",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14768,
+   "tick": 87,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 81,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 86,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14812,
+   "tick": 89,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 83,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 88,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14854,
+   "tick": 91,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 85,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 90,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14890,
+   "tick": 93,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 87,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "broadSwing",
+    "stateTick": 92,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14933,
+   "tick": 97,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "walk",
+    "stateTick": 91,
+    "action": "walk",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 0,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 14966,
+   "tick": 99,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 1,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 2,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 15014,
+   "tick": 100,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 2,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 3,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 15043,
+   "tick": 102,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 4,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 5,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 15092,
+   "tick": 104,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 6,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 7,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 15124,
+   "tick": 106,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 8,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 9,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 15163,
+   "tick": 110,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 12,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 13,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 15204,
+   "tick": 112,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 14,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 15,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 15252,
+   "tick": 114,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 16,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 17,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 15284,
+   "tick": 116,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 18,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 19,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 15328,
+   "tick": 120,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 22,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 23,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 15361,
+   "tick": 122,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 24,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 25,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  },
+  {
+   "ms": 15412,
+   "tick": 124,
+   "mode": "fighting",
+   "phase": 1,
+   "player": {
+    "x": 520,
+    "y": 650,
+    "state": "idle",
+    "stateTick": 26,
+    "action": "idle",
+    "hp": 100,
+    "facing": 1
+   },
+   "boss": {
+    "x": 700,
+    "y": 590,
+    "state": "idle",
+    "stateTick": 27,
+    "hp": 600,
+    "facing": -1,
+    "telegraph": null
+   },
+   "combo": 0,
+   "bestCombo": 0,
+   "audio": {
+    "unlocked": true,
+    "muted": false,
+    "musicPhase": 1,
+    "cueCount": 20,
+    "lastCues": [
+     "step",
+     "step",
+     "step"
+    ]
+   }
+  }
+ ]
+}
