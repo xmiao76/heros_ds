@@ -69,6 +69,7 @@ const SCHEDULER_MS = 70;
 export class AudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private comp: DynamicsCompressorNode | null = null;
   private sfxBus: GainNode | null = null;
   private musicBus: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
@@ -117,6 +118,22 @@ export class AudioEngine {
     };
   }
 
+  /**
+   * Verification/recording tap of the final mixed game output: the compressor
+   * feeds both the speakers and this MediaStream. Returns null before the
+   * audio context exists (i.e. before the first user gesture).
+   */
+  createCaptureStream(): MediaStream | null {
+    if (!this.ctx || !this.comp || typeof MediaStream === 'undefined') return null;
+    try {
+      const dest = this.ctx.createMediaStreamDestination();
+      this.comp.connect(dest);
+      return dest.stream;
+    } catch {
+      return null;
+    }
+  }
+
   /** Must be called from a user gesture. Creates/resumes the AudioContext. */
   unlock(): boolean {
     if (this._unlocked && this.ctx && this.ctx.state === 'running') return true;
@@ -138,6 +155,7 @@ export class AudioEngine {
         comp.release.value = 0.18;
         master.connect(comp).connect(ctx.destination);
         this.master = master;
+        this.comp = comp;
         const sfx = ctx.createGain();
         sfx.gain.value = 0.64;
         sfx.connect(master);

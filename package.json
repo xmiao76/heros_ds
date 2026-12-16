@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "node e2e/run-e2e.mjs",
-    "capture:footage": "node e2e/capture-footage.mjs"
+    "capture:footage": "node e2e/capture-footage.mjs",
+    "capture:traces": "node e2e/capture-contact-traces.mjs"
   },
   "dependencies": {
     "phaser": "3.90.0"

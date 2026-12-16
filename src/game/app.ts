@@ -202,6 +202,18 @@ export class GameApp {
     this.simHold = hold;
   }
 
+  /**
+   * Verification-only deterministic advance: runs n normal fixed steps while
+   * the frame clock is held, including controller/input, events, audio and
+   * result handling. The scene draws the resulting state on the next frame.
+   */
+  debugStepTicks(n: number): void {
+    for (let i = 0; i < n && this.mode === 'fighting' && !this.sim.result; i++) {
+      this.stepOnce();
+    }
+    this.syncHud();
+  }
+
   /** Called once per rendered frame by DuelScene. */
   tick(deltaMs: number): void {
     if (this.simHold) return;
@@ -752,6 +764,8 @@ export class GameApp {
       freezeBossAi: (frozen = true): void => app.sim.freezeBossAi(frozen),
       holdBossDecisions: (): void => app.sim.holdBossDecisions(),
       hold: (hold = true): void => app.setSimHold(hold),
+      stepTicks: (n: number): void => app.debugStepTicks(n),
+      captureAudioStream: (): MediaStream | null => app.audio.createCaptureStream(),
       place: (px: number, py: number, bx: number, by: number): void => {
         const p = app.sim.player;
         const b = app.sim.boss;

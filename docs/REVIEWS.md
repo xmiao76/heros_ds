@@ -163,7 +163,83 @@ risks. Do not edit files or deploy. Return the §8 verdict with evidence.”
 
 ## Round 2 — G1–G4 re-review
 
-_Pending._ (Verdicts and reviewer session continuity will be recorded here.)
+Reviewer `astra-g0-g4-reviewer`, model `codex/gpt-6.3-astra`, same session
+`14e9c21a-edf4-4c50-8f49-5493017b7d67`, checked candidate `54d1a12` against `ea6bf6d`
+(clean worktree; `npm test` 142/142 in 10 files, `npm run typecheck` passed).
+
+| Gate | Verdict | Summary of findings |
+| --- | --- | --- |
+| G0 | (previously PASS) | Candidate retained. |
+| G1 | **REWORK** | Exchanges were separate staged scenes (A then a reset/teleport for B; mirrored D stopped at attack1; E did not show the mirrored rush), masking hit-recovery→rush transitions and not meeting §5's two complete exchanges. Attack1 sheet showed double-exposed weapons during its settle tail. Visible attack1/attack4/Burst contact timing deferred to G4. |
+| G2 | **PASS** | Late-dash J → Shoulder Rush both directions, J+K precedence, Burst ellipse, draw/retry, fixed-step and earlier focus/storage/results evidence hold. |
+| G3 | **PASS** | Independent both-facing probes matched the warned/damage zones (Broad Swing 200/40 vs 207/0, Grab 125/30 vs 129/0, Rush 450/0 vs 450/41, Spin 160/0 vs 161/0); damage ticks, natural selection, balance mean 103.8 s and corner/interruption/anti-three tests hold. Throw presentation stayed under G4. |
+| G4 | **REWORK** | Visible contact timing: attack1 overlapped the target from tick 18 but damaged at 20; attack4 first overlapped at 30/32/34 but damaged at 36; Burst overlapped at 12–16, was clear at damage tick 18 and its weapon pointed behind. Trace evidence lacked tick-by-tick pre/contact/post frames for all windows (Shoulder Rush, Spin, attack3, Rolling Rush, kicks). Hold art (a2) used a clip that zoomed in and hard-truncated legs/halberd; landing clipped at the viewport edge. Full duel had no audio track. Broad Swing was shown only as a miss. |
+
+Limitations reviewer noted: FFmpeg 449 frames=17.96 s video vs 15.41 s trace interval; 25 fps is
+not tick proof; they inspected frame sequences and telemetry rather than continuous playback
+or audio listening.
+
+## Round 3 repairs (submitted for G1 + G4 re-review; G2/G3 unchanged unless retest says otherwise)
+
+- **G1 complete exchanges:** `e2e/capture-footage.mjs exchange` now records two unbroken
+  exchanges. Exchange 1: right-facing ArrowRight approach → real J attack1 → hit reaction →
+  full recovery to idle → Rolling Rush forced in place (disclosed) → warning → charge → real
+  S sidestep → forward recovery; sequence tick runs 1→225 with no reset/reposition. Exchange 2
+  is the same mirrored left-facing (1→210). Resets happen only between these two exchanges.
+  The attack1 settle was shortened (fromTick 46→50; the tick-46 sample is skipped at w=0 and
+  only tick 48 is a 50 % crossfade sample before idle at 50) so the contact sheet has one
+  short transition frame into idle. `docs/media/exchange-both-ways.mp4`
+  is now 7 scenes: the two complete exchanges, centered Grab both facings, two corner throws
+  (landing clamp), and a confirmed Broad Swing hit (HP 100→86 once).
+- **G4 contact timing:** attack1 anchors `[0,1.25],[22,2.27],[50,3.4]` put first target
+  overlap at tick 20 (damage 20); attack4 `[0,1.0],[36,1.61],[48,1.7],[64,2.9],[76,3.65]`
+  has no overlap at tick 34 and first extension at tick 36 (damage 36); Burst
+  `[0,0.6],[18,0.947],[26,1.12],[36,2.35],[52,3.2]` shows the forward sweep at tick 18
+  (damage 18); Spin is resampled at 2-tick steps with anchors
+  `[0,2.20],[2,2.31],[6,2.42],[84,3.7]` so active tick 2 displays the halberd sweep.
+  Attack3's first overlap is tick 24 vs damage 25 (within one tick). Reference sheets
+  regenerated.
+- **G4 traces:** `e2e/capture-contact-traces.mjs` (new `npm run capture:traces`) holds the
+  clock and advances one normal fixed step at a time (`__duel.hold(true)` +
+  `__duel.stepTicks(1)`, real key events), capturing exact-tick pre/contact/post 1280×720
+  screenshots for all 11 damaging windows and pairing them with HP once-checks and manifest
+  frame/atlas/clip coordinates. Output: `docs/CONTACT_TRACES.md`,
+  `docs/contact-traces.json`, `docs/screenshots/contact/` (33 frames). Contact ticks:
+  attack1 20, attack2 22, attack3 25, attack4 36, jump kick 8, Burst 18 (also −5 self cost
+  once), Shoulder Rush 6, Broad Swing 40, Spin 2, Rolling Rush 35, Grab landing (throw tick
+  36). Every `once` check passes.
+- **G4 hold art:** attempt 3 `lb-grab-hold-a3` was generated with a wide full-body prompt
+  (Muse selected account `xmiao08@gmail.com`; 48 s) and accepted: sampled bbox y108–886,
+  x250–744 of 960, so boots, plumes and the full halberd stay in frame; the free arm is
+  extended and steady. Pipeline now supports `"mirror": true` (anchor mirrored, frames
+  flipped after keying) so the boss's base facing reaches screen-left. `grabHold` uses a3
+  mirrored with anchors `[0,1.8],[8,2.2],[26,3.6]`; sheets show full body and intact fangtian
+  in all 14 frames. a2 (zoom/crop) and a1 are archived rejected; clip log/provenance updated
+  (37 clips, 4 review-driven retries).
+- **G4 landing edges:** thrown flight x is clamped to `[232,1048]` (central throws keep
+  444 px separation; corner throws land at 232/1048, 268 px from Lü Bu and fully in frame);
+  downed/getup/defeat/hit sprites are also visually clamped to state-appropriate margins.
+  Verified in the exchange both facings at center and corners plus the natural-grab browser
+  scenario (centered landing 444 px). Unit chain test updated for the clamp.
+- **G4 audio:** `AudioEngine` now exposes a verification tap from master → compressor →
+  MediaStreamDestination; `capture:footage full` records that post-compressor mix with
+  MediaRecorder while the bot plays, holds mute 1 s at the start and 300 ms at phase II/III,
+  and muxes normalized audio (atempo) into `full-duel.mp4` (AAC stereo 48 kHz). Raw audio is
+  retained. Analysis in `docs/audio-capture-analysis.json`: overall peak 0.567, start-mute
+  plateau 0.20–0.75 s peak 3e-5 / rms 3e-6, initial cue peak 0.022 before mute and signal
+  after unmute peak 0.224. The final capture: mode result, 6352 ticks (105.9 sim s), HP
+  72/0, best combo 6, phases 1–3, warnings rush/broadSwing/guard/spin, mute checks
+  false→true→false at start/phase II/phase III, Enter retry; raw wall 114.25 s vs sim 106.0 s,
+  MP4 time-compressed ×1.078 (109.2 s) with the audio offset/aligned (2.08 s lead-in).
+
+Validation for the Round 3 candidate is recorded in `docs/VERIFICATION.md`: `npm test`
+142/142 in 10 files, `tsc` clean, build clean; balance 12/12 wins, mean 103.8 s, range
+100.0–106.2 s; exchange and full-duel recaptured; contact traces 11 actions / 33 frames /
+all once-checks; browser scenarios combat-showcase 40, warning-zones 13, natural-grab 6,
+corner-escapes 40 and full-playthrough 12 checks passed. G2/G3 passing checks were reused
+where behavior was unchanged (animation retimes, landing clamp and verification hooks do
+not alter controls, warning geometry or boss selection; the full unit suite and affected
+browser scenarios were rerun).
 
 ## G5 and G6
 

@@ -1,0 +1,1849 @@
+{
+ "generatedAt": "2026-12-16T11:52:39.620Z",
+ "viewport": "1280x720",
+ "browser": "Chrome (canvas)",
+ "method": "The verification-only __duel.hold(true) holds the frame clock and __duel.stepTicks(1) advances exactly one normal fixed simulation step at a time (input/controller, damage, events, audio, HUD); the page is given two animation frames to draw before each screenshot. Inputs are real Playwright key events sent while held; forced boss moves/positions are stated per action. Every screenshot is the actual rendered page. HP is snapshotted at pre/contact/post; once = expected damage at contact and unchanged at post.",
+ "actions": [
+  {
+   "id": "player-attack1",
+   "fighter": "player",
+   "damage": 6,
+   "note": "Real J chain at dx=180; boss AI frozen.",
+   "steps": [
+    {
+     "phase": "pre",
+     "shot": "docs/screenshots/contact/player-attack1-pre-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack1",
+      "stateTick": 18,
+      "frame": "attack1_009",
+      "frameTick": 18,
+      "page": "gy-1",
+      "atlas": "public/assets/fighters/gy-1.webp",
+      "clip": "gy-attack1",
+      "clipSeconds": 2.085,
+      "anchors": [
+       [
+        0,
+        1.25
+       ],
+       [
+        22,
+        2.27
+       ],
+       [
+        50,
+        3.4
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack1.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 23,
+      "pstate": "attack",
+      "pTick": 18,
+      "paction": "attack1",
+      "bstate": "idle",
+      "bTick": 23,
+      "ba": "idle",
+      "php": 100,
+      "bhp": 600,
+      "px": 500,
+      "py": 590,
+      "bx": 680,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "contact",
+     "shot": "docs/screenshots/contact/player-attack1-contact-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack1",
+      "stateTick": 20,
+      "frame": "attack1_010",
+      "frameTick": 20,
+      "page": "gy-1",
+      "atlas": "public/assets/fighters/gy-1.webp",
+      "clip": "gy-attack1",
+      "clipSeconds": 2.177,
+      "anchors": [
+       [
+        0,
+        1.25
+       ],
+       [
+        22,
+        2.27
+       ],
+       [
+        50,
+        3.4
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack1.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 25,
+      "pstate": "attack",
+      "pTick": 20,
+      "paction": "attack1",
+      "bstate": "hit",
+      "bTick": 0,
+      "ba": "hit",
+      "php": 100,
+      "bhp": 594,
+      "px": 500,
+      "py": 590,
+      "bx": 680,
+      "by": 590,
+      "combo": 1,
+      "bestCombo": 1
+     }
+    },
+    {
+     "phase": "post",
+     "shot": "docs/screenshots/contact/player-attack1-post-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack1",
+      "stateTick": 28,
+      "frame": "attack1_014",
+      "frameTick": 28,
+      "page": "gy-1",
+      "atlas": "public/assets/fighters/gy-1.webp",
+      "clip": "gy-attack1",
+      "clipSeconds": 2.512,
+      "anchors": [
+       [
+        0,
+        1.25
+       ],
+       [
+        22,
+        2.27
+       ],
+       [
+        50,
+        3.4
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack1.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 33,
+      "pstate": "attack",
+      "pTick": 28,
+      "paction": "attack1",
+      "bstate": "hit",
+      "bTick": 8,
+      "ba": "hit",
+      "php": 100,
+      "bhp": 594,
+      "px": 500,
+      "py": 590,
+      "bx": 683.8,
+      "by": 590,
+      "combo": 1,
+      "bestCombo": 1
+     }
+    }
+   ],
+   "check": {
+    "hpBefore": 600,
+    "hpAtContact": 594,
+    "hpAtPost": 594,
+    "damageApplied": 6,
+    "once": true
+   }
+  },
+  {
+   "id": "player-attack2",
+   "fighter": "player",
+   "damage": 6,
+   "note": "Real J chain at dx=180; boss AI frozen.",
+   "steps": [
+    {
+     "phase": "pre",
+     "shot": "docs/screenshots/contact/player-attack2-pre-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack2",
+      "stateTick": 20,
+      "frame": "attack2_010",
+      "frameTick": 20,
+      "page": "gy-1",
+      "atlas": "public/assets/fighters/gy-1.webp",
+      "clip": "gy-attack2",
+      "clipSeconds": 1.986,
+      "anchors": [
+       [
+        0,
+        0.85
+       ],
+       [
+        22,
+        2.1
+       ],
+       [
+        52,
+        3.25
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack2.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 60,
+      "pstate": "attack",
+      "pTick": 20,
+      "paction": "attack2",
+      "bstate": "idle",
+      "bTick": 19,
+      "ba": "idle",
+      "php": 100,
+      "bhp": 594,
+      "px": 500,
+      "py": 590,
+      "bx": 684.7,
+      "by": 590,
+      "combo": 1,
+      "bestCombo": 1
+     }
+    },
+    {
+     "phase": "contact",
+     "shot": "docs/screenshots/contact/player-attack2-contact-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack2",
+      "stateTick": 22,
+      "frame": "attack2_011",
+      "frameTick": 22,
+      "page": "gy-1",
+      "atlas": "public/assets/fighters/gy-1.webp",
+      "clip": "gy-attack2",
+      "clipSeconds": 2.1,
+      "anchors": [
+       [
+        0,
+        0.85
+       ],
+       [
+        22,
+        2.1
+       ],
+       [
+        52,
+        3.25
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack2.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 62,
+      "pstate": "attack",
+      "pTick": 22,
+      "paction": "attack2",
+      "bstate": "hit",
+      "bTick": 0,
+      "ba": "hit",
+      "php": 100,
+      "bhp": 588,
+      "px": 500,
+      "py": 590,
+      "bx": 684.7,
+      "by": 590,
+      "combo": 2,
+      "bestCombo": 2
+     }
+    },
+    {
+     "phase": "post",
+     "shot": "docs/screenshots/contact/player-attack2-post-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack2",
+      "stateTick": 30,
+      "frame": "attack2_015",
+      "frameTick": 30,
+      "page": "gy-2",
+      "atlas": "public/assets/fighters/gy-2.webp",
+      "clip": "gy-attack2",
+      "clipSeconds": 2.407,
+      "anchors": [
+       [
+        0,
+        0.85
+       ],
+       [
+        22,
+        2.1
+       ],
+       [
+        52,
+        3.25
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack2.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 70,
+      "pstate": "attack",
+      "pTick": 30,
+      "paction": "attack2",
+      "bstate": "hit",
+      "bTick": 8,
+      "ba": "hit",
+      "php": 100,
+      "bhp": 588,
+      "px": 500,
+      "py": 590,
+      "bx": 688.5,
+      "by": 590,
+      "combo": 2,
+      "bestCombo": 2
+     }
+    }
+   ],
+   "check": {
+    "hpBefore": 594,
+    "hpAtContact": 588,
+    "hpAtPost": 588,
+    "damageApplied": 6,
+    "once": true
+   }
+  },
+  {
+   "id": "player-attack3",
+   "fighter": "player",
+   "damage": 8,
+   "note": "Real J chain at dx=180; boss AI frozen.",
+   "steps": [
+    {
+     "phase": "pre",
+     "shot": "docs/screenshots/contact/player-attack3-pre-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack3",
+      "stateTick": 22,
+      "frame": "attack3_011",
+      "frameTick": 22,
+      "page": "gy-2",
+      "atlas": "public/assets/fighters/gy-2.webp",
+      "clip": "gy-attack3",
+      "clipSeconds": 2.668,
+      "anchors": [
+       [
+        0,
+        1.7
+       ],
+       [
+        25,
+        2.8
+       ],
+       [
+        58,
+        3.65
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack3.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 99,
+      "pstate": "attack",
+      "pTick": 22,
+      "paction": "attack3",
+      "bstate": "idle",
+      "bTick": 21,
+      "ba": "idle",
+      "php": 100,
+      "bhp": 588,
+      "px": 500,
+      "py": 590,
+      "bx": 689.5,
+      "by": 590,
+      "combo": 2,
+      "bestCombo": 2
+     }
+    },
+    {
+     "phase": "contact",
+     "shot": "docs/screenshots/contact/player-attack3-contact-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack3",
+      "stateTick": 25,
+      "frame": "attack3_012",
+      "frameTick": 24,
+      "page": "gy-2",
+      "atlas": "public/assets/fighters/gy-2.webp",
+      "clip": "gy-attack3",
+      "clipSeconds": 2.8,
+      "anchors": [
+       [
+        0,
+        1.7
+       ],
+       [
+        25,
+        2.8
+       ],
+       [
+        58,
+        3.65
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack3.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 102,
+      "pstate": "attack",
+      "pTick": 25,
+      "paction": "attack3",
+      "bstate": "hit",
+      "bTick": 0,
+      "ba": "hit",
+      "php": 100,
+      "bhp": 580,
+      "px": 500,
+      "py": 590,
+      "bx": 689.5,
+      "by": 590,
+      "combo": 3,
+      "bestCombo": 3
+     }
+    },
+    {
+     "phase": "post",
+     "shot": "docs/screenshots/contact/player-attack3-post-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack3",
+      "stateTick": 32,
+      "frame": "attack3_016",
+      "frameTick": 32,
+      "page": "gy-2",
+      "atlas": "public/assets/fighters/gy-2.webp",
+      "clip": "gy-attack3",
+      "clipSeconds": 2.98,
+      "anchors": [
+       [
+        0,
+        1.7
+       ],
+       [
+        25,
+        2.8
+       ],
+       [
+        58,
+        3.65
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack3.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 109,
+      "pstate": "attack",
+      "pTick": 32,
+      "paction": "attack3",
+      "bstate": "hit",
+      "bTick": 7,
+      "ba": "hit",
+      "php": 100,
+      "bhp": 580,
+      "px": 500,
+      "py": 590,
+      "bx": 693.3,
+      "by": 590,
+      "combo": 3,
+      "bestCombo": 3
+     }
+    }
+   ],
+   "check": {
+    "hpBefore": 588,
+    "hpAtContact": 580,
+    "hpAtPost": 580,
+    "damageApplied": 8,
+    "once": true
+   }
+  },
+  {
+   "id": "player-attack4",
+   "fighter": "player",
+   "damage": 14,
+   "note": "Chain at dx=180 for hits 1–3; boss moved to dx=202 during attack3 chain window for clearer attack4 contact framing (inside 204 px reach).",
+   "steps": [
+    {
+     "phase": "pre",
+     "shot": "docs/screenshots/contact/player-attack4-pre-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack4",
+      "stateTick": 32,
+      "frame": "attack4_013",
+      "frameTick": 32,
+      "page": "gy-3",
+      "atlas": "public/assets/fighters/gy-3.webp",
+      "clip": "gy-attack4",
+      "clipSeconds": 1.542,
+      "anchors": [
+       [
+        0,
+        1
+       ],
+       [
+        36,
+        1.61
+       ],
+       [
+        48,
+        1.7
+       ],
+       [
+        64,
+        2.9
+       ],
+       [
+        76,
+        3.65
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack4.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 150,
+      "pstate": "attack",
+      "pTick": 32,
+      "paction": "attack4",
+      "bstate": "idle",
+      "bTick": 32,
+      "ba": "idle",
+      "php": 100,
+      "bhp": 580,
+      "px": 500,
+      "py": 590,
+      "bx": 703,
+      "by": 590,
+      "combo": 3,
+      "bestCombo": 3
+     }
+    },
+    {
+     "phase": "contact",
+     "shot": "docs/screenshots/contact/player-attack4-contact-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack4",
+      "stateTick": 36,
+      "frame": "attack4_015",
+      "frameTick": 36,
+      "page": "gy-3",
+      "atlas": "public/assets/fighters/gy-3.webp",
+      "clip": "gy-attack4",
+      "clipSeconds": 1.61,
+      "anchors": [
+       [
+        0,
+        1
+       ],
+       [
+        36,
+        1.61
+       ],
+       [
+        48,
+        1.7
+       ],
+       [
+        64,
+        2.9
+       ],
+       [
+        76,
+        3.65
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack4.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 154,
+      "pstate": "attack",
+      "pTick": 36,
+      "paction": "attack4",
+      "bstate": "knockdown",
+      "bTick": 0,
+      "ba": "knockdown",
+      "php": 100,
+      "bhp": 566,
+      "px": 500,
+      "py": 590,
+      "bx": 703,
+      "by": 590,
+      "combo": 4,
+      "bestCombo": 4
+     }
+    },
+    {
+     "phase": "post",
+     "shot": "docs/screenshots/contact/player-attack4-post-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "attack4",
+      "stateTick": 44,
+      "frame": "attack4_016",
+      "frameTick": 42,
+      "page": "gy-3",
+      "atlas": "public/assets/fighters/gy-3.webp",
+      "clip": "gy-attack4",
+      "clipSeconds": 1.67,
+      "anchors": [
+       [
+        0,
+        1
+       ],
+       [
+        36,
+        1.61
+       ],
+       [
+        48,
+        1.7
+       ],
+       [
+        64,
+        2.9
+       ],
+       [
+        76,
+        3.65
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/attack4.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 162,
+      "pstate": "attack",
+      "pTick": 44,
+      "paction": "attack4",
+      "bstate": "knockdown",
+      "bTick": 8,
+      "ba": "knockdown",
+      "php": 100,
+      "bhp": 566,
+      "px": 500,
+      "py": 590,
+      "bx": 713.6,
+      "by": 590,
+      "combo": 4,
+      "bestCombo": 4
+     }
+    }
+   ],
+   "check": {
+    "hpBefore": 580,
+    "hpAtContact": 566,
+    "hpAtPost": 566,
+    "damageApplied": 14,
+    "once": true
+   }
+  },
+  {
+   "id": "player-jumpKick",
+   "fighter": "player",
+   "damage": 12,
+   "note": "Stationary jump kick at dx=100; boss AI frozen.",
+   "steps": [
+    {
+     "phase": "pre",
+     "shot": "docs/screenshots/contact/player-jumpKick-pre-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "jumpKick",
+      "stateTick": 4,
+      "frame": "jumpKick_002",
+      "frameTick": 4,
+      "page": "gy-4",
+      "atlas": "public/assets/fighters/gy-4.webp",
+      "clip": "gy-jump-kick",
+      "clipSeconds": 1.135,
+      "anchors": [
+       [
+        0,
+        0.95
+       ],
+       [
+        8,
+        1.32
+       ],
+       [
+        20,
+        1.8
+       ],
+       [
+        34,
+        2.62
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/jumpKick.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 13,
+      "pstate": "jumpKick",
+      "pTick": 4,
+      "paction": "jumpKick",
+      "bstate": "idle",
+      "bTick": 13,
+      "ba": "idle",
+      "php": 100,
+      "bhp": 600,
+      "px": 500,
+      "py": 590,
+      "bx": 600,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "contact",
+     "shot": "docs/screenshots/contact/player-jumpKick-contact-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "jumpKick",
+      "stateTick": 8,
+      "frame": "jumpKick_004",
+      "frameTick": 8,
+      "page": "gy-4",
+      "atlas": "public/assets/fighters/gy-4.webp",
+      "clip": "gy-jump-kick",
+      "clipSeconds": 1.32,
+      "anchors": [
+       [
+        0,
+        0.95
+       ],
+       [
+        8,
+        1.32
+       ],
+       [
+        20,
+        1.8
+       ],
+       [
+        34,
+        2.62
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/jumpKick.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 17,
+      "pstate": "jumpKick",
+      "pTick": 8,
+      "paction": "jumpKick",
+      "bstate": "hit",
+      "bTick": 0,
+      "ba": "hit",
+      "php": 100,
+      "bhp": 588,
+      "px": 500,
+      "py": 590,
+      "bx": 600,
+      "by": 590,
+      "combo": 1,
+      "bestCombo": 1
+     }
+    },
+    {
+     "phase": "post",
+     "shot": "docs/screenshots/contact/player-jumpKick-post-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "jumpKick",
+      "stateTick": 16,
+      "frame": "jumpKick_008",
+      "frameTick": 16,
+      "page": "gy-4",
+      "atlas": "public/assets/fighters/gy-4.webp",
+      "clip": "gy-jump-kick",
+      "clipSeconds": 1.64,
+      "anchors": [
+       [
+        0,
+        0.95
+       ],
+       [
+        8,
+        1.32
+       ],
+       [
+        20,
+        1.8
+       ],
+       [
+        34,
+        2.62
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/jumpKick.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 25,
+      "pstate": "jumpKick",
+      "pTick": 16,
+      "paction": "jumpKick",
+      "bstate": "hit",
+      "bTick": 8,
+      "ba": "hit",
+      "php": 100,
+      "bhp": 588,
+      "px": 500,
+      "py": 590,
+      "bx": 605.5,
+      "by": 590,
+      "combo": 1,
+      "bestCombo": 1
+     }
+    }
+   ],
+   "check": {
+    "hpBefore": 600,
+    "hpAtContact": 588,
+    "hpAtPost": 588,
+    "damageApplied": 12,
+    "once": true
+   }
+  },
+  {
+   "id": "player-burst",
+   "fighter": "player",
+   "damage": 20,
+   "note": "J+K chord at dx=164 (boundary of the 360° ellipse); also costs Guan Yu 5 HP once.",
+   "steps": [
+    {
+     "phase": "pre",
+     "shot": "docs/screenshots/contact/player-burst-pre-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "burst",
+      "stateTick": 14,
+      "frame": "burst_007",
+      "frameTick": 14,
+      "page": "gy-5",
+      "atlas": "public/assets/fighters/gy-5.webp",
+      "clip": "gy-dragon-burst",
+      "clipSeconds": 0.87,
+      "anchors": [
+       [
+        0,
+        0.6
+       ],
+       [
+        18,
+        0.947
+       ],
+       [
+        26,
+        1.12
+       ],
+       [
+        36,
+        2.35
+       ],
+       [
+        52,
+        3.2
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/burst.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 16,
+      "pstate": "burst",
+      "pTick": 14,
+      "paction": "burst",
+      "bstate": "idle",
+      "bTick": 16,
+      "ba": "idle",
+      "php": 100,
+      "bhp": 600,
+      "px": 500,
+      "py": 590,
+      "bx": 664,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "contact",
+     "shot": "docs/screenshots/contact/player-burst-contact-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "burst",
+      "stateTick": 18,
+      "frame": "burst_009",
+      "frameTick": 18,
+      "page": "gy-5",
+      "atlas": "public/assets/fighters/gy-5.webp",
+      "clip": "gy-dragon-burst",
+      "clipSeconds": 0.947,
+      "anchors": [
+       [
+        0,
+        0.6
+       ],
+       [
+        18,
+        0.947
+       ],
+       [
+        26,
+        1.12
+       ],
+       [
+        36,
+        2.35
+       ],
+       [
+        52,
+        3.2
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/burst.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 20,
+      "pstate": "burst",
+      "pTick": 18,
+      "paction": "burst",
+      "bstate": "knockdown",
+      "bTick": 0,
+      "ba": "knockdown",
+      "php": 95,
+      "bhp": 580,
+      "px": 500,
+      "py": 590,
+      "bx": 664,
+      "by": 590,
+      "combo": 1,
+      "bestCombo": 1
+     }
+    },
+    {
+     "phase": "post",
+     "shot": "docs/screenshots/contact/player-burst-post-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "burst",
+      "stateTick": 26,
+      "frame": "burst_013",
+      "frameTick": 26,
+      "page": "gy-5",
+      "atlas": "public/assets/fighters/gy-5.webp",
+      "clip": "gy-dragon-burst",
+      "clipSeconds": 1.12,
+      "anchors": [
+       [
+        0,
+        0.6
+       ],
+       [
+        18,
+        0.947
+       ],
+       [
+        26,
+        1.12
+       ],
+       [
+        36,
+        2.35
+       ],
+       [
+        52,
+        3.2
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/burst.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 28,
+      "pstate": "burst",
+      "pTick": 26,
+      "paction": "burst",
+      "bstate": "knockdown",
+      "bTick": 8,
+      "ba": "knockdown",
+      "php": 95,
+      "bhp": 580,
+      "px": 500,
+      "py": 590,
+      "bx": 674.7,
+      "by": 590,
+      "combo": 1,
+      "bestCombo": 1
+     }
+    }
+   ],
+   "check": {
+    "hpBefore": 600,
+    "hpAtContact": 580,
+    "hpAtPost": 580,
+    "damageApplied": 20,
+    "once": true
+   }
+  },
+  {
+   "id": "player-rush",
+   "fighter": "player",
+   "damage": 10,
+   "note": "Double-tap D then J during the dash (real key events, stepped tick by tick); boss AI frozen.",
+   "steps": [
+    {
+     "phase": "pre",
+     "shot": "docs/screenshots/contact/player-rush-pre-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "rush",
+      "stateTick": 3,
+      "frame": "rush_001",
+      "frameTick": 2,
+      "page": "gy-3",
+      "atlas": "public/assets/fighters/gy-3.webp",
+      "clip": "gy-rush",
+      "clipSeconds": 1.31,
+      "anchors": [
+       [
+        0,
+        0.9
+       ],
+       [
+        6,
+        1.72
+       ],
+       [
+        12,
+        2.3
+       ],
+       [
+        34,
+        3.25
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/rush.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 10,
+      "pstate": "rush",
+      "pTick": 3,
+      "paction": "rush",
+      "bstate": "idle",
+      "bTick": 10,
+      "ba": "idle",
+      "php": 100,
+      "bhp": 600,
+      "px": 547,
+      "py": 590,
+      "bx": 660,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "contact",
+     "shot": "docs/screenshots/contact/player-rush-contact-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "rush",
+      "stateTick": 6,
+      "frame": "rush_003",
+      "frameTick": 6,
+      "page": "gy-4",
+      "atlas": "public/assets/fighters/gy-4.webp",
+      "clip": "gy-rush",
+      "clipSeconds": 1.72,
+      "anchors": [
+       [
+        0,
+        0.9
+       ],
+       [
+        6,
+        1.72
+       ],
+       [
+        12,
+        2.3
+       ],
+       [
+        34,
+        3.25
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/rush.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 13,
+      "pstate": "rush",
+      "pTick": 6,
+      "paction": "rush",
+      "bstate": "hit",
+      "bTick": 0,
+      "ba": "hit",
+      "php": 100,
+      "bhp": 590,
+      "px": 554.2,
+      "py": 590,
+      "bx": 660,
+      "by": 590,
+      "combo": 1,
+      "bestCombo": 1
+     }
+    },
+    {
+     "phase": "post",
+     "shot": "docs/screenshots/contact/player-rush-post-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "player",
+      "animation": "rush",
+      "stateTick": 16,
+      "frame": "rush_008",
+      "frameTick": 16,
+      "page": "gy-4",
+      "atlas": "public/assets/fighters/gy-4.webp",
+      "clip": "gy-rush",
+      "clipSeconds": 2.473,
+      "anchors": [
+       [
+        0,
+        0.9
+       ],
+       [
+        6,
+        1.72
+       ],
+       [
+        12,
+        2.3
+       ],
+       [
+        34,
+        3.25
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/player/rush.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 23,
+      "pstate": "rush",
+      "pTick": 16,
+      "paction": "rush",
+      "bstate": "hit",
+      "bTick": 10,
+      "ba": "hit",
+      "php": 100,
+      "bhp": 590,
+      "px": 590,
+      "py": 590,
+      "bx": 666.1,
+      "by": 590,
+      "combo": 1,
+      "bestCombo": 1
+     }
+    }
+   ],
+   "check": {
+    "hpBefore": 600,
+    "hpAtContact": 590,
+    "hpAtPost": 590,
+    "damageApplied": 10,
+    "once": true
+   }
+  },
+  {
+   "id": "boss-broadSwing",
+   "fighter": "boss",
+   "damage": 14,
+   "note": "Guan Yu stands inside the reachable zone (dx=200); rig-fallback fangtian halberd; boss AI frozen, move forced in place.",
+   "steps": [
+    {
+     "phase": "pre",
+     "shot": "docs/screenshots/contact/boss-broadSwing-pre-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "broadSwing",
+      "stateTick": 34,
+      "frame": "broadSwing_011",
+      "frameTick": 33,
+      "page": "lb-1",
+      "atlas": "public/assets/fighters/lb-1.webp",
+      "clip": "lb-broad-swing",
+      "clipSeconds": 2.28,
+      "anchors": [
+       [
+        0,
+        0.75
+       ],
+       [
+        40,
+        2.55
+       ],
+       [
+        96,
+        3.7
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/broadSwing.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 38,
+      "pstate": "idle",
+      "pTick": 38,
+      "paction": "idle",
+      "bstate": "broadSwing",
+      "bTick": 34,
+      "ba": "broadSwing",
+      "php": 100,
+      "bhp": 600,
+      "px": 620,
+      "py": 590,
+      "bx": 820,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "contact",
+     "shot": "docs/screenshots/contact/boss-broadSwing-contact-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "broadSwing",
+      "stateTick": 40,
+      "frame": "broadSwing_013",
+      "frameTick": 39,
+      "page": "lb-1",
+      "atlas": "public/assets/fighters/lb-1.webp",
+      "clip": "lb-broad-swing",
+      "clipSeconds": 2.55,
+      "anchors": [
+       [
+        0,
+        0.75
+       ],
+       [
+        40,
+        2.55
+       ],
+       [
+        96,
+        3.7
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/broadSwing.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 44,
+      "pstate": "hit",
+      "pTick": 0,
+      "paction": "hit",
+      "bstate": "broadSwing",
+      "bTick": 40,
+      "ba": "broadSwing",
+      "php": 86,
+      "bhp": 600,
+      "px": 620,
+      "py": 590,
+      "bx": 820,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "post",
+     "shot": "docs/screenshots/contact/boss-broadSwing-post-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "broadSwing",
+      "stateTick": 46,
+      "frame": "broadSwing_015",
+      "frameTick": 45,
+      "page": "lb-1",
+      "atlas": "public/assets/fighters/lb-1.webp",
+      "clip": "lb-broad-swing",
+      "clipSeconds": 2.673,
+      "anchors": [
+       [
+        0,
+        0.75
+       ],
+       [
+        40,
+        2.55
+       ],
+       [
+        96,
+        3.7
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/broadSwing.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 50,
+      "pstate": "hit",
+      "pTick": 6,
+      "paction": "hit",
+      "bstate": "broadSwing",
+      "bTick": 46,
+      "ba": "broadSwing",
+      "php": 86,
+      "bhp": 600,
+      "px": 609.9,
+      "py": 590,
+      "bx": 820,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    }
+   ],
+   "check": {
+    "hpBefore": 100,
+    "hpAtContact": 86,
+    "hpAtPost": 86,
+    "damageApplied": 14,
+    "once": true
+   }
+  },
+  {
+   "id": "boss-spin",
+   "fighter": "boss",
+   "damage": 14,
+   "note": "Inside the 360° ellipse at dx=140; boss AI frozen, move forced in place.",
+   "steps": [
+    {
+     "phase": "pre",
+     "shot": "docs/screenshots/contact/boss-spin-pre-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "spinWindup",
+      "stateTick": 30,
+      "frame": "spinWindup_015",
+      "frameTick": 30,
+      "page": "lb-7",
+      "atlas": "public/assets/fighters/lb-7.webp",
+      "clip": "lb-spin-windup",
+      "clipSeconds": 2.891,
+      "anchors": [
+       [
+        0,
+        0.45
+       ],
+       [
+        12,
+        1.5
+       ],
+       [
+        34,
+        3.2
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/spinWindup.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 32,
+      "pstate": "idle",
+      "pTick": 32,
+      "paction": "idle",
+      "bstate": "spinWindup",
+      "bTick": 30,
+      "ba": "spinWindup",
+      "php": 100,
+      "bhp": 600,
+      "px": 620,
+      "py": 590,
+      "bx": 760,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "contact",
+     "shot": "docs/screenshots/contact/boss-spin-contact-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "spin",
+      "stateTick": 2,
+      "frame": "spin_001",
+      "frameTick": 2,
+      "page": "lb-7",
+      "atlas": "public/assets/fighters/lb-7.webp",
+      "clip": "lb-spin",
+      "clipSeconds": 2.31,
+      "anchors": [
+       [
+        0,
+        2.2
+       ],
+       [
+        2,
+        2.31
+       ],
+       [
+        6,
+        2.42
+       ],
+       [
+        84,
+        3.7
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/spin.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 38,
+      "pstate": "knockdown",
+      "pTick": 0,
+      "paction": "knockdown",
+      "bstate": "spin",
+      "bTick": 2,
+      "ba": "spin",
+      "php": 86,
+      "bhp": 600,
+      "px": 620,
+      "py": 590,
+      "bx": 760,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "post",
+     "shot": "docs/screenshots/contact/boss-spin-post-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "spin",
+      "stateTick": 12,
+      "frame": "spin_005",
+      "frameTick": 10,
+      "page": "lb-7",
+      "atlas": "public/assets/fighters/lb-7.webp",
+      "clip": "lb-spin",
+      "clipSeconds": 2.518,
+      "anchors": [
+       [
+        0,
+        2.2
+       ],
+       [
+        2,
+        2.31
+       ],
+       [
+        6,
+        2.42
+       ],
+       [
+        84,
+        3.7
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/spin.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 48,
+      "pstate": "knockdown",
+      "pTick": 10,
+      "paction": "knockdown",
+      "bstate": "spin",
+      "bTick": 12,
+      "ba": "spin",
+      "php": 86,
+      "bhp": 600,
+      "px": 609.7,
+      "py": 590,
+      "bx": 760,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    }
+   ],
+   "check": {
+    "hpBefore": 100,
+    "hpAtContact": 86,
+    "hpAtPost": 86,
+    "damageApplied": 14,
+    "once": true
+   }
+  },
+  {
+   "id": "boss-rush",
+   "fighter": "boss",
+   "damage": 13,
+   "note": "Guan Yu in the locked lane at dx=450; boss AI frozen, move forced in place; contact is the exact collision tick.",
+   "steps": [
+    {
+     "phase": "pre",
+     "shot": "docs/screenshots/contact/boss-rush-pre-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "rushWindup",
+      "stateTick": 30,
+      "frame": "rushWindup_015",
+      "frameTick": 30,
+      "page": "lb-3",
+      "atlas": "public/assets/fighters/lb-3.webp",
+      "clip": "lb-rush-windup",
+      "clipSeconds": 2.95,
+      "anchors": [
+       [
+        0,
+        0.45
+       ],
+       [
+        12,
+        1.6
+       ],
+       [
+        30,
+        2.95
+       ],
+       [
+        36,
+        3.35
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/rushWindup.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 32,
+      "pstate": "idle",
+      "pTick": 32,
+      "paction": "idle",
+      "bstate": "rushWindup",
+      "bTick": 30,
+      "ba": "rush",
+      "php": 100,
+      "bhp": 600,
+      "px": 350,
+      "py": 590,
+      "bx": 800,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "contact",
+     "shot": "docs/screenshots/contact/boss-rush-contact-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "rushCharge",
+      "stateTick": 35,
+      "frame": "rushCharge_017",
+      "frameTick": 34,
+      "page": "lb-4",
+      "atlas": "public/assets/fighters/lb-4.webp",
+      "clip": "lb-rush-charge",
+      "clipSeconds": 2.904,
+      "anchors": [
+       [
+        0,
+        1.45
+       ],
+       [
+        6,
+        1.65
+       ],
+       [
+        24,
+        2.55
+       ],
+       [
+        38,
+        3
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/rushCharge.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 73,
+      "pstate": "hit",
+      "pTick": 0,
+      "paction": "hit",
+      "bstate": "rushCharge",
+      "bTick": 35,
+      "ba": "rush",
+      "php": 87,
+      "bhp": 600,
+      "px": 350,
+      "py": 590,
+      "bx": 438.3,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "post",
+     "shot": "docs/screenshots/contact/boss-rush-post-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "rushRecover",
+      "stateTick": 0,
+      "frame": "rushRecover_000",
+      "frameTick": 0,
+      "page": "lb-4",
+      "atlas": "public/assets/fighters/lb-4.webp",
+      "clip": "lb-rush-charge",
+      "clipSeconds": 3,
+      "anchors": [
+       [
+        0,
+        3
+       ],
+       [
+        14,
+        3.3
+       ],
+       [
+        44,
+        3.75
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/rushRecover.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 77,
+      "pstate": "hit",
+      "pTick": 4,
+      "paction": "hit",
+      "bstate": "rushRecover",
+      "bTick": 0,
+      "ba": "rush",
+      "php": 87,
+      "bhp": 600,
+      "px": 343.4,
+      "py": 590,
+      "bx": 438.3,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    }
+   ],
+   "check": {
+    "hpBefore": 100,
+    "hpAtContact": 87,
+    "hpAtPost": 87,
+    "damageApplied": 13,
+    "once": true
+   }
+  },
+  {
+   "id": "boss-grabThrow",
+   "fighter": "boss",
+   "damage": 15,
+   "note": "Pre frame is the arm-extended lb-grab-hold-a3 hold; contact frame is the throw landing (the only damage tick); post is getup. Centered at dx=100; boss AI frozen, move forced in place.",
+   "steps": [
+    {
+     "phase": "pre",
+     "shot": "docs/screenshots/contact/boss-grabThrow-pre-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "grabHold",
+      "stateTick": 8,
+      "frame": "grabHold_004",
+      "frameTick": 8,
+      "page": "lb-5",
+      "atlas": "public/assets/fighters/lb-5.webp",
+      "clip": "lb-grab-hold-a3",
+      "clipSeconds": 2.2,
+      "anchors": [
+       [
+        0,
+        1.8
+       ],
+       [
+        8,
+        2.2
+       ],
+       [
+        26,
+        3.6
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/grabHold.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 42,
+      "pstate": "grabbed",
+      "pTick": 8,
+      "paction": "grabbed",
+      "bstate": "grabHold",
+      "bTick": 8,
+      "ba": "grab",
+      "php": 100,
+      "bhp": 600,
+      "px": 496,
+      "py": 590,
+      "bx": 700,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "contact",
+     "shot": "docs/screenshots/contact/boss-grabThrow-contact-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "knockdown",
+      "stateTick": 0,
+      "frame": "knockdown_000",
+      "frameTick": 0,
+      "page": "lb-8",
+      "atlas": "public/assets/fighters/lb-8.webp",
+      "clip": "lb-knockdown",
+      "clipSeconds": 0.9,
+      "anchors": [
+       [
+        0,
+        0.9
+       ],
+       [
+        10,
+        1.45
+       ],
+       [
+        22,
+        2.1
+       ],
+       [
+        32,
+        2.8
+       ],
+       [
+        40,
+        3.3
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/knockdown.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 96,
+      "pstate": "knockdown",
+      "pTick": 0,
+      "paction": "knockdown",
+      "bstate": "throw",
+      "bTick": 36,
+      "ba": "grab",
+      "php": 85,
+      "bhp": 600,
+      "px": 256,
+      "py": 590,
+      "bx": 700,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    },
+    {
+     "phase": "post",
+     "shot": "docs/screenshots/contact/boss-grabThrow-post-chrome-1280x720.jpg",
+     "frame": {
+      "fighter": "boss",
+      "animation": "idle",
+      "stateTick": 0,
+      "frame": "idle_000",
+      "frameTick": 0,
+      "page": "lb-0",
+      "atlas": "public/assets/fighters/lb-0.webp",
+      "clip": "lb-idle",
+      "clipSeconds": 0.1,
+      "anchors": [
+       [
+        0,
+        0.1
+       ],
+       [
+        210,
+        3.6
+       ]
+      ],
+      "sheet": "production-archive/reference-sheets/boss/idle.png"
+     },
+     "state": {
+      "ok": true,
+      "tick": 164,
+      "pstate": "idle",
+      "pTick": 0,
+      "paction": "idle",
+      "bstate": "idle",
+      "bTick": 58,
+      "ba": "idle",
+      "php": 85,
+      "bhp": 600,
+      "px": 256,
+      "py": 590,
+      "bx": 700,
+      "by": 590,
+      "combo": 0,
+      "bestCombo": 0
+     }
+    }
+   ],
+   "check": {
+    "hpBefore": 100,
+    "hpAtContact": 85,
+    "hpAtPost": 85,
+    "damageApplied": 15,
+    "once": true
+   }
+  }
+ ]
+}

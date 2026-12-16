@@ -16,14 +16,17 @@ Prompts, dimensions and SHA-256 checksums are archived in `masters.json`.
 
 ## Motion clips
 
-- **36 clips** (`clips/raw/muse/*.mp4`, 960×960, 4.0 s, 24 fps) were generated with
-  **Muse Video image-to-video** (`muse.ai`) through the `muse_draw_video` tool using the
-  account `xmiao76@gmail.com` (Power plan, free weekly quota; usage went from 0 % to 14 %).
-  The first pass produced 33 clips (31 delegated + 2 probes). After independent review,
-  three targeted retries were generated: `lb-grab-hold-a2` (accepted), and
+- **37 clips** (`clips/raw/muse/*.mp4`, 960×960, 4.0 s, 24 fps) were generated with
+  **Muse Video image-to-video** (`muse.ai`) through the `muse_draw_video` tool. The first
+  pass produced 33 clips (31 delegated + 2 probes) and three review-driven retries on
+  account `xmiao76@gmail.com` (Power plan, free weekly quota; usage went from 0 % to 14 %):
+  `lb-grab-hold-a2` (later rejected: zoomed/cropped legs and halberd), and
   `lb-broad-swing-a2` + `lb-broad-swing-a3` (rejected for fangtian-halberd continuity, kept
-  with their prompts and review sheets in `reference-sheets/rig-fallback/`). No purchases,
-  upgrades, other providers or billing changes were made.
+  with their prompts and review sheets). A fourth retry, `lb-grab-hold-a3`, was generated
+  on account `xmiao08@gmail.com` (Muse selected it; its weekly quota was shown at 98 % used
+  at selection) and accepted (wide static framing, arm extended, intact halberd), then
+  mirrored deterministically in processing. No purchases, upgrades, other providers or
+  billing changes were made.
 - **Broad Swing weapon fallback.** Because all three Muse attempts lost the fangtian
   huaji's spear tip/two crescent blades during the swing, the shipped Broad Swing frames
   keep the body/cape/plume motion of the first clip and re-project a clean fangtian halberd

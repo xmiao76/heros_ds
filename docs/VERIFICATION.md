@@ -14,8 +14,8 @@ self-approve any gate.
   repository. Its playable character artwork, animations, UI and tests were removed in the
   rewrite, while its screenshots were retained as the "Before" reference.
 - The second build replaced the implementation with a new 60 Hz simulation, new UI, new
-  masters and 36 new Muse motion clips (plus 3 review-driven retries), a new processing
-  pipeline and new unit/browser tests.
+  masters and 37 new Muse motion clips (33 first-pass + 4 review-driven retries, 3 kept as
+  rejected attempts), a new processing pipeline and new unit/browser tests.
 - **G0 → G1 → G2 → G3 → G4 → G5 → G6** were followed in order. The independent reviewer
   returned G0 PASS and G1–G4 REWORK on the first candidate; all findings were repaired and
   resubmitted before any G5/G6 work. See `docs/REVIEWS.md` for the exact reviewer identity
@@ -29,9 +29,9 @@ self-approve any gate.
 | Capability | Verified result |
 | --- | --- |
 | Character/background masters | `gpt-image-2` via the ChatGPT subscription (`image_generate`), 3 masters produced on 2026-12-16: Guan Yu, Lü Bu, empty clearing. Sizes/prompts/SHA-256 in `production-archive/masters.json`. |
-| Motion video | **Muse Video image-to-video** (`muse_draw_video`), account `xmiao76@gmail.com`, 960×960 / 4.0 s / 24 fps. 36 clips archived: 33 first-pass (2 manual probes + 31 sequential via media-runner subagent) + 3 targeted retries after review. Weekly quota 0% → 14%; no purchases or billing changes. |
+| Motion video | **Muse Video image-to-video** (`muse_draw_video`), 960×960 / 4.0 s / 24 fps. 37 clips archived: 33 first-pass on `xmiao76@gmail.com` (2 manual probes + 31 sequential via media-runner subagent; weekly quota 0% → 14%) + 3 retries on that account (hold-a2, Broad Swing-a2/a3) + 1 further hold retry generated on `xmiao08@gmail.com` (tool selected it; its weekly quota was shown 98% used at selection). No purchases or billing changes. |
 | Grok video | Not used; the previous attempt in this environment was unavailable (region restriction). No Grok clips are in the archive. |
-| Retry outcome | `lb-grab-hold-a2` accepted (arm extended steadily, intact halberd). `lb-broad-swing-a2` and `-a3` rejected (fangtian head lost its side blades/shape); Broad Swing switched to the documented 2D halberd-rig fallback after 3 failed attempts. All failed clips, prompts, task IDs, hashes and review sheets are kept. |
+| Retry outcome | `lb-grab-hold-a3` accepted (wide full-body framing, extended arm, intact halberd; mirrored in processing). `lb-grab-hold-a2` rejected after review (Muse zoomed in and hard-cropped legs/halberd). `lb-broad-swing-a2` and `-a3` rejected (fangtian head lost its side blades/shape); Broad Swing switched to the documented 2D halberd-rig fallback after 3 failed attempts. All failed clips, prompts, task IDs, hashes and review sheets are kept. |
 | Processing | Python 3.12 venv (`requirements-lock.txt`): Pillow/NumPy/SciPy/imageio-ffmpeg. Chroma key → canonical 60 Hz frames → WebP atlases/JSON → manifest. `postprocess.py` applies settle blends and the Broad Swing rig overlay. |
 
 ## 3. What the candidate contains
@@ -45,8 +45,8 @@ self-approve any gate.
 - **Presentation**: DOM HUD/title/control/pause/results overlays scaled from a 1280×720
   stage; Phaser 3 canvas sprite layer with shadows, telegraphs, hit sparks/dust/numbers,
   camera shakes; procedural Web Audio cues and phase-layered score.
-- **Animation data**: 39 animations packed into 22 WebP atlas pages (870 frames, 13.64 MB),
-  36 Muse source clips (including failed attempts), 3 masters, 3 chained references.
+- **Animation data**: 39 animations packed into 22 WebP atlas pages (874 frames, 13.65 MB),
+  37 Muse source clips (including failed attempts), 3 masters, 3 chained references.
 - **Docs/tests**: README, this report, review ledger, archive README/credits, 10 Vitest
   files, Playwright e2e scenarios, footage capture script.
 
@@ -71,9 +71,14 @@ self-approve any gate.
 
 Detailed in [`docs/REVIEWS.md`](REVIEWS.md). In short:
 
-- **G1:** attack1/attack2 retimed to forward contact and attack1 settles into idle; Rolling
-  Rush recovery clip clock is now strictly forward (`3.00–3.75 s` after charge `1.45–3.00 s`),
-  jump landing is monotonic; normal-speed exchange footage and timestamped sequences added.
+- **G1:** attack1/attack2 timings align visible contact with their damage ticks (attack1
+  first overlaps the target on tick 20, attack2 on tick 22) and attack1 settles into idle with
+  only one short crossfade frame; Rolling Rush recovery continues forward in the same clip
+  (`3.00–3.75 s` after charge `1.45–3.00 s`), jump landing is monotonic. The exchange video
+  now shows two **unbroken complete exchanges** (approach → J → reaction/recovery → Rolling
+  Rush warning/charge → real sidestep → recovery, once right-facing and once mirrored), with
+  no reset or reposition inside either exchange; only initial staging and the in-place Rush
+  force are disclosed. `docs/media/exchange-both-ways.mp4` + timestamped sequence.
 - **G2:** late J presses during a dash keep their dash context and resolve into Shoulder Rush
   (unit test loops every dash tick 0–17 in both directions; browser dispatches into the real
   keydown handler on the last rendered dash ticks and verifies no attack1). Dragon Burst is
@@ -83,14 +88,30 @@ Detailed in [`docs/REVIEWS.md`](REVIEWS.md). In short:
   reviewer's exact understated points and mirrors now take damage inside the warnings while
   just-outside points stay safe. Natural phase-II AI Grab was demonstrated. Balance mean
   corrected/recorded as 103.8 s.
-- **G4:** attack4 contact tick 36 is on a clearly forward-extended blade held through ticks
-  36–48; attack2 contact at 2.10 s; attack4/attack2 contact sheets show the blade toward the
-  target. Grab Hold uses `lb-grab-hold-a2`, Guan Yu held at the hand (`holdOffset` 204),
-  drawn in front, and lands 444 px clear after a 240 px throw flight. Broad Swing uses the
+- **G4:** visible-contact timing was retuned by frame overlap and verified tick by tick:
+  attack1 first displays contact at tick 20 (damage tick 20); attack4 first extends into the
+  target at tick 36 (damage tick 36), pre-tick 34 has no overlap; Burst shows the forward
+  guandao sweep at tick 18 (damage tick 18) instead of a behind-the-body pose; attack3's
+  visible contact starts at tick 24 (damage tick 25, within one tick); the Spin clip was
+  remapped to a 2-tick step so its first active tick 2 shows the halberd sweep (damage tick
+  2); Broad Swing's sheet/damage tick 40 is verified both as a hit (video + trace) and miss.
+  `docs/CONTACT_TRACES.md` + `contact-traces.json` + 33 exact-tick pre/contact/post game
+  screenshots cover all 11 damaging windows (attacks 1–4, jump kick, Burst, Shoulder Rush,
+  Broad Swing, Spin, Rolling Rush, Grab landing), each with HP once-checks and the clip →
+  reference-sheet → atlas-page → rendered-frame mapping; the trace clock holds and steps one
+  fixed tick at a time (`__duel.stepTicks(1)`) so odd ticks are captured exactly.
+  Grab Hold now uses the accepted wide-framed third attempt `lb-grab-hold-a3`
+  (`holdOffset` 204), deterministically horizontally mirrored so the free arm reaches
+  screen-left; all sampled frames keep boots, plumes and halberd inside the plate, and it is
+  verified left/right facing, centered and at both corners. A rejected attempt
+  (`lb-grab-hold-a2`) that zoomed/cropped the legs and halberd is archived. Throw landings
+  are clamped to the 232 px screen-safe margin (central 444 px separation retained; corner
+  examples land at 268 px visual separation with the lying sprite fully on-screen); downed
+  and hit-stun sprites are also edge-clamped in rendering. Broad Swing uses the
   third-attempt rig fallback (body/cape motion + clean fangtian cutout from the same clip's
-  first frame, hand-keyed keyframes/erasers); failed attempts are archived. Burst and attack
-  recoveries settle into idle. Normal-speed full duel with phase/mute/audio-cue evidence was
-  recorded.
+  first frame, hand-keyed keyframes/erasers); failed attempts are archived. The full duel
+  now includes the synchronized **actual game audio mix** captured post-compressor via a
+  MediaStream destination, including the mute intervals.
 
 ## 5. Checks actually run
 
@@ -103,35 +124,59 @@ Detailed in [`docs/REVIEWS.md`](REVIEWS.md). In short:
 - Balance (`tests/balance.test.ts`, seeds 101…1212): **12/12 victories, mean 103.8 s, range
   100.0–106.2 s**; every seed saw phases 1–3 and broadSwing/guard/rush/spin.
 
-### Browser tests
+### Browser tests and traces
+Round 3 scenarios run on the final built assets (Chrome 1280×720, real keys except the noted
+held-clock key events/step-driven trace capture):
+- `combat-showcase` **40 checks passed** — chain 1–4, Burst, jump kick, Shoulder Rush (incl.
+  late-dash J dispatches both directions), grab/hold/landing (now 444 px with the new hold
+  art), Broad Swing/Rush/Spin warnings and escapes, phase stances.
+- `warning-zones` **13 checks passed**; `natural-grab` **6 checks passed** (seed 1, phase II,
+  no forced move; hold full-body, landing 444 px at x=256); `corner-escapes` **40 checks
+  passed** (throw/warning escapes at corners both facings).
+- `capture-contact-traces`: **11 damaging actions, 33 exact-tick pre/contact/post frames,
+  every HP once-check passed**; see `docs/CONTACT_TRACES.md` and
+  `docs/contact-traces.json`.
+- `full-playthrough` **12 checks passed** (118.7 s): real-key bot play from title to Victory
+  overlay and Enter retry in the final build.
+- `title-controls`, `results-records` and `storage-unavailable` passed on the previous
+  candidate; their code paths were not changed in Round 3 (the only UI-adjacent changes are
+  the new hold/landing art, an attack-in-front depth rule and edge clamping), so they are
+  reused for the G1/G4 review and will be rerun in the complete G5 suite after approval.
 _Final G5 suite results (Chrome/Edge × 1280×720/1920×1080, default-WebGL and canvas) go here
-after the independent G1–G4 re-review approval; the scenarios run immediately before that
-approval on the final assets were: combat-showcase 39 checks, warning-zones 13 checks,
-natural-grab 6 checks, all passed. See `docs/e2e-report.json` for the full-suite record once
-the final G5 run is appended._
+after the independent G1–G4 re-review approval; `docs/e2e-report.json` will carry the full
+suite record then._
 
 ### Normal-speed footage (headless Chrome, real keyboard events)
-- `docs/media/exchange-both-ways.mp4` — 5 staged scenes (right-facing approach→attack1→
-  hitstun→recovery/idle, Rolling Rush warning→charge→recovery with real S sidestep, Grab→
-  arm-extended hold→throw→444 px clear landing→getup, mirrored left-facing approach→attack1,
-  Broad Swing rig warning→contact→recovery with depth sidestep). 15.4 s wall vs 12.4 s
-  simulated across scenes (staged debug resets/pauses plus headless frame stretching account
-  for the difference; the video is a raw real-time capture, not sped up); 1280×720, no audio
-  track. Sequence: `exchange-both-ways-sequence.{md,json}` (markers, per-state rows,
+- `docs/media/exchange-both-ways.mp4` — 7 staged scenes, 1280×720, no audio track:
+  **Exchange 1** is one unbroken right-facing scene (ArrowRight approach → J attack1 → hit
+  reaction → full recovery to idle → Rolling Rush warning → charge → real S depth sidestep →
+  recovery; tick runs continuously 1→225, no reset/reposition inside; rush forced in place
+  after recovery). **Exchange 2** is the same complete exchange mirrored left-facing (tick
+  1→210). Then centered Grab hold/throw/landing (new full-body a3 art) both facings, corner
+  throws near both walls (landing x=232/1048 clamp, gap 268, fully visible), and a confirmed
+  **Broad Swing hit** (HP 100→86 once, recovery). 25.44 s wall vs 22.58 simulated seconds
+  across the seven scenes (raw real-time capture, not sped up; 28.0 s video including lead/
+  trail). Sequence: `exchange-both-ways-sequence.{md,json}` (44 markers, per-state rows,
   wall/sim seconds, audio cue counts).
 - `docs/media/full-duel.mp4` — complete AI-driven duel played with real Playwright keyboard
-  events by the practiced-player bot: final game mode `result`, 6491 simulation ticks
-  (108.2 sim s), Guan Yu 44 HP / Lü Bu 0 HP, best combo 6, phases 1/2/3, warnings
-  rush/guard/broadSwing/spin, Victory overlay and Enter retry. Mute was toggled on/off at
-  the start and at each phase transition (each check observed `audio.muted` false→true→false,
-  audio unlocked/running). **Pacing disclosure:** raw wall 126.26 s vs simulated 108.25 s
-  (headless software rendering stretched wall time). The MP4 is therefore time-compressed
-  to the 60 Hz simulation clock by factor 1.166 (playback length 110.8 s) so gameplay and
-  the in-game timer play at the intended speed; no frames/events were fabricated and the
-  sequence rows/markers retain raw wall times. Raw WebM is kept at
-  `e2e/.artifacts/footage/full-duel.webm` (git-ignored). `full-duel-sequence.{md,json}` has
-  markers, rows, audio cue counts, mute checks and the video note. Audio cues are procedural
-  Web Audio; no audio track is embedded in the video.
+  events by the practiced-player bot: final game mode `result`, 6352 simulation ticks
+  (105.9 sim s), Guan Yu 72 HP / Lü Bu 0 HP, best combo 6, phases 1/2/3, warnings
+  rush/broadSwing/guard/spin, Victory overlay and Enter retry. Mute was toggled on/off at
+  the start and at each phase transition (each check observed `audio.muted`
+  false→true→false, audio unlocked/running). **Audio:** the MP4 has an AAC stereo 48 kHz
+  track capturing the live post-compressor game mix (music, cues, silence while muted)
+  through a verified MediaStreamDestination/MediaRecorder tap; `docs/audio-capture-analysis.json`
+  records the stream info and measurements (overall peak 0.567; start-mute plateau
+  0.20–0.75 s peak 3e-5/rms 3e-6 between an initial cue and signal after unmute at peak
+  0.224). The 300 ms phase-transition mute checks show as short level dips because the
+  AudioContext clock under headless load stretches them; this is disclosed rather than
+  hidden. **Pacing disclosure:** raw wall 114.25 s vs simulated 106.0 s; the MP4 is
+  time-compressed by factor 1.078 to the 60 Hz simulation clock (video 109.2 s, audio
+  atempo-aligned with 2.08 s lead-in), so the in-game timer matches playback. No
+  frames/events were fabricated; sequence rows/markers keep raw wall times, and the raw
+  WebM/audio are retained at `e2e/.artifacts/footage/full-duel.webm` and
+  `full-duel-audio.webm` (git-ignored). `full-duel-sequence.{md,json}` has markers, rows,
+  audio cue counts, mute checks and the video/audio notes.
 - Raw WebM recordings remain under `e2e/.artifacts/footage/` (git-ignored); MP4s are
   transcoded with the pinned ffmpeg.
 
@@ -145,21 +190,32 @@ _To be filled with matched 1280×720 captures after the re-review approval (base
 
 - Reference sheets: `production-archive/reference-sheets/{player,boss}/<action>.png` with
   numbered ticks, clip times and CONTACT/active/release markers.
-- Contact frames: attack1 tick 20 sees the guandao extended forward; attack2 tick 22 and
-  attack4 tick 36 likewise (sheet `CONTACT` tiles). In actual play Guan Yu's strike frames
-  are drawn above Lü Bu so the weapon is not hidden behind the boss. For the `02` still,
-  the verification-only `__duel.hold(true)` hook freezes the real chain at attack4 contact
-  stateTick 36, and the boss was moved to `dx=202` (inside the 204 px reach) during
-  attack3's chain window so the extended guandao is not fully inside Lü Bu's body; the
-  floating `−14` damage number overlaps the blade tip in that still, so the reference-sheet
-  `CONTACT` tile and the control-flow/HP checks are the primary pose/contact evidence.
-  Broad Swing tick 39/40 uses the rig-projected fangtian head extended forward/up; the sheet
-  shows the intact two-crescent head + spear tip in every frame. Jump kick tick 8 foot
-  impact. Burst tick 18 sweep/contact. Grab connects at the end of the 30-tick warning;
-  throw landing damage happens once after 24 flight ticks; the landing is 444 px from Lü Bu.
-- Source trace: `broadSwing` body from first `lb-broad-swing` attempt + rig (`rigs/broadswing.json`);
-  `grabHold` from `lb-grab-hold-a2`; `attack*`/`burst` from retimed `gy-attack*`/`gy-dragon-burst`
-  clips; manifest and atlas checks in `tests/anim.test.ts`.
+- **Every damaging window** has exact-tick pre/contact/post game screenshots, HP once-checks
+  and a clip → sheet → atlas → rendered frame mapping in
+  [`docs/CONTACT_TRACES.md`](CONTACT_TRACES.md) (machine-readable
+  `docs/contact-traces.json`; frames under `docs/screenshots/contact/`). Contact ticks from
+  the rendered game: attack1 20, attack2 22, attack3 25, attack4 36, jump kick 8, Burst 18
+  (also −5 HP self-cost once), Shoulder Rush 6, Broad Swing 40, Spin 2, Rolling Rush
+  collision 35, Grab landing tick 36 of the throw state. Every contact step records the
+  expected HP change and an unchanged post-step (once = yes for all 11). These frames were
+  captured by holding the clock and advancing one normal fixed step at a time
+  (`__duel.hold(true)` + `__duel.stepTicks(1)` with real key events), so odd ticks are exact.
+- Visible-contact alignment: attack1's first overlapping frame is now tick 20 (damage tick
+  20); attack4's is tick 36 (pre tick 34 has no overlap; damage tick 36); Burst's is tick 18
+  with the forward crescent sweep (damage tick 18); Spin starts on the sweep pose with step
+  2, so active tick 2 (damage tick 2) shows the halberd contacting; Broad Swing's sheet
+  CONTACT is tick 40, where the rig fangtian reaches the target (the exchange and trace show
+  a hit; the earlier miss-only scene was removed). Attack3's overlapping frame begins at
+  tick 24 while damage lands at tick 25 (within one tick).
+- Reference sheets (`production-archive/reference-sheets/{player,boss}/<action>.png`) show
+  every final frame with tick, clip time and markers. In play Guan Yu's strike frames are
+  drawn above Lü Bu so the weapon is not hidden; the `02` still additionally freezes the
+  real chain at attack4 tick 36 with the boss moved to dx=202, but its floating −14 caption
+  overlaps the blade, so the trace frames/sheet are the primary pose evidence.
+- Source trace: `broadSwing` body from the first `lb-broad-swing` attempt + rig
+  (`rigs/broadswing.json`); `grabHold` from `lb-grab-hold-a3` (mirrored in pipeline,
+  `"mirror": true`); `attack*`/`burst` from retimed `gy-attack*`/`gy-dragon-burst` clips;
+  manifest and atlas checks in `tests/anim.test.ts`.
 
 ## 8. Known limitations
 
@@ -171,9 +227,11 @@ _To be filled with matched 1280×720 captures after the re-review approval (base
 - **Muse drift:** several actions slowly zoom or re-frame; per-clip calibration normalises
   the start pose, residual in-clip drift remains (victory/phase-shift clips were calibrated on
   a later frame). Cutout edges/halos can appear on fast motion blur.
-- **No audition:** audio is procedurally synthesised and verified for cue scheduling, unlock,
-  music phase and mute state, not judged by ear through speakers. The review videos have no
-  audio track.
+- **Audio:** procedurally synthesised and verified for cue scheduling, unlock, music phase,
+  mute state and an actual captured output track (AAC in `full-duel.mp4`, measurement in
+  `docs/audio-capture-analysis.json`); musical quality is not a human audition result, and
+  the headless AudioContext clock slightly stretches the short mute holds. The exchange
+  video is intentionally video-only.
 - **Headless pacing:** Playwright video capture runs in software-rendered headless Chrome;
   the fixed 60 Hz sim can run slightly slower than wall time on heavy frames (frame deltas
   are clamped to 80 ms / 5 ticks to prevent tab-return fast-forward). Sequence files report

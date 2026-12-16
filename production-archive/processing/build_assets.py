@@ -124,6 +124,10 @@ def resolve_calibration(clip: str, fighter: dict, anim_cfgs: list[dict], cache: 
         raise RuntimeError(f"Empty calibration frame for {clip} at {at}s")
     x0, y0, x1, y1 = box
     anchor = [(x0 + x1) / 2.0, float(y1)]
+    if (explicit or {}).get("mirror"):
+        # Clip is horizontally flipped after keying; express the same
+        # horizontal anchor in mirrored source coordinates.
+        anchor[0] = float(info["width"]) - anchor[0]
     height_raw = float(y1 - y0)
     scale = (fighter["characterHeight"] / height_raw) * adjust
     calib = {
@@ -230,6 +234,10 @@ def build_frames_for_anim(cfg: dict, fighter: dict, calib: dict, anim_cfgs: list
         # cleanly with despill. Framing stays identical for every frame.
         resized_rgb = np.asarray(Image.fromarray(arr_u8, "RGB").resize(size, Image.LANCZOS), dtype=np.float32) / 255.0
         keyed = chroma_key(resized_rgb, key, lo=0.075, hi=0.36)
+        if cfg.get("mirror"):
+            # Deterministic horizontal flip (e.g. grab-hold retry whose free
+            # arm extended to screen-right while the boss base faces left).
+            keyed = np.ascontiguousarray(keyed[:, ::-1, :])
         frames_rgba[i] = place_on_canvas(keyed, canvas_w, canvas_h, off_x, off_y)
         if len(frames_rgba) == len(by_idx):
             break

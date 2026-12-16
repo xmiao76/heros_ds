@@ -194,8 +194,11 @@ describe('knockdown and wake-up protection', () => {
     expect(sim.player.state).toBe('knockdown');
     expect(sim.player.invulnTicks).toBeGreaterThan(50);
     const hpNow = sim.player.hp;
-    // The throw carries Guan Yu well clear of Lü Bu's normal reach.
-    expect(Math.abs(sim.player.x - sim.boss.x)).toBeGreaterThan(420);
+    // The throw carries Guan Yu well clear of Lü Bu's normal reach; near a
+    // wall the landing is clamped to the 232 px screen-safe margin, still
+    // clear of the boss.
+    expect(Math.abs(sim.player.x - sim.boss.x)).toBeGreaterThan(340);
+    expect(sim.player.x).toBeGreaterThanOrEqual(232);
 
     // Let Lü Bu finish his throw recovery. For this protection check, stage
     // him already in range (as if he had walked in while Guan Yu was down) and

@@ -876,7 +876,7 @@ export class DuelSimulation {
 
       case 'thrown': {
         p.stateTick++;
-        p.x = clamp(p.x + p.throwVx, ARENA.left, ARENA.right);
+        p.x = clamp(p.x + p.throwVx, ARENA.throwLandLeft, ARENA.throwLandRight);
         const f = Math.min(1, p.stateTick / BOSS.grab.flightTicks);
         p.z = 4 * BOSS.grab.arcHeight * f * (1 - f);
         if (p.stateTick >= BOSS.grab.flightTicks) {

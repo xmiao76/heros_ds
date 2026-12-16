@@ -17,6 +17,11 @@ export const ARENA = {
   right: 1188,
   depthMin: 498,
   depthMax: 650,
+  // Throw landings are clamped to this horizontal band so the wide lying
+  // frames (~220 px each side of the pivot) stay fully inside the 1280px
+  // stage. Central throws still travel the full 444 px separation.
+  throwLandLeft: 232,
+  throwLandRight: 1048,
 };
 
 export const START_POS = {

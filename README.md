@@ -70,17 +70,20 @@ folder (adjust that path if the toolkit lives elsewhere).
   elevated ground plane with depth movement, contact shadows, dust, motes and subtle
   camera shakes. No pixel art or oversized arcade effects.
 - Every action is video-derived or a documented rig fallback. Muse image-to-video produced
-  36 clips (33 first pass + 3 review-driven retries); 39 playable animations are packed into
-  22 transparent WebP atlas pages (870 frames, ~13.6 MB). See
+  37 clips (33 first pass + 4 review-driven retries, 3 of them rejected and archived); 39
+  playable animations are packed into 22 transparent WebP atlas pages (874 frames,
+  ~13.7 MB). See
   [`production-archive/README.md`](production-archive/README.md) for sources, prompts,
   failed attempts and reproducible processing.
 - **Broad Swing** is the one textured-rig fallback: all three Muse attempts lost the
   fangtian huaji's spear tip/crescent side blades during the swing, so the clip's body,
   cape and plumes are kept and a clean fangtian halberd cut from the same clip's intact
-  first frame is re-projected per frame. **Grab Hold** uses an accepted retry
-  (`lb-grab-hold-a2`) in which Lü Bu holds his free arm out steadily; Guan Yu is lifted at
-  the hand and drawn in front of Lü Bu while seized. Attacks, jump landing and Dragon Burst
-  blend their recovery into the idle ready pose.
+  first frame is re-projected per frame. **Grab Hold** uses the accepted wide-framed third
+  attempt `lb-grab-hold-a3`: Lü Bu's boots, plumes and halberd stay in frame, his free arm
+  reaches out steadily (deterministically mirrored to match his base facing), and Guan Yu
+  is lifted at the hand and drawn in front while seized. Attacks, jump landing and Dragon
+  Burst briefly blend their recovery into the idle ready pose. Throw landings are clamped
+  to a 232 px screen-safe margin so the wide lying frames never clip off the stage.
 - Audio is original and fully procedural (Web Audio): distinct movement, swing, hit,
   block, warning, grab, landing, phase and result cues plus a layered war-drum/plucked
   score that changes with Lü Bu's phase. No audio files are shipped.
@@ -92,10 +95,14 @@ folder (adjust that path if the toolkit lives elsewhere).
   1280×720/1920×1080), normal-speed footage/sequence references and known limitations.
 - [`docs/REVIEWS.md`](docs/REVIEWS.md) — independent reviewer ledger (G0–G6, model/session,
   verdicts and resolutions).
-- [`docs/media/`](docs/media) — normal-speed gameplay MP4s and timestamped tick/HP/audio
+- [`docs/media/`](docs/media) — normal-speed gameplay MP4s (the full duel includes the
+  synchronized procedural audio mix and mute intervals) and timestamped tick/HP/audio
   sequences recorded from the built game.
+- [`docs/CONTACT_TRACES.md`](docs/CONTACT_TRACES.md) — exact-tick pre/contact/post game
+  frames for all 11 damaging windows, each paired with HP once-checks and its clip →
+  reference-sheet → atlas → rendered-frame mapping.
 - [`docs/screenshots/`](docs/screenshots) — matched **Before** (baseline `dd4d33d`) and
-  **After** captures for the README/PR.
+  **After** captures, plus the contact-trace frames for the README/PR.
 
 ## Project layout
 

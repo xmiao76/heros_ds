@@ -46,14 +46,130 @@ function pickWebm(rawDir) {
   return path.join(rawDir, files[0]);
 }
 
-function transcode(webm, mp4, speedFactor = 1) {
+function probeDuration(file) {
+  try {
+    execFileSync(ffmpegExe(), ['-i', file], { stdio: ['ignore', 'ignore', 'pipe'] });
+  } catch (err) {
+    const m = String(err.stderr || '').match(/Duration: (\d+):(\d+):([\d.]+)/);
+    if (m) return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+  }
+  throw new Error(`could not probe duration of ${file}`);
+}
+
+async function startAudioCapture(page) {
+  return page.evaluate(() => {
+    try {
+      const d = window.__duel;
+      const stream = d && d.captureAudioStream ? d.captureAudioStream() : null;
+      if (!stream) return { ok: false, reason: 'no capture stream (audio context not unlocked?)' };
+      const chunks = [];
+      let rec;
+      try {
+        rec = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 160000 });
+      } catch {
+        rec = new MediaRecorder(stream);
+      }
+      window.__audioCap = { chunks, rec, stream, started: Date.now(), mime: rec.mimeType || 'audio/webm' };
+      rec.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size) chunks.push(ev.data);
+      };
+      rec.start(250);
+      return { ok: true, mime: window.__audioCap.mime, state: rec.state, started: window.__audioCap.started };
+    } catch (err) {
+      return { ok: false, reason: String(err) };
+    }
+  });
+}
+
+async function stopAudioCapture(page) {
+  return page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const cap = window.__audioCap;
+        if (!cap || !cap.rec) {
+          resolve({ ok: false, reason: 'no recorder' });
+          return;
+        }
+        let settled = false;
+        const finish = async () => {
+          if (settled) return;
+          settled = true;
+          try {
+            const blob = new Blob(cap.chunks, { type: cap.mime || 'audio/webm' });
+            const bytes = new Uint8Array(await blob.arrayBuffer());
+            let bin = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+              bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            }
+            resolve({
+              ok: true,
+              mime: cap.mime,
+              bytes: bytes.length,
+              base64: btoa(bin),
+              started: cap.started,
+              stopped: Date.now(),
+              state: cap.rec.state,
+              chunks: cap.chunks.length,
+            });
+          } catch (err) {
+            resolve({ ok: false, reason: String(err) });
+          }
+        };
+        if (cap.rec.state === 'inactive') {
+          finish();
+        } else {
+          cap.rec.onstop = finish;
+          cap.rec.stop();
+          setTimeout(finish, 2500);
+        }
+      }),
+  );
+}
+
+function transcode(webm, mp4, speedFactor = 1, audio = null) {
   const exe = ffmpegExe();
-  const args = ['-y', '-i', webm, '-an'];
   // speedFactor > 1 compresses playback to the 60 Hz simulation clock. Used
   // only for the uninterrupted full duel, where the only difference between
   // wall and sim time is headless frame clamping (no staged resets).
-  if (speedFactor > 1.02) args.push('-vf', `setpts=PTS/${speedFactor}`);
-  args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4);
+  const normalize = speedFactor > 1.02;
+  const args = ['-y', '-i', webm];
+  if (audio) {
+    // Synchronized game mix captured from the AudioEngine's post-compressor
+    // output. Delayed to the raw-video offset, then time-compressed with the
+    // video (pitch-preserving atempo) so both stay in sync.
+    args.push('-i', audio.file);
+    const delayMs = Math.max(0, Math.round((audio.delaySeconds / speedFactor) * 1000));
+    const vf = normalize ? `setpts=PTS/${speedFactor}` : 'setpts=PTS';
+    const af = `${normalize ? `atempo=${speedFactor},` : ''}adelay=${delayMs}:all=1,apad`;
+    args.push(
+      '-filter_complex',
+      `[0:v]${vf}[v];[1:a]${af}[a]`,
+      '-map',
+      '[v]',
+      '-map',
+      '[a]',
+      '-c:v',
+      'libx264',
+      '-preset',
+      'veryfast',
+      '-crf',
+      '26',
+      '-pix_fmt',
+      'yuv420p',
+      '-c:a',
+      'aac',
+      '-b:a',
+      '160k',
+      '-shortest',
+      '-movflags',
+      '+faststart',
+      mp4,
+    );
+  } else {
+    args.push('-an');
+    if (normalize) args.push('-vf', `setpts=PTS/${speedFactor}`);
+    args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4);
+  }
   execFileSync(exe, args, { stdio: 'ignore' });
 }
 
@@ -251,8 +367,8 @@ async function recordExchange() {
   mkdirSync(rawDir, { recursive: true });
   let videoPath = null;
   const notes = [
-    'Scripted/staged with the browser debug hooks for positions and forced boss moves; all strikes, movement, jump/attack and sidesteps use real Playwright keyboard events.',
-    'Boss AI is frozen for the controlled exchange so each action is readable; a full AI-driven duel is in full-duel.mp4.',
+    'Scenes 1–2 are complete unbroken exchanges (approach → J → hit reaction/recovery → rush warning/charge → real S sidestep → recovery); initial positions are staged once per exchange and the rush is forced in place after recovery, with no reset/teleport in between. Later scenes stage Grab/Broad Swing to show the new hold art (both facings, center and corner landings) and a confirmed Broad Swing hit. All movement, attacks and sidesteps use real Playwright keyboard events.',
+    'Boss AI is frozen for the controlled exchanges so each action is readable; a full AI-driven duel is in full-duel.mp4.',
   ];
   let seq = null;
   let logger = null;
@@ -265,9 +381,12 @@ async function recordExchange() {
     logger = await startLogger(page, { intervalMs: 40 });
     await logger.mark('Title → Enter: real-key duel starts');
 
-    // A) right-facing approach → attack1 → hitstun → full recovery to idle.
+    // Complete right-facing exchange: approach → J → hit reaction → full
+    // recovery → roll-rush warning/charge → real sidestep → recovery, in ONE
+    // unbroken scene (no reset, no teleport in between). The rush is forced in
+    // place after the recovery so the transition is deterministic.
     await freshDuel(page, { px: 424, py: 590, bx: 760, by: 590 });
-    await logger.mark('Scene A staged (debug positions, boss AI frozen): Guan Yu 424, Lü Bu 760, both y=590');
+    await logger.mark('Exchange 1 (right-facing) staged once: Guan Yu 424, Lü Bu 760, y=590; boss AI frozen');
     await page.keyboard.down('ArrowRight');
     await logger.mark('ArrowRight down: Guan Yu approaches');
     await waitSnap(page, 's.view.boss.x - s.view.player.x <= 176', 4000, 'approach right');
@@ -280,47 +399,27 @@ async function recordExchange() {
     await waitSnap(page, 's.view.boss.hp === 594', 5000, 'attack1 hit');
     await logger.mark('attack1 contact: Lü Bu 600→594, hitstun reaction');
     await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'attack1 recovery');
-    await logger.mark('attack1 finished: Guan Yu settles into idle ready (settle blend)');
-    await page.waitForTimeout(550);
-
-    // B) Lü Bu rush warning → charge → recovery while Guan Yu sidesteps in depth.
-    await freshDuel(page, { px: 520, py: 590, bx: 800, by: 590 });
-    await logger.mark('Scene B staged: Guan Yu 520, Lü Bu 800; force Rolling Rush');
-    await page.evaluate(() => window.__duel.forceBossMove('rush'));
+    await waitSnap(page, "['idle','walk','guard','phaseShift'].includes(s.view.boss.state)", 4000, 'boss hit recovery');
+    await logger.mark('attack1 finished: Guan Yu settles into idle; Lü Bu has recovered — no reset/reposition');
+    let forced = await page.evaluate(() => window.__duel.forceBossMove('rush'));
+    await logger.mark(`Rolling Rush forced in place after recovery (accepted=${forced}); no reset/reposition`);
+    await page.keyboard.down('KeyS');
+    await logger.mark('S down: real depth sidestep');
     await waitSnap(page, "s.view.boss.telegraph && s.view.boss.telegraph.kind === 'rush'", 4000, 'rush warning');
     await logger.mark('Rolling Rush warning (locked lane)');
-    await page.keyboard.down('KeyS');
-    await logger.mark('S down: depth sidestep');
     await waitSnap(page, "s.view.boss.state === 'rushCharge'", 4000, 'rush charge');
     await logger.mark('Rolling Rush charge starts');
     await waitSnap(page, "s.view.boss.state === 'rushRecover'", 5000, 'rush recover');
-    await logger.mark('Rolling Rush recovery starts (no backward source clock)');
+    await logger.mark('Rolling Rush recovery starts (source clock continues forward)');
     await waitSnap(page, "s.view.boss.state === 'idle' || s.view.boss.state === 'walk'", 6000, 'rush done');
     await page.keyboard.up('KeyS');
     let s = await snapshot(page);
-    await logger.mark(`Rolling Rush finished; Guan Yu HP ${s.view.player.hp} (sidestep avoided damage)`);
+    await logger.mark(`Exchange 1 complete: Rolling Rush sidestepped; Guan Yu HP ${s.view.player.hp}, continuous tick ${s.view.tick}`);
     await page.waitForTimeout(350);
 
-    // C) Grab → new arm-extended hold → throw → landing clear of Lü Bu.
-    await freshDuel(page, { px: 500, py: 590, bx: 620, by: 590 });
-    await logger.mark('Scene C staged: Guan Yu 500, Lü Bu 620; force Grab');
-    await page.evaluate(() => window.__duel.forceBossMove('grab'));
-    await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.player.state === 'grabbed'", 5000, 'grab hold');
-    await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.boss.stateTick >= 8", 3000, 'grab hold mid');
-    await logger.mark('Grab hold: arm-extended lb-grab-hold-a2 pose, Guan Yu lifted at arm length');
-    await waitSnap(page, "s.view.player.state === 'thrown'", 6000, 'thrown');
-    await logger.mark('Throw release: Guan Yu leaves Lü Bu’s hand');
-    await waitSnap(page, "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true", 6000, 'throw landing');
-    s = await snapshot(page);
-    await logger.mark(`Throw landing: −15 HP, gap ${Math.round(Math.abs(s.view.player.x - s.view.boss.x))} px (clear of Lü Bu)`);
-    await page.waitForTimeout(650);
-    await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'getup after throw');
-    await logger.mark('Guan Yu gets up at the landing spot, idle');
-    await page.waitForTimeout(250);
-
-    // D) mirrored left-facing approach → attack1 → recovery.
+    // Complete mirrored (left-facing) exchange, same unbroken shape.
     await freshDuel(page, { px: 770, py: 590, bx: 480, by: 590 });
-    await logger.mark('Scene D staged mirrored: Guan Yu 770 (right), Lü Bu 480 (left); Guan Yu faces left');
+    await logger.mark('Exchange 2 (left-facing) staged once after a between-exchange reset: Guan Yu 770, Lü Bu 480, y=590');
     await page.keyboard.down('ArrowLeft');
     await logger.mark('ArrowLeft down: Guan Yu approaches from the right');
     await waitSnap(page, 's.view.player.x - s.view.boss.x <= 176', 4000, 'approach left');
@@ -333,25 +432,94 @@ async function recordExchange() {
     await waitSnap(page, 's.view.boss.hp === 594', 5000, 'left attack1 hit');
     await logger.mark('left-facing attack1 contact: Lü Bu 600→594');
     await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'left attack1 recovery');
-    await logger.mark('left-facing attack1 finished: idle ready');
-    await page.waitForTimeout(450);
-
-    // E) Broad Swing rig weapon with a depth sidestep.
-    await freshDuel(page, { px: 520, py: 590, bx: 700, by: 590 });
-    await logger.mark('Scene E staged: Guan Yu 520, Lü Bu 700; force Broad Swing (rig-fallback weapon)');
-    await page.evaluate(() => window.__duel.forceBossMove('broadSwing'));
-    await waitSnap(page, "s.view.boss.telegraph && s.view.boss.telegraph.kind === 'broadSwing'", 4000, 'broad warning');
-    await logger.mark('Broad Swing warning (textured rig fangtian halberd visible)');
+    await waitSnap(page, "['idle','walk','guard','phaseShift'].includes(s.view.boss.state)", 4000, 'left boss recovery');
+    await logger.mark('left-facing attack1 finished: both recovered — no reset/reposition');
+    forced = await page.evaluate(() => window.__duel.forceBossMove('rush'));
+    await logger.mark(`Mirrored Rolling Rush forced in place after recovery (accepted=${forced}); no reset/reposition`);
     await page.keyboard.down('KeyS');
-    await logger.mark('S down: depth sidestep');
-    await waitSnap(page, "s.view.boss.state === 'broadSwing' && s.view.boss.stateTick >= 34", 4000, 'broad windup rise');
-    await page.waitForTimeout(80);
-    await waitSnap(page, "s.view.boss.state === 'broadSwing' && s.view.boss.stateTick >= 39 && s.view.boss.stateTick <= 44", 2000, 'broad contact');
-    await logger.mark('Broad Swing contact window (stateTick ~40) with fangtian rig extended forward');
-    await waitSnap(page, "s.view.boss.state === 'idle' || s.view.boss.state === 'walk'", 6000, 'broad finished');
+    await logger.mark('S down: real depth sidestep');
+    await waitSnap(page, "s.view.boss.telegraph && s.view.boss.telegraph.kind === 'rush'", 4000, 'mirror rush warning');
+    await logger.mark('Mirrored Rolling Rush warning (locked lane)');
+    await waitSnap(page, "s.view.boss.state === 'rushCharge'", 4000, 'mirror rush charge');
+    await logger.mark('Mirrored Rolling Rush charge starts');
+    await waitSnap(page, "s.view.boss.state === 'rushRecover'", 5000, 'mirror rush recover');
+    await logger.mark('Mirrored Rolling Rush recovery starts');
+    await waitSnap(page, "s.view.boss.state === 'idle' || s.view.boss.state === 'walk'", 6000, 'mirror rush done');
     await page.keyboard.up('KeyS');
     s = await snapshot(page);
-    await logger.mark(`Broad Swing finished; Guan Yu HP ${s.view.player.hp} (sidestep avoided damage)`);
+    await logger.mark(`Exchange 2 complete: mirrored Rolling Rush sidestepped; Guan Yu HP ${s.view.player.hp}, continuous tick ${s.view.tick}`);
+    await page.waitForTimeout(350);
+
+    // Centered Grab (left-facing): new wide-framed lb-grab-hold-a3 art, hold,
+    // throw, 444 px landing, getup.
+    await freshDuel(page, { px: 600, py: 590, bx: 700, by: 590 });
+    await logger.mark('Grab scene (left-facing, centered) staged: Guan Yu 600, Lü Bu 700; force Grab');
+    await page.evaluate(() => window.__duel.forceBossMove('grab'));
+    await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.player.state === 'grabbed'", 5000, 'grab hold');
+    await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.boss.stateTick >= 8", 3000, 'grab hold mid');
+    await logger.mark('Grab hold (left-facing): full-body lb-grab-hold-a3 (mirrored), Guan Yu lifted at the hand');
+    await waitSnap(page, "s.view.player.state === 'thrown'", 6000, 'thrown');
+    await logger.mark('Throw release: Guan Yu leaves Lü Bu’s hand');
+    await waitSnap(page, "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true", 6000, 'throw landing');
+    s = await snapshot(page);
+    await logger.mark(`Throw landing: −15 HP, x=${Math.round(s.view.player.x)}, gap ${Math.round(Math.abs(s.view.player.x - s.view.boss.x))} px (clear of Lü Bu)`);
+    await page.waitForTimeout(650);
+    await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'getup after throw');
+    await logger.mark('Guan Yu gets up at the landing spot, idle');
+    await page.waitForTimeout(250);
+
+    // Centered mirrored Grab (right-facing): flipped hold art and right landing.
+    await freshDuel(page, { px: 720, py: 590, bx: 600, by: 590 });
+    await logger.mark('Mirrored grab scene (right-facing, centered) staged: Guan Yu 720, Lü Bu 600; force Grab');
+    await page.evaluate(() => window.__duel.forceBossMove('grab'));
+    await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.player.state === 'grabbed'", 5000, 'mirror grab hold');
+    await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.boss.stateTick >= 8", 3000, 'mirror grab hold mid');
+    await logger.mark('Mirrored grab hold (right-facing): full-body art, Guan Yu lifted at the hand');
+    await waitSnap(page, "s.view.player.state === 'thrown'", 6000, 'mirror thrown');
+    await waitSnap(page, "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true", 6000, 'mirror throw landing');
+    s = await snapshot(page);
+    await logger.mark(`Mirrored throw landing: −15 HP, x=${Math.round(s.view.player.x)}, gap ${Math.round(Math.abs(s.view.player.x - s.view.boss.x))} px`);
+    await page.waitForTimeout(650);
+    await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'mirror getup');
+    await logger.mark('Mirrored landing: Guan Yu gets up fully in frame');
+    await page.waitForTimeout(250);
+
+    // Corner throws both facings (landing clamped to the 232 px screen-safe
+    // margin, fully visible; still clear of Lü Bu).
+    await freshDuel(page, { px: 380, py: 590, bx: 500, by: 590 });
+    await logger.mark('Corner grab scene (left-facing, near left wall) staged: Guan Yu 380, Lü Bu 500');
+    await page.evaluate(() => window.__duel.forceBossMove('grab'));
+    await waitSnap(page, "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true", 8000, 'corner throw landing');
+    s = await snapshot(page);
+    await logger.mark(`Corner throw landing (left): x=${Math.round(s.view.player.x)} (>=232 safe margin), gap ${Math.round(Math.abs(s.view.player.x - s.view.boss.x))} px`);
+    await page.waitForTimeout(600);
+    await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'corner getup');
+    await logger.mark('Corner landing (left): Guan Yu gets up fully in frame');
+    await page.waitForTimeout(200);
+
+    await freshDuel(page, { px: 900, py: 590, bx: 780, by: 590 });
+    await logger.mark('Corner grab scene (right-facing, near right wall) staged: Guan Yu 900, Lü Bu 780');
+    await page.evaluate(() => window.__duel.forceBossMove('grab'));
+    await waitSnap(page, "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true", 8000, 'corner throw landing right');
+    s = await snapshot(page);
+    await logger.mark(`Corner throw landing (right): x=${Math.round(s.view.player.x)} (<=1048 safe margin), gap ${Math.round(Math.abs(s.view.player.x - s.view.boss.x))} px`);
+    await page.waitForTimeout(600);
+    await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'corner getup right');
+    await logger.mark('Corner landing (right): Guan Yu gets up fully in frame');
+    await page.waitForTimeout(200);
+
+    // Broad Swing HIT confirmation: stand inside the warning, take exactly −14
+    // once at contact, then recover; the rig-fallback weapon/contact are shown.
+    await freshDuel(page, { px: 620, py: 590, bx: 820, by: 590 });
+    await logger.mark('Broad Swing hit scene staged: Guan Yu 620, Lü Bu 820; no sidestep');
+    await page.evaluate(() => window.__duel.forceBossMove('broadSwing'));
+    await waitSnap(page, "s.view.boss.telegraph && s.view.boss.telegraph.kind === 'broadSwing'", 4000, 'broad hit warning');
+    await logger.mark('Broad Swing warning; Guan Yu stays in the reachable zone');
+    await waitSnap(page, "s.view.player.hp === 86", 5000, 'broad hit');
+    await logger.mark('Broad Swing HIT: Guan Yu 100→86 (−14 once) at contact; rig fangtian halberd extended forward');
+    await waitSnap(page, "s.view.boss.state === 'idle' || s.view.boss.state === 'walk'", 6000, 'broad hit recover');
+    s = await snapshot(page);
+    await logger.mark(`Broad Swing hit confirmation complete: HP ${s.view.player.hp} (single −14), recovery finished; no reset/reposition`);
     await page.waitForTimeout(450);
 
     seq = await logger.stop();
@@ -377,6 +545,9 @@ async function recordFullDuel() {
   let seq = null;
   let logger = null;
   let fullPayload = null;
+  let audioStop = null;
+  let tEnter = 0;
+  let tClose = 0;
   const muteChecks = [];
   let watched = new Set();
   let phasesSeen = [];
@@ -384,6 +555,11 @@ async function recordFullDuel() {
     const { context, page } = await openGame(browser, { baseUrl: BASE_URL, width: 1280, height: 720, query: '?renderer=canvas', recordVideoDir: rawDir, videoSize: RECORD_SIZE, timeout: 60000 });
     const video = page.video();
     await pressKey(page, 'Enter');
+    tEnter = Date.now();
+    // Capture the real mixed game output (AudioEngine master → compressor →
+    // MediaStreamDestination → MediaRecorder) as soon as Enter has unlocked
+    // audio. This is muxed into the MP4 alongside the video.
+    const audioStart = await startAudioCapture(page);
     await waitMode(page, 'fighting');
     await waitTicks(page, 3);
     // Poll state transitions at 4 Hz during the long duel; polling faster
@@ -396,12 +572,14 @@ async function recordFullDuel() {
     let s = await snapshot(page);
     muteChecks.push({ at: 'start', before: s.audio.muted });
     await pressKey(page, 'KeyM');
-    await page.waitForTimeout(220);
+    // Hold mute for a full second so the recorded audio has a clearly
+    // measurable silent interval (gain ramp ~0.1 s) before unmuting.
+    await page.waitForTimeout(1000);
     s = await snapshot(page);
     const mutedOn = s.audio.muted;
     await logger.mark(`M toggles sound OFF (audio.muted=${mutedOn}, unlock=${s.audio.unlocked}, context=${s.audio.contextState})`);
     await pressKey(page, 'KeyM');
-    await page.waitForTimeout(220);
+    await page.waitForTimeout(350);
     s = await snapshot(page);
     muteChecks.push({ at: 'start', on: mutedOn, after: s.audio.muted });
     await logger.mark(`M toggles sound back ON (audio.muted=${s.audio.muted})`);
@@ -421,11 +599,11 @@ async function recordFullDuel() {
                 // Audio + mute check at this phase transition while the boss holds his phase stance.
                 const before = await snapshot(page);
                 await page.keyboard.press('KeyM');
-                await page.waitForTimeout(150);
+                await page.waitForTimeout(300);
                 const offSnap = await snapshot(page);
                 await logger.mark(`phase ${ph} mute check: M → muted=${offSnap.audio.muted}`);
                 await page.keyboard.press('KeyM');
-                await page.waitForTimeout(150);
+                await page.waitForTimeout(300);
                 const onSnap = await snapshot(page);
                 await logger.mark(`phase ${ph} mute check: M → muted=${onSnap.audio.muted}`);
                 muteChecks.push({ at: `phase-${ph}`, before: before.audio.muted, on: offSnap.audio.muted, after: onSnap.audio.muted });
@@ -453,12 +631,14 @@ async function recordFullDuel() {
     }
     seq = await logger.stop();
     logger = null;
+    audioStop = await stopAudioCapture(page);
     await context.close();
+    tClose = Date.now();
     videoPath = await video.path();
     const result = botMeta;
     fullPayload = writeSequence('full-duel', seq, {
       notes:
-        'Full AI-driven duel played with real Playwright keyboard events by the practiced-player bot; no staged hits. Mute toggled at the start and at each phase transition; audio cues are procedural Web Audio (no audio track is captured in the video — cue counts and mute states are in this sequence and the e2e report).',
+        'Full AI-driven duel played with real Playwright keyboard events by the practiced-player bot; no staged hits. Mute toggled at the start and at each phase transition. The MP4 includes the synchronized real game audio mix captured from the AudioEngine post-compressor output while the same test tapped mute; cue counts/mute states are also recorded here.',
       bot: {
         phasesSeen: result.phasesSeen,
         warningsSeen: result.warningsSeen,
@@ -481,6 +661,30 @@ async function recordFullDuel() {
   if (!videoPath) throw new Error('full duel video missing');
   const rawCopy = path.join(RAW_DIR, 'full-duel.webm');
   renameSync(videoPath, rawCopy);
+  let audioPath = null;
+  let audioMeta = null;
+  if (audioStop && audioStop.ok && audioStop.base64) {
+    audioPath = path.join(RAW_DIR, 'full-duel-audio.webm');
+    writeFileSync(audioPath, Buffer.from(audioStop.base64, 'base64'));
+    // Align audio (started just after the Enter keydown that unlocks audio) to
+    // the raw video clock. Playwright's video starts at page/context creation;
+    // rawDuration - (close - enter) is the pre-Enter lead-in, and the recorder
+    // start may trail Enter by a few ms.
+    const rawDuration = probeDuration(rawCopy);
+    const leadIn = Math.max(0, rawDuration - (tClose - tEnter) / 1000);
+    const audioDelta = ((audioStop.started ?? tEnter) - tEnter) / 1000;
+    const delaySeconds = Math.max(0, leadIn + audioDelta);
+    audioMeta = {
+      file: 'e2e/.artifacts/footage/full-duel-audio.webm (git-ignored; muxed into full-duel.mp4)',
+      mime: audioStop.mime,
+      bytes: audioStop.bytes,
+      capturedFrom: 'AudioEngine master → compressor → MediaStreamDestination (post-compressor game mix)',
+      startedAfterEnterMs: Math.round(audioDelta * 1000),
+      rawVideoDurationSeconds: Math.round(rawDuration * 1000) / 1000,
+      delayInRawVideoSeconds: Math.round(delaySeconds * 1000) / 1000,
+      note: 'The audio track is the live procedural game mix (music, cues, silence during mute). It is delayed to the Enter/game-start point and time-compressed with the video (pitch-preserving atempo) when video playback is normalized to the 60 Hz simulation clock.',
+    };
+  }
   // The uninterrupted duel has no staged resets: wall time includes only the
   // headless renderer's frame clamping. Normalize playback to the 60 Hz
   // simulation clock and disclose the raw wall/sim numbers plus the retained
@@ -502,17 +706,24 @@ async function recordFullDuel() {
         ? 'Headless software rendering stretched wall time versus the fixed 60 Hz simulation. The MP4 playback is time-compressed by wallSeconds/simSeconds so gameplay plays at the intended 60 Hz speed. No frames or events were fabricated; the sequence rows keep the raw wall and simulated times.'
         : 'Raw real-time capture.',
     };
+    if (audioMeta) fullPayload.video.audio = audioMeta;
     writeFileSync(path.join(OUT_DIR, 'full-duel-sequence.json'), JSON.stringify(fullPayload, null, 1));
+    const notes = [];
     if (normalized) {
-      appendFileSync(
-        path.join(OUT_DIR, 'full-duel-sequence.md'),
-        `\n> Video playback note: raw wall ${fullPayload.realtime.wallSeconds} s vs simulated ${fullPayload.realtime.simSeconds} s; the MP4 is time-compressed by factor ${fullPayload.video.speedFactor} to the 60 Hz game clock. Raw WebM: e2e/.artifacts/footage/full-duel.webm. Sequence rows/markers keep raw wall times.\n`,
+      notes.push(
+        `Video playback note: raw wall ${fullPayload.realtime.wallSeconds} s vs simulated ${fullPayload.realtime.simSeconds} s; the MP4 is time-compressed by factor ${fullPayload.video.speedFactor} to the 60 Hz game clock. Raw WebM: e2e/.artifacts/footage/full-duel.webm. Sequence rows/markers keep raw wall times.`,
       );
     }
+    if (audioMeta) {
+      notes.push(
+        `Audio note: synchronized live game mix (post-compressor procedural music/cues, silence while muted) captured with MediaRecorder; audio start offset in raw video ${audioMeta.delayInRawVideoSeconds} s; same time-compression applied (atempo). Raw audio: e2e/.artifacts/footage/full-duel-audio.webm.`,
+      );
+    }
+    if (notes.length) appendFileSync(path.join(OUT_DIR, 'full-duel-sequence.md'), '\n' + notes.map((n) => `> ${n}`).join('\n>\n') + '\n');
   }
   const mp4 = path.join(OUT_DIR, 'full-duel.mp4');
-  transcode(rawCopy, mp4, normalized ? factor : 1);
-  console.log('wrote', mp4, normalized ? `(normalized x${fullPayload.video.speedFactor})` : '(raw)');
+  transcode(rawCopy, mp4, normalized ? factor : 1, audioPath ? { file: audioPath, delaySeconds: audioMeta.delayInRawVideoSeconds } : null);
+  console.log('wrote', mp4, normalized ? `(normalized x${fullPayload.video.speedFactor})` : '(raw)', audioMeta ? `(audio ${audioMeta.bytes} bytes, delay ${audioMeta.delayInRawVideoSeconds}s)` : '(no audio)');
 }
 
 const mode = process.argv[2] || 'all';

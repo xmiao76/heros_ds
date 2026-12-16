@@ -1,0 +1,41 @@
+{
+ "source": "docs/media/full-duel.mp4",
+ "note": "The MP4 was recorded from the final candidate with e2e/capture-footage.mjs full: the AudioEngine's post-compressor output was tapped into a MediaStreamDestination and recorded with MediaRecorder while the video was captured, then muxed/atempo-aligned with the normalized video. Raw audio measurement below is from e2e/.artifacts/footage/full-duel-audio.webm (decoded to 16 kHz mono).",
+ "videoStreams": [
+  "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1280x720 [SAR 1:1 DAR 16:9], 1039 kb/s, 25 fps, 25 tbr, 12800 tbn (default)",
+  "Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 134 kb/s (default)"
+ ],
+ "rawAudioSampleRate": 16000,
+ "rawAudioDurationSeconds": 114.48,
+ "overallPeak": 0.56696,
+ "overallRms": 0.024336,
+ "startMuteCheck": {
+  "description": "M was pressed within ~0.2 s of fight start and held for a 1000 ms wall wait (sequence logs the muted state after the wait). The AudioContext clock under headless load runs slightly slower than wall, so the silence in the audio file is ~0.85 s.",
+  "silentPlateau": {
+   "t0": 0.2,
+   "t1": 0.75,
+   "samples": 8800,
+   "peak": 3e-05,
+   "rms": 3e-06
+  },
+  "initialCueBeforeMute": {
+   "t0": 0.0,
+   "t1": 0.05,
+   "samples": 800,
+   "peak": 0.02243,
+   "rms": 0.005075
+  },
+  "signalAfterUnmute": {
+   "t0": 0.9,
+   "t1": 1.6,
+   "samples": 11200,
+   "peak": 0.22437,
+   "rms": 0.02979
+  }
+ },
+ "lateMutes": "M was also toggled off/on at the phase-II and phase-III transitions (sequence markers). Those holds are short (300 ms wall) and the headless audio clock stretches them, so they show as brief level dips rather than long silences in this recording; the start-mute plateau is the clear measured silence.",
+ "streams": [
+  "video h264 1280x720 25 fps",
+  "audio AAC stereo 48 kHz (~134 kb/s)"
+ ]
+}

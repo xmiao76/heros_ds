@@ -11,7 +11,7 @@ arena background and procedural audio code.
 | Path | Contents |
 | --- | --- |
 | `masters/` | Full-resolution `gpt-image-2` masters: Guan Yu (flat magenta), Lü Bu (flat green) and the empty Huarong Road clearing. `masters.json` records prompts, model, dimensions, byte size and SHA-256. |
-| `clips/raw/muse/` | 36 original 960×960, 4 s MP4 clips from Muse image-to-video (`muse_draw_video`): the 33-clip first pass plus three review-driven retries (`lb-grab-hold-a2`, `lb-broad-swing-a2`, `lb-broad-swing-a3`). `clips.json` records account, task ID, prompt, reference, generation time, outcome, bytes and SHA-256 for every clip, including rejected attempts. |
+| `clips/raw/muse/` | 37 original 960×960, 4 s MP4 clips from Muse image-to-video (`muse_draw_video`): the 33-clip first pass plus four review-driven retries (`lb-grab-hold-a2`, `lb-broad-swing-a2`, `lb-broad-swing-a3`, `lb-grab-hold-a3`). `clips.json` records account, task ID, prompt, reference, generation time, outcome, bytes and SHA-256 for every clip, including rejected attempts. |
 | `clips/refs/` | First-frame references extracted from this build's own clips for the three chained actions (`gy-getup`, `gy-thrown`, `lb-getup`). |
 | `CLIP_BRIEF.md` | Exact prompts and archiving rules for the 30 delegated actions. The extra `lb-rush-charge` prompt is stored in its clip log. |
 | `reference-sheets/<fighter>/<action>.png` | Numbered contact sheets of the final playable frames with tick offsets, clip times and contact/active/release markers. |
@@ -56,8 +56,9 @@ generated outside the Python pipeline with `muse_draw_video`; they are archived 
 ### 2. Clips → playable frames (`build_assets.py`, `animation_config.json`)
 
 - **33 first-pass clips → 39 playable animations** (20 Guan Yu, 19 Lü Bu); after review,
-  `lb-grab-hold-a2` replaced the grab-hold clip and two rejected Broad Swing retries were
-  archived, for 36 Muse clips in `clips/raw/muse/` in total. Some clips are sampled twice
+  `lb-grab-hold-a3` replaced the grab-hold clip and the three earlier retry attempts
+  (hold-a2, Broad Swing-a2/a3) were archived as rejected, for 37 Muse clips in
+  `clips/raw/muse/` in total. Some clips are sampled twice
   for different phases of an action: `lb-rush-charge` → charge + recovery, `lb-grab-windup` →
   reach + whiff recovery, `lb-knockdown` → knockdown + defeat, `gy-knockdown` → knockdown +
   defeat, `gy-getup` → getup, `gy-thrown` → flight + lying-after-throw, `gy-jump` → jump + landing.
@@ -83,8 +84,14 @@ generated outside the Python pipeline with `muse_draw_video`; they are archived 
     `processing/rigs/broadswing.json`. No generated character art is redrawn; only the
     failed weapon region is replaced by the rig. Failed attempts and review sheets are
     preserved under `clips/raw/muse/*-a2/a3.mp4` and `reference-sheets/rig-fallback/`.
-- `grabHold` uses the accepted retry `lb-grab-hold-a2`, whose left arm extends and holds
-  steadily toward screen-left; the simulation holds Guan Yu at the hand's 204 px reach.
+- `grabHold` uses the accepted third attempt `lb-grab-hold-a3`: a wide full-body shot in
+  which Lü Bu's boots, plumes and the whole fangtian halberd stay inside the frame while his
+  free arm extends horizontally and holds. It is deterministically **mirrored**
+  (`"mirror": true`) after keying so the free arm reaches toward the boss's base facing
+  (screen-left); the calibration anchor is expressed in mirrored coordinates. The previous
+  `lb-grab-hold-a2` was rejected after review because Muse zoomed in and cropped the legs and
+  halberd at the source-frame bottom; it is kept only as an archived attempt. The simulation
+  holds Guan Yu at the hand's 204 px reach.
 - Reference sheets in `reference-sheets/` show every final frame with tick, clip time and
   contact / active / release markers (after post-processing).
 
@@ -95,9 +102,12 @@ All clips were generated in this build with `muse_draw_video`, account
 (`gy-idle`, `gy-attack1`) were generated first manually; the remaining 30 prompts in
 `CLIP_BRIEF.md` plus the extra `lb-rush-charge` were generated sequentially by a media runner
 subagent. All 33 returned 960×960 / 4.0 s. After the independent review, three targeted
-retries were generated in the same session/account: `lb-grab-hold-a2` (accepted; left arm
-held out steadily, intact halberd) and `lb-broad-swing-a2` + `lb-broad-swing-a3` (both
-rejected for weapon continuity, which triggered the Broad Swing rig fallback above). The log
+retries were generated on the same account: `lb-grab-hold-a2` (later rejected: Muse zoomed
+in and cropped legs/halberd), `lb-broad-swing-a2` + `lb-broad-swing-a3` (both rejected for
+weapon continuity, which triggered the Broad Swing rig fallback above), and a third
+grab-hold attempt `lb-grab-hold-a3` (accepted: static wide framing, arm held out, intact
+halberd). `muse_draw_video` selected account `xmiao08@gmail.com` for the last attempt (its
+weekly quota was nearly exhausted at 98 %; no purchase was made). The log
 for every clip is in `work/clip-log/<clipId>.json` and is merged into `clips.json` with
 recomputed checksums and `usedFor` mappings (rejected attempts have empty `usedFor`).
 
@@ -121,9 +131,10 @@ recomputed checksums and `usedFor` mappings (rejected attempts have empty `usedF
   (Rolling Rush, Spinning Breakaway, phase shift) still use untouched Muse footage where
   fast rotations can redraw the halberd head smaller/differently for a few frames; this is
   a known residual limitation of the video source, not a rig.
-- `lb-grab-hold-a2` has the arm fully extended by 1.67 s and holds it steadily; the
-  earlier `lb-grab-hold` attempt (arm crossing the chest) is kept only as a rejected
-  artifact.
+- `lb-grab-hold-a3` stays wide-framed and fully in-frame for all sampled frames
+  (bbox y108–886, x250–744 of 960) and holds the extended arm from about 1.8 s; it is
+  mirrored in processing. The two earlier hold attempts are archived rejected artifacts
+  (a1 never fully extended; a2 was zoomed/cropped).
 - `lb-getup` starts from the last frame of `lb-knockdown` in which Lü Bu's halberd lies mostly
   outside the plate; his get-up therefore brings the halberd back into frame rather than
   starting with the entire weapon visible.

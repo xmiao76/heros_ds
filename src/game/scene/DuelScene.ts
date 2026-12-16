@@ -352,7 +352,16 @@ export class DuelScene extends Phaser.Scene {
     isPlayer: boolean,
   ): void {
     const off = clip.offset ?? [0, 0];
-    const x = f.x + off[0] * f.facing;
+    // Keep downed / hitstun sprites fully inside the 1280px stage. A thrown
+    // Guan Yu can otherwise land partly off-screen when Lü Bu grabs near a
+    // side wall (the lying frames extend ~220-270 px from the pivot).
+    let baseX = f.x;
+    if (isPlayer && (f.state === 'knockdown' || f.state === 'getup' || f.state === 'defeat' || f.state === 'hit')) {
+      baseX = Math.min(1280 - 232, Math.max(232, baseX));
+    } else if (!isPlayer && (f.state === 'knockdown' || f.state === 'getup' || f.state === 'defeat' || f.state === 'hit')) {
+      baseX = Math.min(1280 - 276, Math.max(276, baseX));
+    }
+    const x = baseX + off[0] * f.facing;
     const y = f.y + off[1];
     sprite.setPosition(x, y);
     sprite.setFlipX(f.facing !== fm.baseFacing);
@@ -375,7 +384,7 @@ export class DuelScene extends Phaser.Scene {
     const shrink = clamp(1 - z / 260, 0.42, 1);
     const hidden = f.state === 'grabbed';
     const widthScale = isPlayer ? 0.86 : 1.06;
-    shadow.setPosition(f.x, f.y + 7);
+    shadow.setPosition(baseX, f.y + 7);
     shadow.setScale(widthScale * shrink, widthScale * 0.92 * shrink);
     shadow.setAlpha(hidden ? 0 : (isPlayer ? 0.48 : 0.56) * shrink);
     shadow.setDepth(12 + f.y / 100);

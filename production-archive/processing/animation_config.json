@@ -86,7 +86,7 @@
           1.25
         ],
         [
-          20,
+          22,
           2.27
         ],
         [
@@ -99,7 +99,7 @@
       "settle": {
         "sourceKey": "idle",
         "sourceTick": 0,
-        "fromTick": 40,
+        "fromTick": 46,
         "toTick": 50
       }
     },
@@ -168,11 +168,11 @@
         ],
         [
           36,
-          1.7
+          1.61
         ],
         [
           48,
-          1.78
+          1.7
         ],
         [
           64,
@@ -344,6 +344,10 @@
         ],
         [
           18,
+          0.947
+        ],
+        [
+          26,
           1.12
         ],
         [
@@ -360,7 +364,7 @@
       "settle": {
         "sourceKey": "idle",
         "sourceTick": 0,
-        "fromTick": 44,
+        "fromTick": 48,
         "toTick": 52
       }
     },
@@ -807,17 +811,17 @@
       "fighter": "boss",
       "key": "grabHold",
       "title": "Grab — Hold",
-      "clip": "lb-grab-hold-a2",
+      "clip": "lb-grab-hold-a3",
       "totalTicks": 26,
       "step": 2,
       "loop": false,
       "anchors": [
         [
           0,
-          1.7
+          1.8
         ],
         [
-          10,
+          8,
           2.2
         ],
         [
@@ -827,8 +831,10 @@
       ],
       "calibAt": 0.0,
       "calib": {
-        "calibFrom": "lb-grab-hold"
-      }
+        "calibAt": 0.0,
+        "mirror": true
+      },
+      "mirror": true
     },
     {
       "fighter": "boss",
@@ -917,20 +923,20 @@
       "title": "Spinning Breakaway",
       "clip": "lb-spin",
       "totalTicks": 84,
-      "step": 3,
+      "step": 2,
       "loop": false,
       "anchors": [
         [
           0,
-          0.6
+          2.2
+        ],
+        [
+          2,
+          2.31
         ],
         [
           6,
-          1.35
-        ],
-        [
-          36,
-          2.65
+          2.42
         ],
         [
           84,

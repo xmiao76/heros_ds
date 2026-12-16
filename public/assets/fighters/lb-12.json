@@ -1,0 +1,35 @@
+{
+  "frames": {
+    "defeat_034": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 600
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 600
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 600
+      }
+    }
+  },
+  "meta": {
+    "app": "duel-on-huarong-road asset pipeline",
+    "version": "2",
+    "image": "lb-12.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 3840,
+      "h": 600
+    },
+    "scale": "1"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T11:09:05Z",
+  "generatedAt": "2026-12-16T11:49:05Z",
   "config": "production-archive/processing/animation_config.json",
   "clips": {
     "gy-attack1": {
@@ -97,8 +97,8 @@
       "fps": 24.0,
       "duration": 4.0
     },
-    "lb-grab-hold-a2": {
-      "sha256": "b8ea86f73a1500963d81b6eb81a8cf81520699601440dacf1f9ff84917e623b2",
+    "lb-grab-hold-a3": {
+      "sha256": "a459fddfc48af578793c738152006b1302e336ed88f26addb02c4d7eb21036f9",
       "fps": 24.0,
       "duration": 4.0
     },
@@ -277,7 +277,7 @@
       ],
       "heightRaw": 762.0,
       "calibSource": "gy-attack4",
-      "frames": 34,
+      "frames": 32,
       "cluster": [
         1.0,
         3.65
@@ -702,21 +702,21 @@
       ]
     },
     "boss:grabHold": {
-      "clip": "lb-grab-hold-a2",
-      "scale": 0.55851,
+      "clip": "lb-grab-hold-a3",
+      "scale": 0.5615,
       "offset": [
-        50.8,
-        52.04
+        51.04,
+        49.39
       ],
       "anchorRaw": [
-        482.0,
+        479.0,
         888.0
       ],
-      "heightRaw": 752.0,
-      "calibSource": "lb-grab-hold",
+      "heightRaw": 748.0,
+      "calibSource": "lb-grab-hold-a3",
       "frames": 14,
       "cluster": [
-        1.7,
+        1.8,
         3.6
       ]
     },
@@ -790,9 +790,9 @@
       ],
       "heightRaw": 750.0,
       "calibSource": "lb-spin",
-      "frames": 29,
+      "frames": 35,
       "cluster": [
-        0.6,
+        2.2,
         3.7
       ]
     },
@@ -929,7 +929,7 @@
           3920,
           3640
         ],
-        "bytes": 623880
+        "bytes": 617654
       },
       {
         "page": 2,
@@ -947,7 +947,7 @@
           3920,
           3640
         ],
-        "bytes": 568032
+        "bytes": 565242
       },
       {
         "page": 4,
@@ -956,7 +956,7 @@
           3920,
           3640
         ],
-        "bytes": 488538
+        "bytes": 487378
       },
       {
         "page": 5,
@@ -965,7 +965,7 @@
           3920,
           3640
         ],
-        "bytes": 555684
+        "bytes": 557894
       },
       {
         "page": 6,
@@ -974,7 +974,7 @@
           3920,
           3640
         ],
-        "bytes": 558960
+        "bytes": 565234
       },
       {
         "page": 7,
@@ -983,7 +983,7 @@
           3920,
           3640
         ],
-        "bytes": 761572
+        "bytes": 767506
       },
       {
         "page": 8,
@@ -992,16 +992,7 @@
           3920,
           3640
         ],
-        "bytes": 633664
-      },
-      {
-        "page": 9,
-        "frames": 2,
-        "size": [
-          3920,
-          520
-        ],
-        "bytes": 25544
+        "bytes": 617852
       }
     ],
     "boss": [
@@ -1057,7 +1048,7 @@
           3840,
           3600
         ],
-        "bytes": 786862
+        "bytes": 715428
       },
       {
         "page": 6,
@@ -1075,7 +1066,7 @@
           3840,
           3600
         ],
-        "bytes": 616202
+        "bytes": 622032
       },
       {
         "page": 8,
@@ -1084,7 +1075,7 @@
           3840,
           3600
         ],
-        "bytes": 548616
+        "bytes": 581346
       },
       {
         "page": 9,
@@ -1093,7 +1084,7 @@
           3840,
           3600
         ],
-        "bytes": 857418
+        "bytes": 760384
       },
       {
         "page": 10,
@@ -1102,16 +1093,25 @@
           3840,
           3600
         ],
-        "bytes": 858780
+        "bytes": 912804
       },
       {
         "page": 11,
-        "frames": 31,
+        "frames": 36,
         "size": [
           3840,
           3600
         ],
-        "bytes": 471806
+        "bytes": 574098
+      },
+      {
+        "page": 12,
+        "frames": 1,
+        "size": [
+          3840,
+          600
+        ],
+        "bytes": 21950
       }
     ]
   },
@@ -1175,7 +1175,7 @@
     },
     "player:attack4": {
       "clip": "gy-attack4",
-      "frames": 34,
+      "frames": 32,
       "totalTicks": 76,
       "loop": false,
       "clipWindow": [
@@ -1431,12 +1431,12 @@
       "postprocess": []
     },
     "boss:grabHold": {
-      "clip": "lb-grab-hold-a2",
+      "clip": "lb-grab-hold-a3",
       "frames": 14,
       "totalTicks": 26,
       "loop": false,
       "clipWindow": [
-        1.7,
+        1.8,
         3.6
       ],
       "postprocess": []
@@ -1476,11 +1476,11 @@
     },
     "boss:spin": {
       "clip": "lb-spin",
-      "frames": 29,
+      "frames": 35,
       "totalTicks": 84,
       "loop": false,
       "clipWindow": [
-        0.6,
+        2.2,
         3.7
       ],
       "postprocess": []
@@ -1552,5 +1552,5 @@
       "postprocess": []
     }
   },
-  "seconds": 260.6
+  "seconds": 242.9
 }

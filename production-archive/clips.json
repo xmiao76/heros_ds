@@ -1,9 +1,9 @@
 {
   "archive": "clips",
-  "generatedAt": "2026-12-16T10:43:20Z",
+  "generatedAt": "2026-12-16T11:56:41Z",
   "provider": "Muse Video image-to-video (muse.ai)",
   "account": "xmiao76@gmail.com (Power plan; weekly quota 0% → 14% after the 33-clip first pass plus 3 targeted retry clips; failed attempts retained)",
-  "totalClips": 36,
+  "totalClips": 37,
   "items": [
     {
       "clipId": "gy-attack1",
@@ -602,7 +602,7 @@
       "generationSeconds": 44,
       "generatedAt": "2026-12-16T10:26:55Z",
       "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: one long central spear point plus two symmetrical crescent side blades), design and lighting as the reference. Completely locked-off static camera: no pan, no zoom, no cuts, no camera shake, no reframing. Background: perfectly flat uniform solid pure green (#00FF00) with no floor, no cast shadow, no horizon, no props, no other characters.\n\nAction: he holds an unseen opponent up by the collar with his free left hand. From his upright ready stance he calmly extends his LEFT arm straight forward at shoulder height toward screen-left, elbow locked, hand clenched into a tight gripping fist around an invisible opponent's collar. Once extended, the left arm stays perfectly straight, horizontal and steady for the rest of the clip (about 1.0 s to 4.0 s), holding the invisible victim up at arm's length in front of him; his fingers stay closed and the arm does not lower, bend, or reach again. His right hand keeps the halberd planted upright beside him. He stands tall with feet planted, shoulders squared, head turned slightly toward his fist with a cold, satisfied glare. Only his crimson cape, plumes and breathing move. No second character is visible.\n\nCRITICAL WEAPON CONTINUITY: the fangtian huaji in his right hand must keep exactly the same large three-pronged head in every frame: one long central spear point with two symmetric crescent side blades; it never morphs, never changes shape or length. Keep his full body from plume tips to boots and the whole halberd inside the frame. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
-      "outcome": "accepted: left arm extends horizontally at shoulder height from 1.67 s and holds steadily; halberd remains an intact upright fangtian huaji",
+      "outcome": "rejected after Round 2 review: arm held out but Muse zoomed in from ~1.7 s, cropping Lü Bu's lower legs and the halberd at the source frame bottom (hard cut at the 600 px canvas lower bound). Superseded by lb-grab-hold-a3 (wide full-body framing).",
       "clipId": "lb-grab-hold-a2",
       "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-grab-hold-a2.mp4",
       "actualSpec": {
@@ -616,6 +616,32 @@
       "file": "clips/raw/muse/lb-grab-hold-a2.mp4",
       "bytes": 1849221,
       "sha256": "b8ea86f73a1500963d81b6eb81a8cf81520699601440dacf1f9ff84917e623b2",
+      "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
+      "usedFor": []
+    },
+    {
+      "clipId": "lb-grab-hold-a3",
+      "fighter": "lu-bu",
+      "action": "grab-hold",
+      "attempt": 3,
+      "reference": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\work\\refs\\lu-bu-ref.png",
+      "taskId": "muse-mxq211lv-uzzbij",
+      "mediaFile": "C:\\Users\\qiyu0\\.dsh\\state\\superagent\\work\\redo-game-from-scratch-6a32b8b88a04\\production-archive\\clips\\raw\\muse\\lb-grab-hold-a3.mp4",
+      "mediaTaskId": "muse-mxq222s9-b15ks9",
+      "generationSeconds": 48,
+      "generatedAt": "2026-12-16T11:36:43Z",
+      "account": "xmiao08@gmail.com",
+      "prompt": "Using the reference image as the exact starting frame, create a photorealistic live-action historical war-film clip of the same Lü Bu (tall imposing Chinese warlord, early 30s, blackened-bronze and dark steel armor with golden beast-head pauldrons, deep-crimson cape, bronze crown headdress with two long pheasant-tail plumes) with the exact same face, costume, armor, proportions, sky-piercer halberd (fangtian huaji: one long central spear point plus two symmetrical crescent side blades), design and lighting as the reference.\n\nABSOLUTELY LOCKED-OFF VERY WIDE SHOT. The camera must not pan, tilt, dolly, zoom in, push in, reframe, cut or shake, and the character must not walk, step or grow larger. Keep him occupying only about 55% of the frame height in the centre of the 1:1 image, with huge empty flat green margins above his plume tips and below his boots and halberd butt-spike in every single frame. Do not zoom in or crop his legs or halberd at any time.\n\nBackground: perfectly flat uniform solid pure green (#00FF00), no floor, no cast shadow, no horizon, no props, no other characters.\n\nAction (small, calm motion only): starting from the exact standing reference pose with the halberd held upright in his right hand beside his leg, he calmly raises his free LEFT arm straight forward at shoulder height toward screen-left, elbow locked, hand clenched into a tight gripping fist around an invisible opponent's collar. Once extended (by about 1.0 s), the left arm stays perfectly straight, horizontal and steady at arm's length until 4.0 s, holding an invisible victim up in front of him. His fingers stay closed; the arm does not lower, bend or reach again. His right hand keeps the halberd upright beside him. He stands tall with feet planted, shoulders squared, head turned slightly toward his fist with a cold, satisfied glare. Only his crimson cape, plumes and breathing move. No second character is visible.\n\nCRITICAL FRAMING: wide full-body shot — plume tips, both boots and the entire halberd from spear point to butt-spike must stay fully inside the frame with a wide green border on all four sides for the whole clip. No zoom-in, no closer framing, no cropping.\n\nCRITICAL WEAPON CONTINUITY: the fangtian huaji in his right hand must keep exactly the same large three-pronged head in every frame: one long central spear point with two symmetric crescent side blades; it never morphs, never changes shape or length. One continuous shot, no text, no watermark, no weapon morphing, no costume changes, no additional characters. 4 seconds.",
+      "outcome": "accepted: full body from plume tips to boots and the entire halberd stay inside the 960x960 frame for the whole clip (bbox y108-886, x250-744 in sampled frames); left arm extends horizontally and holds steadily from ~1.8 s; halberd retains its spear point and two crescent side blades. Posted horizontally mirrored in the pipeline so the free arm reaches toward the boss's base facing (screen-left).",
+      "actualSpec": {
+        "width": 960,
+        "height": 960,
+        "aspect": "1:1",
+        "durationSeconds": 4
+      },
+      "bytes": 1510414,
+      "sha256": "a459fddfc48af578793c738152006b1302e336ed88f26addb02c4d7eb21036f9",
+      "file": "clips/raw/muse/lb-grab-hold-a3.mp4",
       "provider": "Muse Video image-to-video (muse.ai) via muse_draw_video",
       "usedFor": [
         "boss:grabHold"

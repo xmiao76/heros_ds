@@ -625,7 +625,7 @@ async function combatShowcase() {
     check(report, sc, 'Rolling Rush warning is distinct and a real depth step avoids all damage', s.view.player.hp === 100 && s.audio.playedCues.includes('warnRush'), JSON.stringify({ hp: s.view.player.hp, cues: s.audio.playedCues.slice(-8) }));
 
     // Grab and Throw: connect, hold, release, landing damage only at the end.
-    await freshDuel(page, { px: 500, py: 590, bx: 610, by: 590 });
+    await freshDuel(page, { px: 600, py: 590, bx: 700, by: 590 });
     await page.evaluate(() => window.__duel.forceBossMove('grab'));
     await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.player.state === 'grabbed'", 5000, 'grab connect');
     await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.boss.stateTick >= 6", 3000, 'grab hold');
@@ -1291,13 +1291,13 @@ async function naturalGrab() {
       const sim = d.sim;
       d.freezeBossAi(false);
       sim.reset(1);
-      d.place(500, 590, 600, 590);
+      d.place(600, 590, 700, 590);
       sim.phase = 2;
       sim.boss.hp = 330;
       sim.thresholdsHit = [true, false];
       sim.boss.pendingPhaseShifts = 0;
     });
-    await waitSnap(page, "s.mode === 'fighting' && s.view.player.x === 500 && s.view.boss.x === 600", 3000, 'natural grab staged');
+    await waitSnap(page, "s.mode === 'fighting' && s.view.player.x === 600 && s.view.boss.x === 700", 3000, 'natural grab staged');
     await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.player.state === 'grabbed'", 8000, 'natural AI grab');
     await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.boss.stateTick >= 8", 3000, 'natural hold pose');
     await shot(page, '19-natural-ai-grab-hold-chrome-1280x720');
