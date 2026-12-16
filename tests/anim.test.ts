@@ -73,6 +73,22 @@ describe('animation manifest integrity', () => {
     expect(boss.baseFacing).toBe(-1);
   });
 
+  it('records clip-specific base facing for source clips drawn the opposite way', () => {
+    // Lü Bu's guard reference sheet faces right from tick 2 through tick 58
+    // even though his fighter base faces left; Guan Yu's victory stance is
+    // drawn facing left (weapon/foot direction) although his fighter base faces right.
+    expect(boss.animations.guard.baseFacing).toBe(1);
+    expect(player.animations.victory.baseFacing).toBe(-1);
+    const overrides = [
+      ...Object.entries(player.animations).filter(([, c]) => c.baseFacing !== undefined).map(([k]) => `player:${k}`),
+      ...Object.entries(boss.animations).filter(([, c]) => c.baseFacing !== undefined).map(([k]) => `boss:${k}`),
+    ];
+    expect(overrides.sort()).toEqual(['boss:guard', 'player:victory']);
+    for (const [, c] of [...Object.entries(player.animations), ...Object.entries(boss.animations)]) {
+      if (c.baseFacing !== undefined) expect([1, -1]).toContain(c.baseFacing);
+    }
+  });
+
   it('has sorted, well-formed frames and valid page references', () => {
     for (const [side, fm] of [['player', player], ['boss', boss]] as const) {
       const pageKeys = new Set(fm.pages.map((p) => p.key));

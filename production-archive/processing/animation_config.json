@@ -156,7 +156,7 @@
     {
       "fighter": "player",
       "key": "attack4",
-      "title": "Chain IV — Finisher",
+      "title": "Chain IV \u2014 Finisher",
       "clip": "gy-attack4",
       "totalTicks": 76,
       "step": 2,
@@ -572,7 +572,8 @@
           3.95
         ]
       ],
-      "calibAt": 1.7
+      "calibAt": 1.7,
+      "baseFacing": -1
     },
     {
       "fighter": "player",
@@ -710,12 +711,13 @@
           "label": "GUARD DOWN"
         }
       ],
-      "calibAt": 0.0
+      "calibAt": 0.0,
+      "baseFacing": 1
     },
     {
       "fighter": "boss",
       "key": "rushWindup",
-      "title": "Rolling Rush — Coil",
+      "title": "Rolling Rush \u2014 Coil",
       "clip": "lb-rush-windup",
       "totalTicks": 36,
       "step": 2,
@@ -743,7 +745,7 @@
     {
       "fighter": "boss",
       "key": "rushCharge",
-      "title": "Rolling Rush — Charge",
+      "title": "Rolling Rush \u2014 Charge",
       "clip": "lb-rush-charge",
       "totalTicks": 38,
       "step": 2,
@@ -771,7 +773,7 @@
     {
       "fighter": "boss",
       "key": "rushRecover",
-      "title": "Rolling Rush — Recovery",
+      "title": "Rolling Rush \u2014 Recovery",
       "clip": "lb-rush-charge",
       "totalTicks": 44,
       "step": 3,
@@ -797,7 +799,7 @@
     {
       "fighter": "boss",
       "key": "grabWindup",
-      "title": "Grab — Reach",
+      "title": "Grab \u2014 Reach",
       "clip": "lb-grab-windup",
       "totalTicks": 30,
       "step": 2,
@@ -818,7 +820,7 @@
     {
       "fighter": "boss",
       "key": "grabHold",
-      "title": "Grab — Hold",
+      "title": "Grab \u2014 Hold",
       "clip": "lb-grab-hold-a3",
       "totalTicks": 26,
       "step": 2,
@@ -847,7 +849,7 @@
     {
       "fighter": "boss",
       "key": "grabRecover",
-      "title": "Grab — Whiff Recovery",
+      "title": "Grab \u2014 Whiff Recovery",
       "clip": "lb-grab-windup",
       "totalTicks": 34,
       "step": 3,
@@ -904,7 +906,7 @@
     {
       "fighter": "boss",
       "key": "spinWindup",
-      "title": "Spinning Breakaway — Coil",
+      "title": "Spinning Breakaway \u2014 Coil",
       "clip": "lb-spin-windup",
       "totalTicks": 34,
       "step": 2,

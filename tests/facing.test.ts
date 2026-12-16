@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ARENA, MAX_HP, PLAYER } from '../src/game/constants';
 import { DuelSimulation } from '../src/game/sim/DuelSimulation';
+import { PlayerController } from '../src/game/sim/PlayerController';
+import type { DuelEvent } from '../src/game/sim/types';
 import { cmd, makeSim, ofType, place, run, startBossMove } from './helpers';
 
 /**
@@ -181,6 +183,99 @@ describe('mutual facing while fighting', () => {
     expect(sim.player.hp).toBe(MAX_HP.player);
     expect(sim.boss.state).toBe('guard');
     expectMutualFacing(sim, 'after back attack');
+  });
+
+  it('Shoulder Rush keeps the dash direction through the real controller when dashing away from Lü Bu', () => {
+    for (const tc of [
+      { dir: -1 as const, key: 'KeyA', px: 500, bx: 620 },
+      { dir: 1 as const, key: 'KeyD', px: 780, bx: 660 },
+    ]) {
+      for (const jTick of [3, 19]) {
+        const sim = makeSim(800 + (tc.dir === 1 ? 100 : 0) + jTick);
+        sim.freezeBossAi(true);
+        place(sim, tc.px, 590, tc.bx, 590);
+        const c = new PlayerController();
+        let rushSeen = false;
+        let rushDirAtStart: number | null = null;
+        let attackStarts = 0;
+        let hitsOnBoss = 0;
+        for (let t = 0; t < 80; t++) {
+          let press: string | null = null;
+          if (t === 0 || t === 2) {
+            c.press(tc.key, t); // double-tap in the dash direction (away from the boss)
+            press = tc.key;
+          } else if (t === jTick) {
+            expect(sim.player.state, `dir=${tc.dir} jTick=${jTick}: still dashing at J press`).toBe('dash');
+            c.press('KeyJ', t, { dashActive: true });
+            press = 'KeyJ';
+          }
+          const command = c.step(t);
+          sim.step(command);
+          if (press) c.release(press);
+          const events: DuelEvent[] = sim.drainEvents();
+          if (events.some((e) => e.type === 'rushStart')) {
+            rushSeen = true;
+            rushDirAtStart = sim.player.rushDir;
+          }
+          if (events.some((e) => e.type === 'attackStart' && e.who === 'player')) attackStarts++;
+          hitsOnBoss += events.filter((e) => e.type === 'hit' && e.who === 'boss').length;
+          expectMutualFacing(sim, `dash-away rush dir=${tc.dir} jTick=${jTick} t=${t}`);
+        }
+        expect(rushSeen, `dir=${tc.dir} jTick=${jTick}`).toBe(true);
+        expect(attackStarts).toBe(0);
+        expect(rushDirAtStart, `dir=${tc.dir} jTick=${jTick}: rush follows the dash`).toBe(tc.dir);
+        // The rush carried Guan Yu further away from Lü Bu; the boss was not hit.
+        expect(Math.abs(sim.player.x - tc.px)).toBeGreaterThan(20);
+        expect(tc.dir === -1 ? sim.player.x < tc.px : sim.player.x > tc.px).toBe(true);
+        expect(hitsOnBoss).toBe(0);
+        expect(sim.boss.hp).toBe(MAX_HP.boss);
+        // Facing still tracks the opponent throughout.
+        expectMutualFacing(sim, `after dash-away rush dir=${tc.dir} jTick=${jTick}`);
+      }
+    }
+  });
+
+  it('Shoulder Rush keeps the dash direction if Guan Yu crosses Lü Bu during the chord window', () => {
+    for (const tc of [
+      { dir: 1 as const, key: 'KeyD', px: 500, bx: 520 },
+      { dir: -1 as const, key: 'KeyA', px: 900, bx: 880 },
+    ]) {
+      const sim = makeSim(850 + (tc.dir === 1 ? 0 : 10));
+      sim.freezeBossAi(true);
+      place(sim, tc.px, 590, tc.bx, 590);
+      const c = new PlayerController();
+      let rushSeen = false;
+      let rushDirAtStart: number | null = null;
+      let crossedBeforeRush = false;
+      let hitsOnBoss = 0;
+      for (let t = 0; t < 70; t++) {
+        let press: string | null = null;
+        if (t === 0 || t === 2) {
+          c.press(tc.key, t);
+          press = tc.key;
+        } else if (t === 3) {
+          expect(sim.player.state).toBe('dash');
+          c.press('KeyJ', t, { dashActive: true });
+          press = 'KeyJ';
+        }
+        const command = c.step(t);
+        sim.step(command);
+        if (press) c.release(press);
+        const events: DuelEvent[] = sim.drainEvents();
+        if (events.some((e) => e.type === 'rushStart')) {
+          rushSeen = true;
+          rushDirAtStart = sim.player.rushDir;
+          crossedBeforeRush = tc.dir === 1 ? sim.player.x > sim.boss.x : sim.player.x < sim.boss.x;
+        }
+        hitsOnBoss += events.filter((e) => e.type === 'hit' && e.who === 'boss').length;
+        expectMutualFacing(sim, `chord crossing dir=${tc.dir} t=${t}`);
+      }
+      expect(rushSeen).toBe(true);
+      expect(crossedBeforeRush, 'crossed the boss before the Rush resolved').toBe(true);
+      expect(rushDirAtStart, 'rush keeps the dash direction, not the flipped facing').toBe(tc.dir);
+      expect(hitsOnBoss).toBe(0);
+      expect(sim.boss.hp).toBe(MAX_HP.boss);
+    }
   });
 
   it('never lets temporary movement/dash writes leak a non-mutual facing at the end of a tick', () => {

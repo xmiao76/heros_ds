@@ -65,7 +65,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "idle",
-    "bossStateTick": 45,
+    "bossStateTick": 46,
     "mutual": true
    }
   },
@@ -87,7 +87,7 @@
     "attackDir": -1,
     "telegraphFacing": -1,
     "bossState": "guard",
-    "bossStateTick": 11,
+    "bossStateTick": 12,
     "mutual": true
    }
   },
@@ -109,7 +109,7 @@
     "attackDir": -1,
     "telegraphFacing": -1,
     "bossState": "guard",
-    "bossStateTick": 48,
+    "bossStateTick": 47,
     "mutual": true
    },
    "bossHpBefore": 600
@@ -132,7 +132,7 @@
     "attackDir": -1,
     "telegraphFacing": -1,
     "bossState": "broadSwing",
-    "bossStateTick": 8,
+    "bossStateTick": 10,
     "mutual": true
    }
   },
@@ -154,6 +154,28 @@
     "telegraphFacing": null,
     "bossState": "idle",
     "bossStateTick": 3,
+    "mutual": true
+   }
+  },
+  {
+   "id": "07-victory-pose",
+   "label": "Victory pose faces the defeated boss",
+   "note": "Result overlay hidden for this evidence frame only; Guan Yu (left) must face right toward Lü Bu (right).",
+   "file": "docs/screenshots/facing/07-victory-pose.jpg",
+   "state": {
+    "px": 600,
+    "bx": 760,
+    "py": 590,
+    "by": 590,
+    "hp": 100,
+    "bhp": 0,
+    "pState": "victory",
+    "pFacing": 1,
+    "bFacing": -1,
+    "attackDir": -1,
+    "telegraphFacing": null,
+    "bossState": "defeat",
+    "bossStateTick": 105,
     "mutual": true
    }
   }

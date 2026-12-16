@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-16T12:15:12Z",
+  "generatedAt": "2026-12-16T18:19:06Z",
   "fighters": {
     "player": {
       "canvas": [
@@ -2793,7 +2793,8 @@
             0.55,
             3.95
           ],
-          "title": "Victory"
+          "title": "Victory",
+          "baseFacing": -1
         },
         "defeat": {
           "loop": false,
@@ -3857,7 +3858,8 @@
               "type": "activeEnd",
               "label": "GUARD DOWN"
             }
-          ]
+          ],
+          "baseFacing": 1
         },
         "rushWindup": {
           "loop": false,

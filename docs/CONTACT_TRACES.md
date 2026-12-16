@@ -1,6 +1,6 @@
 # Contact traces — every damaging window
 
-Captured 2026-12-16T12:17:22.221Z at 1280×720 in Chrome (canvas build, served from the production bundle).
+Captured 2026-12-16T18:12:06.588Z at 1280×720 in Chrome (canvas build, served from the production bundle).
 
 The verification-only __duel.hold(true) holds the frame clock and __duel.stepTicks(1) advances exactly one normal fixed simulation step at a time (input/controller, damage, events, audio, HUD); the page is given two animation frames to draw before each screenshot. Inputs are real Playwright key events sent while held; forced boss moves/positions are stated per action. Every screenshot is the actual rendered page. HP is snapshotted at pre/contact/post; once = expected damage at contact and unchanged at post.
 
@@ -13,12 +13,12 @@ Each clip → frame mapping lists the manifest frame shown at the captured state
 | player-attack3 · attack3 | 8 | 25 / 102 | 588 → 580 → 580 | yes | attack3_012 (gy-2, 2.8s) |
 | player-attack4 · attack4 | 14 | 36 / 154 | 580 → 566 → 566 | yes | attack4_014 (gy-3, 1.59s) |
 | player-jumpKick · jumpKick | 12 | 8 / 17 | 600 → 588 → 588 | yes | jumpKick_003 (gy-4, 1.32s) |
-| player-burst · burst | 20 | 18 / 21 | 600 → 580 → 580 | yes | burst_008 (gy-5, 0.947s) |
-| player-rush · rush | 10 | 6 / 13 | 600 → 590 → 590 | yes | rush_003 (gy-4, 1.72s) |
-| boss-broadSwing · hit | 14 | 40 / 48 | 100 → 86 → 86 | yes | broadSwing_013 (lb-1, 2.55s) |
+| player-burst · burst | 20 | 18 / 20 | 600 → 580 → 580 | yes | burst_008 (gy-5, 0.947s) |
+| player-rush · rush | 10 | 6 / 14 | 600 → 590 → 590 | yes | rush_003 (gy-4, 1.72s) |
+| boss-broadSwing · hit | 14 | 40 / 45 | 100 → 86 → 86 | yes | broadSwing_013 (lb-1, 2.55s) |
 | boss-spin · knockdown | 14 | 2 / 38 | 100 → 86 → 86 | yes | spin_001 (lb-7, 2.551s) |
-| boss-rush · hit | 13 | 35 / 73 | 100 → 87 → 87 | yes | rushCharge_017 (lb-4, 2.904s) |
-| boss-grabThrow · knockdown | 15 | 36 / 96 | 100 → 85 → 85 | yes | downedThrow_000 (gy-6, 2.15s) + throw_018 (lb-6, 3.072s) |
+| boss-rush · hit | 13 | 35 / 72 | 100 → 87 → 87 | yes | rushCharge_017 (lb-4, 2.904s) |
+| boss-grabThrow · knockdown | 15 | 36 / 98 | 100 → 85 → 85 | yes | downedThrow_000 (gy-6, 2.15s) + throw_018 (lb-6, 3.072s) |
 
 ## player-attack1
 
@@ -88,9 +88,9 @@ HP before → contact → post: **600 → 580 → 580** (expected 20, once = yes
 
 | phase | shot | game tick | player (state/stateTick/action, HP, x,y) | boss (state/stateTick/action, HP, x,y) | manifest frame | clip / atlas / sheet |
 | --- | --- | ---: | --- | --- | --- | --- |
-| pre | [player-burst-pre-chrome-1280x720.jpg](screenshots/contact/player-burst-pre-chrome-1280x720.jpg) | 17 | burst/14/burst, HP 100, (500,590) | idle/17/idle, HP 600, (664,590) | player:burst_006 @ frame tick 14 | player:gy-dragon-burst · 0.845s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
-| contact | [player-burst-contact-chrome-1280x720.jpg](screenshots/contact/player-burst-contact-chrome-1280x720.jpg) | 21 | burst/18/burst, HP 95, (500,590) | knockdown/0/knockdown, HP 580, (664,590) | player:burst_008 @ frame tick 18 | player:gy-dragon-burst · 0.947s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
-| post | [player-burst-post-chrome-1280x720.jpg](screenshots/contact/player-burst-post-chrome-1280x720.jpg) | 29 | burst/26/burst, HP 95, (500,590) | knockdown/8/knockdown, HP 580, (674.7,590) | player:burst_012 @ frame tick 26 | player:gy-dragon-burst · 1.12s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
+| pre | [player-burst-pre-chrome-1280x720.jpg](screenshots/contact/player-burst-pre-chrome-1280x720.jpg) | 16 | burst/14/burst, HP 100, (500,590) | idle/16/idle, HP 600, (664,590) | player:burst_006 @ frame tick 14 | player:gy-dragon-burst · 0.845s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
+| contact | [player-burst-contact-chrome-1280x720.jpg](screenshots/contact/player-burst-contact-chrome-1280x720.jpg) | 20 | burst/18/burst, HP 95, (500,590) | knockdown/0/knockdown, HP 580, (664,590) | player:burst_008 @ frame tick 18 | player:gy-dragon-burst · 0.947s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
+| post | [player-burst-post-chrome-1280x720.jpg](screenshots/contact/player-burst-post-chrome-1280x720.jpg) | 28 | burst/26/burst, HP 95, (500,590) | knockdown/8/knockdown, HP 580, (674.7,590) | player:burst_012 @ frame tick 26 | player:gy-dragon-burst · 1.12s · public/assets/fighters/gy-5.webp · sheet production-archive/reference-sheets/player/burst.png |
 
 ## player-rush
 
@@ -100,9 +100,9 @@ HP before → contact → post: **600 → 590 → 590** (expected 10, once = yes
 
 | phase | shot | game tick | player (state/stateTick/action, HP, x,y) | boss (state/stateTick/action, HP, x,y) | manifest frame | clip / atlas / sheet |
 | --- | --- | ---: | --- | --- | --- | --- |
-| pre | [player-rush-pre-chrome-1280x720.jpg](screenshots/contact/player-rush-pre-chrome-1280x720.jpg) | 10 | rush/3/rush, HP 100, (547,590) | idle/10/idle, HP 600, (660,590) | player:rush_001 @ frame tick 2 | player:gy-rush · 1.31s · public/assets/fighters/gy-3.webp · sheet production-archive/reference-sheets/player/rush.png |
-| contact | [player-rush-contact-chrome-1280x720.jpg](screenshots/contact/player-rush-contact-chrome-1280x720.jpg) | 13 | rush/6/rush, HP 100, (554.2,590) | hit/0/hit, HP 590, (660,590) | player:rush_003 @ frame tick 6 | player:gy-rush · 1.72s · public/assets/fighters/gy-4.webp · sheet production-archive/reference-sheets/player/rush.png |
-| post | [player-rush-post-chrome-1280x720.jpg](screenshots/contact/player-rush-post-chrome-1280x720.jpg) | 23 | rush/16/rush, HP 100, (590,590) | hit/10/hit, HP 590, (666.1,590) | player:rush_008 @ frame tick 16 | player:gy-rush · 2.473s · public/assets/fighters/gy-4.webp · sheet production-archive/reference-sheets/player/rush.png |
+| pre | [player-rush-pre-chrome-1280x720.jpg](screenshots/contact/player-rush-pre-chrome-1280x720.jpg) | 11 | rush/3/rush, HP 100, (547,590) | idle/11/idle, HP 600, (660,590) | player:rush_001 @ frame tick 2 | player:gy-rush · 1.31s · public/assets/fighters/gy-3.webp · sheet production-archive/reference-sheets/player/rush.png |
+| contact | [player-rush-contact-chrome-1280x720.jpg](screenshots/contact/player-rush-contact-chrome-1280x720.jpg) | 14 | rush/6/rush, HP 100, (554.2,590) | hit/0/hit, HP 590, (660,590) | player:rush_003 @ frame tick 6 | player:gy-rush · 1.72s · public/assets/fighters/gy-4.webp · sheet production-archive/reference-sheets/player/rush.png |
+| post | [player-rush-post-chrome-1280x720.jpg](screenshots/contact/player-rush-post-chrome-1280x720.jpg) | 24 | rush/16/rush, HP 100, (590,590) | hit/10/hit, HP 590, (666.1,590) | player:rush_008 @ frame tick 16 | player:gy-rush · 2.473s · public/assets/fighters/gy-4.webp · sheet production-archive/reference-sheets/player/rush.png |
 
 ## boss-broadSwing
 
@@ -112,9 +112,9 @@ HP before → contact → post: **100 → 86 → 86** (expected 14, once = yes).
 
 | phase | shot | game tick | player (state/stateTick/action, HP, x,y) | boss (state/stateTick/action, HP, x,y) | manifest frame | clip / atlas / sheet |
 | --- | --- | ---: | --- | --- | --- | --- |
-| pre | [boss-broadSwing-pre-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-pre-chrome-1280x720.jpg) | 42 | idle/42/idle, HP 100, (620,590) | broadSwing/34/broadSwing, HP 600, (820,590) | boss:broadSwing_011 @ frame tick 33 | boss:lb-broad-swing · 2.28s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
-| contact | [boss-broadSwing-contact-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-contact-chrome-1280x720.jpg) | 48 | hit/0/hit, HP 86, (620,590) | broadSwing/40/broadSwing, HP 600, (820,590) | boss:broadSwing_013 @ frame tick 39 | boss:lb-broad-swing · 2.55s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
-| post | [boss-broadSwing-post-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-post-chrome-1280x720.jpg) | 54 | hit/6/hit, HP 86, (609.9,590) | broadSwing/46/broadSwing, HP 600, (820,590) | boss:broadSwing_015 @ frame tick 45 | boss:lb-broad-swing · 2.673s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
+| pre | [boss-broadSwing-pre-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-pre-chrome-1280x720.jpg) | 39 | idle/39/idle, HP 100, (620,590) | broadSwing/34/broadSwing, HP 600, (820,590) | boss:broadSwing_011 @ frame tick 33 | boss:lb-broad-swing · 2.28s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
+| contact | [boss-broadSwing-contact-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-contact-chrome-1280x720.jpg) | 45 | hit/0/hit, HP 86, (620,590) | broadSwing/40/broadSwing, HP 600, (820,590) | boss:broadSwing_013 @ frame tick 39 | boss:lb-broad-swing · 2.55s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
+| post | [boss-broadSwing-post-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-post-chrome-1280x720.jpg) | 51 | hit/6/hit, HP 86, (609.9,590) | broadSwing/46/broadSwing, HP 600, (820,590) | boss:broadSwing_015 @ frame tick 45 | boss:lb-broad-swing · 2.673s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
 
 ## boss-spin
 
@@ -136,9 +136,9 @@ HP before → contact → post: **100 → 87 → 87** (expected 13, once = yes).
 
 | phase | shot | game tick | player (state/stateTick/action, HP, x,y) | boss (state/stateTick/action, HP, x,y) | manifest frame | clip / atlas / sheet |
 | --- | --- | ---: | --- | --- | --- | --- |
-| pre | [boss-rush-pre-chrome-1280x720.jpg](screenshots/contact/boss-rush-pre-chrome-1280x720.jpg) | 32 | idle/32/idle, HP 100, (350,590) | rushWindup/30/rush, HP 600, (800,590) | boss:rushWindup_015 @ frame tick 30 | boss:lb-rush-windup · 2.95s · public/assets/fighters/lb-3.webp · sheet production-archive/reference-sheets/boss/rushWindup.png |
-| contact | [boss-rush-contact-chrome-1280x720.jpg](screenshots/contact/boss-rush-contact-chrome-1280x720.jpg) | 73 | hit/0/hit, HP 87, (350,590) | rushCharge/35/rush, HP 600, (438.3,590) | boss:rushCharge_017 @ frame tick 34 | boss:lb-rush-charge · 2.904s · public/assets/fighters/lb-4.webp · sheet production-archive/reference-sheets/boss/rushCharge.png |
-| post | [boss-rush-post-chrome-1280x720.jpg](screenshots/contact/boss-rush-post-chrome-1280x720.jpg) | 77 | hit/4/hit, HP 87, (343.4,590) | rushRecover/0/rush, HP 600, (438.3,590) | boss:rushRecover_000 @ frame tick 0 | boss:lb-rush-charge · 3s · public/assets/fighters/lb-4.webp · sheet production-archive/reference-sheets/boss/rushRecover.png |
+| pre | [boss-rush-pre-chrome-1280x720.jpg](screenshots/contact/boss-rush-pre-chrome-1280x720.jpg) | 31 | idle/31/idle, HP 100, (350,590) | rushWindup/30/rush, HP 600, (800,590) | boss:rushWindup_015 @ frame tick 30 | boss:lb-rush-windup · 2.95s · public/assets/fighters/lb-3.webp · sheet production-archive/reference-sheets/boss/rushWindup.png |
+| contact | [boss-rush-contact-chrome-1280x720.jpg](screenshots/contact/boss-rush-contact-chrome-1280x720.jpg) | 72 | hit/0/hit, HP 87, (350,590) | rushCharge/35/rush, HP 600, (438.3,590) | boss:rushCharge_017 @ frame tick 34 | boss:lb-rush-charge · 2.904s · public/assets/fighters/lb-4.webp · sheet production-archive/reference-sheets/boss/rushCharge.png |
+| post | [boss-rush-post-chrome-1280x720.jpg](screenshots/contact/boss-rush-post-chrome-1280x720.jpg) | 76 | hit/4/hit, HP 87, (343.4,590) | rushRecover/0/rush, HP 600, (438.3,590) | boss:rushRecover_000 @ frame tick 0 | boss:lb-rush-charge · 3s · public/assets/fighters/lb-4.webp · sheet production-archive/reference-sheets/boss/rushRecover.png |
 
 ## boss-grabThrow
 
@@ -148,7 +148,7 @@ HP before → contact → post: **100 → 85 → 85** (expected 15, once = yes).
 
 | phase | shot | game tick | player (state/stateTick/action, HP, x,y) | boss (state/stateTick/action, HP, x,y) | manifest frame | clip / atlas / sheet |
 | --- | --- | ---: | --- | --- | --- | --- |
-| pre | [boss-grabThrow-pre-chrome-1280x720.jpg](screenshots/contact/boss-grabThrow-pre-chrome-1280x720.jpg) | 42 | grabbed/8/grabbed, HP 100, (496,590) | grabHold/8/grab, HP 600, (700,590) | boss:grabHold_004 @ frame tick 8<br>player:grabbed_004 @ frame tick 8 | boss:lb-grab-hold-a3 · 2.2s · public/assets/fighters/lb-5.webp · sheet production-archive/reference-sheets/boss/grabHold.png<br>player:gy-grabbed · 1.925s · public/assets/fighters/gy-7.webp · sheet production-archive/reference-sheets/player/grabbed.png |
-| contact | [boss-grabThrow-contact-chrome-1280x720.jpg](screenshots/contact/boss-grabThrow-contact-chrome-1280x720.jpg) | 96 | knockdown/0/knockdown, HP 85, (256,590) | throw/36/grab, HP 600, (700,590) | player:downedThrow_000 @ frame tick 0<br>boss:throw_018 @ frame tick 36 | player:gy-thrown · 2.15s · public/assets/fighters/gy-6.webp · sheet production-archive/reference-sheets/player/downedThrow.png<br>boss:lb-throw · 3.072s · public/assets/fighters/lb-6.webp · sheet production-archive/reference-sheets/boss/throw.png |
-| post | [boss-grabThrow-post-chrome-1280x720.jpg](screenshots/contact/boss-grabThrow-post-chrome-1280x720.jpg) | 164 | idle/0/idle, HP 85, (256,590) | idle/58/idle, HP 600, (700,590) | player:idle_000 @ frame tick 0<br>boss:idle_008 @ frame tick 56 | player:gy-idle · 0.1s · public/assets/fighters/gy-0.webp · sheet production-archive/reference-sheets/player/idle.png<br>boss:lb-idle · 1.067s · public/assets/fighters/lb-0.webp · sheet production-archive/reference-sheets/boss/idle.png |
+| pre | [boss-grabThrow-pre-chrome-1280x720.jpg](screenshots/contact/boss-grabThrow-pre-chrome-1280x720.jpg) | 44 | grabbed/8/grabbed, HP 100, (496,590) | grabHold/8/grab, HP 600, (700,590) | boss:grabHold_004 @ frame tick 8<br>player:grabbed_004 @ frame tick 8 | boss:lb-grab-hold-a3 · 2.2s · public/assets/fighters/lb-5.webp · sheet production-archive/reference-sheets/boss/grabHold.png<br>player:gy-grabbed · 1.925s · public/assets/fighters/gy-7.webp · sheet production-archive/reference-sheets/player/grabbed.png |
+| contact | [boss-grabThrow-contact-chrome-1280x720.jpg](screenshots/contact/boss-grabThrow-contact-chrome-1280x720.jpg) | 98 | knockdown/0/knockdown, HP 85, (256,590) | throw/36/grab, HP 600, (700,590) | player:downedThrow_000 @ frame tick 0<br>boss:throw_018 @ frame tick 36 | player:gy-thrown · 2.15s · public/assets/fighters/gy-6.webp · sheet production-archive/reference-sheets/player/downedThrow.png<br>boss:lb-throw · 3.072s · public/assets/fighters/lb-6.webp · sheet production-archive/reference-sheets/boss/throw.png |
+| post | [boss-grabThrow-post-chrome-1280x720.jpg](screenshots/contact/boss-grabThrow-post-chrome-1280x720.jpg) | 166 | idle/0/idle, HP 85, (256,590) | idle/58/idle, HP 600, (700,590) | player:idle_000 @ frame tick 0<br>boss:idle_008 @ frame tick 56 | player:gy-idle · 0.1s · public/assets/fighters/gy-0.webp · sheet production-archive/reference-sheets/player/idle.png<br>boss:lb-idle · 1.067s · public/assets/fighters/lb-0.webp · sheet production-archive/reference-sheets/boss/idle.png |
 

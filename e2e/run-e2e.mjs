@@ -185,6 +185,38 @@ async function titleControls() {
     await page.keyboard.up('ArrowLeft');
     crossSnap = await snapshot(page);
     check(report, sc, 'walking back across flips them again (mutual facing every tick)', crossSnap.view.player.facing === 1 && crossSnap.view.boss.facing === -1 && crossSnap.view.player.x < crossSnap.view.boss.x, JSON.stringify({ px: crossSnap.view.player.x, bx: crossSnap.view.boss.x, pf: crossSnap.view.player.facing, bf: crossSnap.view.boss.facing }));
+    // Real keyboard: double-tap AWAY from Lü Bu, then J during the dash. The
+    // Shoulder Rush must continue the dash direction while both sprites still
+    // face each other; the boss is behind and must not be hit.
+    const dashAwayChecks = async (dir, px, bx) => {
+      const key = dir === 1 ? 'KeyD' : 'KeyA';
+      await freshDuel(page, { freezeBoss: true, px, py: 590, bx, by: 590 });
+      await page.keyboard.down(key); await waitMs(page, 16); await page.keyboard.up(key);
+      await waitMs(page, 24);
+      await page.keyboard.down(key); await waitMs(page, 16); await page.keyboard.up(key);
+      await waitSnap(page, "s.view.player.state === 'dash'", 700, `dash start ${dir}`);
+      const dashNow = await snapshot(page);
+      await page.keyboard.down('KeyJ'); await waitMs(page, 18); await page.keyboard.up('KeyJ');
+      await waitSnap(page, "s.view.player.state === 'rush'", 2000, `dash-away rush ${dir}`);
+      const rushSnap = await snapshot(page);
+      const rs = await page.evaluate(() => ({
+        rushDir: window.__duel.sim.player.rushDir,
+        facing: window.__duel.sim.player.facing,
+        bossFacing: window.__duel.sim.boss.facing,
+        dashDir: window.__duel.sim.player.dashDir,
+      }));
+      check(report, sc, `dash away ${dir === -1 ? 'left' : 'right'} + J: Shoulder Rush keeps dashDir ${dir} and sprites face each other`,
+        dashNow.view.player.state === 'dash' && rs.rushDir === dir && rs.dashDir === dir && rushSnap.view.player.facing === -dir && rushSnap.view.boss.facing === dir && rushSnap.view.boss.hp === 600,
+        JSON.stringify({ dashState: dashNow.view.player.state, ...rs, pf: rushSnap.view.player.facing, bf: rushSnap.view.boss.facing, bhp: rushSnap.view.boss.hp }));
+      const xAtRush = rushSnap.view.player.x;
+      await waitSnap(page, "s.view.player.state === 'idle'", 3000, `dash-away rush end ${dir}`);
+      const after = await snapshot(page);
+      check(report, sc, `dash-away ${dir === -1 ? 'left' : 'right'} Rush moves further away and misses (HP600)`,
+        (dir === -1 ? after.view.player.x < xAtRush - 10 : after.view.player.x > xAtRush + 10) && after.view.boss.hp === 600 && after.view.player.facing === -dir && after.view.boss.facing === dir,
+        JSON.stringify({ xAtRush, xAfter: after.view.player.x, bhp: after.view.boss.hp, pf: after.view.player.facing, bf: after.view.boss.facing }));
+    };
+    await dashAwayChecks(-1, 500, 620);
+    await dashAwayChecks(1, 780, 660);
     await page.keyboard.down('KeyS');
     await waitMs(page, 260);
     await page.keyboard.up('KeyS');

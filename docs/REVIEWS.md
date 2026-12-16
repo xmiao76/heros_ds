@@ -342,13 +342,30 @@ Changes (implementation details, test evidence and facing screenshots in
   Broad Swing zone/damage, Guard side, Grab zone/hold/throw, Spin knockback; existing
   `rushDir` for Rolling Rush; `telegraph.facing` for drawings; player `rushDir` for
   Shoulder Rush and `dashDir` for Dash. All other player hits use the current mutual facing.
-- New `tests/facing.test.ts` (7 tests) and updated `tests/sim-basics.test.ts`; unit total
-  143/143 in 11 files; balance unchanged 12/12, mean 103.8 s. title-controls e2e now 42
-  checks; affected e2e subset 134 checks passed. Facing evidence captures all report
-  `mutual: true`; guard backstab still lands with both sprites facing; Broad Swing crossed
-  warning stays locked left and deals no damage (HP100).
+- New `tests/facing.test.ts` and updated `tests/sim-basics.test.ts`; unit total 146/146 in
+  11 files; balance unchanged 12/12, mean 103.8 s. title-controls e2e now 46 checks;
+  affected e2e subset 134 checks passed. Facing evidence captures all report `mutual:
+  true`; guard backstab still lands with both sprites facing; Broad Swing crossed warning
+  stays locked left and deals no damage (HP100).
 - Independent review by `astra-g0-g4-reviewer` (`codex/gpt-6.3-astra`, same session
-  `14e9c21a-edf4-4c50-8f49-5493017b7d67`) requested on the facing commit; verdict recorded
-  here when received. G5 media/e2e artifacts are refreshed for the final facing build
-  (Before/After After shots, contact traces, exchange/full-duel footage, manifest, full
-  browser suite).
+  `14e9c21a-edf4-4c50-8f49-5493017b7d67`) on commit 0d4651c returned **REWORK** despite
+  the state assertions passing:
+  1. Guard screenshot showed both characters looking left (player x920, boss x760). Lü Bu's
+     guard sheet faces RIGHT from tick 2–58, but fighter-wide `baseFacing=-1` flipped it
+     wrong in both directions. Fix: per-clip `baseFacing` overrides (`boss.guard=+1`,
+     `player.victory=−1` — the only other reversed sheet found in the audit), manifest
+     support and `DuelScene` flip-by-clip; rebuilt assets; `tests/anim.test.ts` asserts
+     exactly those two overrides; screenshots 04/05/07 refreshed.
+  2. `startRush` locked the auto-facing at chord resolution, so double-tapping away and
+     pressing J during the dash reversed the Rush and hit Lü Bu; crossing during the chord
+     window also reversed it (and the generic −18 px back-reach could hit the passed boss).
+     Fix: lock `rushDir` from `player.dashDir` (J press during the dash, including late
+     buffered J), use it for rush motion/hit/knockback and set Rush's behind-reach to 0;
+     facing still tracks the opponent. Added real-`PlayerController` tests (dash-away both
+     directions, early tick 3 and late tick 19; crossing during the chord window both
+     directions), e2e real-keyboard dash-away checks both directions (title-controls 46)
+     and unit/anim coverage (146 tests/11 files). Balance rechecked 12/12, 103.8 s.
+- Facing re-review requested on this fix commit; verdict recorded here when received. Fresh
+  G5 artifacts for the final facing build (After captures, contact traces, exchange/
+  full-duel footage/audio, build manifest, full browser suite) are refreshed after the
+  clip/rush rework and listed in `docs/VERIFICATION.md`.

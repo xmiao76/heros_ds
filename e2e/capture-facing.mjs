@@ -132,6 +132,23 @@ try {
   await waitTicks(page, 2);
   const broadAfter = await facing();
   evidence.push({ id: '06b-broad-swing-crossed-after', label: 'Broad Swing after contact', note: 'Player stayed on the locked-away (right) side and took no damage.', state: broadAfter });
+
+  // 7) Result: the victory stance must face the defeated boss (clip-specific
+  // baseFacing override for player victory; boss defeat uses the boss base).
+  await freshDuel(page, { px: 600, py: 590, bx: 760, by: 590, bossHp: 5, rawBossHp: true });
+  await tapJ(page);
+  await waitMode(page, 'result', 9000);
+  await waitMs(page, 900);
+  await page.evaluate(() => {
+    const el = document.getElementById('result-overlay');
+    if (el) el.style.display = 'none'; // for this evidence frame only
+  });
+  await waitMs(page, 120);
+  await record('07-victory-pose', 'Victory pose faces the defeated boss', 'Result overlay hidden for this evidence frame only; Guan Yu (left) must face right toward Lü Bu (right).');
+  await page.evaluate(() => {
+    const el = document.getElementById('result-overlay');
+    if (el) el.style.display = '';
+  });
 } catch (err) {
   evidence.push({ error: String(err) });
 } finally {

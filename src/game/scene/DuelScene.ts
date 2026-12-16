@@ -358,7 +358,11 @@ export class DuelScene extends Phaser.Scene {
     const x = f.x + off[0] * f.facing;
     const y = f.y + off[1];
     sprite.setPosition(x, y);
-    sprite.setFlipX(f.facing !== fm.baseFacing);
+    // Most clips use the fighter-wide base facing, but a few source clips are
+    // intrinsically drawn the other way (Boss guard faces right in its sheet;
+    // Player victory turns left). Flip against the clip's own base facing so
+    // the sprite visibly faces the opponent in every state.
+    sprite.setFlipX(f.facing !== (clip.baseFacing ?? fm.baseFacing));
     // Lü Bu holds Guan Yu in front of his own torso, so the seized player is
     // lifted above the boss layer while grabbed. Guan Yu is also drawn above
     // Lü Bu during his own strikes so the guandao/crescent blade and its

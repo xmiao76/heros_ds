@@ -361,6 +361,10 @@ def pack_fighter(fighter_id: str, fighter: dict, anims: list[dict]) -> tuple[lis
             entry["events"] = events
         if anim.get("offset"):
             entry["offset"] = [float(anim["offset"][0]), float(anim["offset"][1])]
+        # Clip-specific facing for source clips whose intrinsic facing differs
+        # from the fighter's base facing (e.g. the right-facing guard stance).
+        if anim.get("baseFacing") is not None:
+            entry["baseFacing"] = int(anim["baseFacing"])
         manifest_anims[anim["key"]] = entry
     return pages_manifest, [manifest_anims, pages_meta]
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T12:15:12Z",
+  "generatedAt": "2026-12-16T18:19:06Z",
   "config": "production-archive/processing/animation_config.json",
   "clips": {
     "gy-attack1": {
@@ -1543,5 +1543,5 @@
       "postprocess": []
     }
   },
-  "seconds": 266.3
+  "seconds": 217.8
 }

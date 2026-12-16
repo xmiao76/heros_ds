@@ -73,20 +73,44 @@ movement sets facing"). Implemented in `DuelSimulation`:
   kick keeps its input lunge. All other player hits use the current mutual facing. So both
   sprites always look at each other, while warnings, Rush lanes and guard sides stay fixed
   to the direction chosen when the move started.
-- Tests: new `tests/facing.test.ts` (7 tests: walk toward/past/back with per-tick checks,
-  walking away/depth, jump across, dash across, locked Shoulder Rush crossing without hit,
-  every boss move with player teleported behind, guard visual turn + locked-side backstab,
-  edge-bounce sweep) and updated `tests/sim-basics.test.ts`; total **143/143 tests in 11
-  files**. Balance unchanged: 12/12 wins, mean 103.8 s (100.0–106.2 s). `title-controls` e2e
-  is 42 checks (KeyA now keeps mutual facing; walking through Lü Bu twice flips both
-  fighters). Affected e2e subset after the change: combat-showcase 40, warning-zones 13,
-  natural-grab 6, corner-escapes 43, results-records 20, full-playthrough 12 — 134 checks,
-  all passed. `docs/facing-evidence.json` + `docs/screenshots/facing/` show walk-away,
-  walked-past, jump-over, guard-behind (backstab still lands with sprites facing) and
-  Broad-Swing-crossed (warning locked left, HP100, both facing); all entries report
-  `mutual: true`. Independent GPT-6.3 Astra review of this follow-up is tracked in
-  `docs/REVIEWS.md`; fresh G5 media/e2e evidence for the facing build is appended below
-  after the full rerun.
+- **Clip-specific intrinsic facing (reviewer rework):** the first facing pass exposed that
+  two source clips are drawn the opposite way to their fighter base: Lü Bu's **guard** sheet
+  faces right from tick 2–58 (fighter base −1), and Guan Yu's **victory** stance is drawn
+  facing left (fighter base +1). `animation_config.json` now carries per-animation
+  `baseFacing` overrides (`boss.guard=+1`, `player.victory=−1`), `build_assets.py` writes
+  them into the manifest, `animTypes.ManifestClip` types them, and `DuelScene.drawFighter`
+  flips against `clip.baseFacing ?? fighter.baseFacing`. All other 37 clips were audited
+  against their reference sheets and keep the fighter base. `tests/anim.test.ts` asserts
+  exactly these two overrides. Evidence: `docs/screenshots/facing/04-guard-behind.jpg`
+  (Lü Bu guard now faces right toward Guan Yu), `05-guard-backstab-lands.jpg` (locked-side
+  bypass still lands 6 with sprites facing), `07-victory-pose.jpg` (result overlay hidden
+  for the capture only; Guan Yu's victory stance faces the fallen Lü Bu).
+- **Shoulder Rush direction (reviewer rework):** `startRush()` now takes the locked
+  direction from `player.dashDir` (the dash that the J press landed during), not from the
+  auto-facing. It therefore continues the dash direction when J is pressed at any dash tick
+  (including the last chord-buffered ticks after the dash ended) and when Guan Yu crosses
+  Lü Bu during the chord window; `resolvePlayerStrike` also uses `rushDir` and requires the
+  target to be ahead (`backReach=0` for Rush only), so a boss already passed is not hit.
+  Facing keeps tracking the opponent (so a dash-away Rush visually backpedals toward him
+  while moving away). Added real-`PlayerController` tests for dash-away double-tap + J
+  (early tick 3 and late tick 19, both directions) and crossing during the chord window;
+  `title-controls` e2e adds real-keyboard double-tap-away + J both directions and verifies
+  `rushDir == dashDir`, further-away movement, no damage and mutual facing.
+- Tests: `tests/facing.test.ts` now has 9 tests (walk toward/past/back per-tick, walking
+  away/depth, jump across, dash across, every boss move with player teleported behind,
+  guard visual turn + locked-side backstab, controller dash-away Rush early/late both
+  directions, controller chord-window crossing both directions, edge-bounce sweep) plus
+  updated `tests/sim-basics.test.ts` and the manifest override check; total **146/146 tests
+  in 11 files**. Balance unchanged: 12/12 wins, mean 103.8 s (100.0–106.2 s).
+  `title-controls` e2e is 46 checks. Affected e2e subset before the clip/rush rework:
+  combat-showcase 40, warning-zones 13, natural-grab 6, corner-escapes 43, results-records
+  20, full-playthrough 12 — 134 checks, all passed; the complete G5 suite and affected
+  scenarios are rerun on the final facing clip/rush build before handoff. `docs/facing-evidence.json`
+  + `docs/screenshots/facing/` (8 captures) show walk-away, walked-past, jump-over,
+  guard-behind (backstab still lands), Broad-Swing-crossed (warning locked left, HP100) and
+  the victory pose; all entries report `mutual: true`. Independent GPT-6.3 Astra review of
+  this follow-up is tracked in `docs/REVIEWS.md`; the first facing pass was sent back for
+  the guard clip orientation and Rush direction, both fixed above and re-submitted.
 
 ### Requirement coverage (§§1–6)
 

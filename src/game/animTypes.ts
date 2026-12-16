@@ -22,6 +22,13 @@ export interface ManifestClip {
   title?: string;
   /** Optional facing-local pixel offset applied when drawing this clip. */
   offset?: [number, number];
+  /**
+   * Optional clip-specific intrinsic facing. Use when a source clip's art
+   * faces the opposite way from the fighter's base facing (e.g. Boss guard,
+   * Player victory); the scene flips against this value instead of the
+   * fighter-wide baseFacing.
+   */
+  baseFacing?: 1 | -1;
 }
 
 export interface ManifestPage {

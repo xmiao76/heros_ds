@@ -586,8 +586,12 @@ export class DuelSimulation {
 
   private startRush(): void {
     const p = this.player;
-    // Lock the rush direction at the press; facing will keep tracking Lü Bu.
-    p.rushDir = p.facing;
+    // Shoulder Rush always continues the dash direction (including a J buffered
+    // late in the chord window and resolved after the dash ended), NOT the
+    // auto-facing: dashing away from Lü Bu and pressing J must rush away even
+    // though the sprite keeps facing him, and crossing him mid-chord must not
+    // reverse the attack. `facing` still tracks the opponent every tick.
+    p.rushDir = p.dashDir;
     p.state = 'rush';
     p.stateTick = 0;
     p.hitApplied = false;
@@ -1554,13 +1558,17 @@ export class DuelSimulation {
     const strikeDir = kind === 'rush' ? p.rushDir : p.facing;
     const forward = (b.x - p.x) * strikeDir;
     const dy = Math.abs(b.y - p.y);
+    // Shoulder Rush only strikes along its locked dash direction: a target
+    // already passed (behind the rusher) must not be hit by the generic -18 px
+    // overlap allowance. Other strikes keep that small tolerance.
+    const backReach = kind === 'rush' ? 0 : -18;
     if (kind === 'burst') {
       // Dragon Burst is a spinning strike: its footprint is a 360-degree
       // ellipse (full weapon reach on both sides, half-depth front and back).
       const ex = (b.x - p.x) / spec.range;
       const ey = (b.y - p.y) / spec.depth;
       if (ex * ex + ey * ey > 1) return;
-    } else if (forward < -18 || forward > spec.range || dy > spec.depth) {
+    } else if (forward < backReach || forward > spec.range || dy > spec.depth) {
       return;
     }
     if (b.invulnTicks > 0) return;
