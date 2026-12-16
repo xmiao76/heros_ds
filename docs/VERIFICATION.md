@@ -2,8 +2,9 @@
 
 Ticket: `xmiao76/heros_ds#4` — "Second try requirement" · branch
 `agent/redo-game-from-scratch-6a32b8b88a04` · baseline `dd4d33d` · reviewed candidate
-commit `928aa21` (independent G1–G4 PASS) plus this G5 evidence/docs commit on the same
-branch · **not deployed**.
+commit `928aa21` (independent G1–G4 PASS), followed by the owner-requested mutual-facing
+rework `279a59e` (GPT-6.3 Astra re-review tracked in `docs/REVIEWS.md`) and its evidence
+commits on the same branch · **not deployed**.
 
 This report records what was actually run and observed. Section 8 gate verdicts are owned by
 the independent reviewer and tracked in [`docs/REVIEWS.md`](REVIEWS.md); this file does not
@@ -196,32 +197,31 @@ Detailed in [`docs/REVIEWS.md`](REVIEWS.md). In short:
 
 ### Browser tests and traces
 **G5 complete suite** — `npm run e2e` against the final built `dist/` (Chrome + Edge; canvas
-and default-WebGL; 1280×720 and 1920×1080): **10/10 scenarios, 245/245 checks passed,
-351.5 s**; started 2026-12-16T12:32:52Z, finished 12:38:44Z; full record in
-`docs/e2e-report.json`. Scenario breakdown:
+and default-WebGL; 1280×720 and 1920×1080): **10/10 scenarios, 251/251 checks passed,
+326.2 s** on the final facing build `279a59e`; started 2026-12-16T18:24:11Z, finished
+18:29:38Z; full record in `docs/e2e-report.json`. Scenario breakdown:
 
 | Scenario | Checks | Result / coverage |
 | --- | ---: | --- |
-| `title-controls` | 42 | title/HUD/audio gesture, Enter start, movement + mutual-facing checks (walking away/crossing through Lü Bu flips both), P/Esc pause & resume, focus-loss auto-pause + held-input clearing, restart, mute persistence across reload, no console/page/request errors. |
-| `combat-showcase` | 40 | 4-hit chain, Burst (20 once, −5 cost once), stationary + moving jump kick, dash→Shoulder Rush, late-dash J real-keydown path both directions, guard front/back, phase II/III banners/music/pools, phase stances, Broad/Rush/Spin escapes, grab→hold→444 px landing, grab whiff. |
+| `title-controls` | 46 | title/HUD/audio gesture, Enter start, movement + mutual-facing checks (walking away/crossing through Lü Bu flips both), real-keyboard double-tap-away + J both directions (Shoulder Rush keeps dashDir, moves further away, no damage, mutual facing), P/Esc pause & resume, focus-loss auto-pause + held-input clearing, restart, mute persistence across reload, no console/page/request errors. |
+| `combat-showcase` | 40 | 4-hit chain, Burst (20 once, −5 cost once), stationary + moving jump kick, dash→Shoulder Rush, late-dash J real-keydown path both directions, guard front/back (clip-specific guard facing), phase II/III banners/music/pools, phase stances, Broad/Rush/Spin escapes, grab→hold→444 px landing, grab whiff. |
 | `warning-zones` | 13 | six reviewer/mirror points inside warnings take the exact once damage; three outside points safe. |
 | `natural-grab` | 6 | seed-1 phase-II AI chooses Grab naturally (no forced move), hold, landing 15 once, 444 px clear (x=256). |
 | `results-records` | 20 | Victory/Defeat/Draw overlays, timer, fastest/best-combo persistence, slower run does not overwrite, Enter retry, reload records, draw no-record. |
 | `corner-escapes` | 43 | warning escapes with depth-away keys at all four depth corners both facings; standing damage for Broad/Rush/Spin; wall-trap Grab withheld at four corners; inward wall-boss throws land x=536/744, gap444, fully on-screen. |
 | `storage-unavailable` | 11 | starts clean, victory/records/mute in memory, retry, reload no crash. |
-| `full-playthrough` | 12 | real-key bot duel to Victory overlay + retry: phases 1–3, warnings rush/broadSwing/guard/spin, 109.9 sim s, HP72, best combo 5, records saved. |
+| `full-playthrough` | 12 | real-key bot duel to Victory overlay + retry: phases 1–3, warnings rush/broadSwing/guard/spin, 107.0 sim s, HP100, best combo 4, records saved. |
 | `renderer-default` | 4 | default URL boots WebGL (renderer type 2, 21 textures) in Chrome and a real-key exchange lands; no console/page/request errors. |
 | `matrix` | 56 | **Chrome and Edge × 1280×720 and 1920×1080** (14 checks each): stage fills viewport, 1280×720 canvas backing store scaled, title/controls/start on-screen, stage-scaled title box, real-key two-hit chain, pause overlay fits, mute on/off, Victory overlay fits + retry, no console/page/request errors. |
 
 Additional exact-tick evidence: `capture-contact-traces` — **11 damaging actions, 33
 pre/contact/post game frames, every HP once-check passed**; see `docs/CONTACT_TRACES.md`
-and `docs/contact-traces.json`. Unit suite: 143/143 in 11 files; tsc/build clean; balance
-12/12 wins, mean 103.8 s, range 100.0–106.2 s (seeds 101…1212). The G5 browser table above
-is the pre-facing suite; the facing follow-up reran all affected scenarios (134 checks) and
-the complete G5 suite is rerun before the facing re-review handoff (results noted below).
+and `docs/contact-traces.json` (regenerated on the final facing build; all 11 once checks
+pass). Unit suite: 146/146 in 11 files; tsc/build clean; balance 12/12 wins, mean 103.8 s,
+range 100.0–106.2 s (seeds 101…1212).
 The suite is headless; it does not measure input latency or perform human listening.
 
-**Static build:** `dist/` contains 48 files, 15,592,595 bytes — `index.html`, one bundled
+**Static build:** `dist/` contains 48 files, 15,592,960 bytes — `index.html`, one bundled
 JS + CSS asset, favicon and the `assets/` images/atlases/audio-free data. It contains no
 `production-archive/`, no credentials, no runtime AI or backend calls. A SHA-256 manifest
 of every dist file is in [`docs/build-manifest.sha256`](build-manifest.sha256).
@@ -236,25 +236,25 @@ of every dist file is in [`docs/build-manifest.sha256`](build-manifest.sha256).
   px92/bx212 and mirror px1188/bx1068 where Grab is withheld (accepted=false, HP100,
   positions unchanged); extreme wall-boss inward throws at bx92/px212 → landing x=536 and
   bx1188/px1068 → landing x=744 (gap444, fully on-screen, no clamp); and a confirmed
-  **Broad Swing hit** (HP 100→86 once, rig halberd across the target). 28.01 s wall vs
-  23.93 simulated seconds (raw real-time capture, not sped up; 30.7 s video including
-  lead/trail). Sequence: `exchange-both-ways-sequence.{md,json}` (markers, per-state rows,
-  wall/sim seconds, audio cue counts).
-- `docs/media/full-duel.mp4` (final assets) — complete AI-driven duel played with real
-  Playwright keyboard events by the practiced-player bot: final game mode `result`, 6169
-  simulation ticks (102.9 sim s), Guan Yu 58 HP / Lü Bu 0 HP, best combo 6, phases 1/2/3,
-  warnings rush/broadSwing/guard/spin, Victory overlay and Enter retry. Mute was toggled
-  on/off at the start and at each phase transition (each check observed `audio.muted`
-  false→true→false, audio unlocked/running). **Audio:** the MP4 (105.9 s) has an AAC stereo
-  48 kHz track capturing the live post-compressor game mix (music, cues, silence while
-  muted) through a verified MediaStreamDestination/MediaRecorder tap;
+  **Broad Swing hit** (HP 100→86 once, rig halberd across the target). 25.96 s wall vs
+  23.52 simulated seconds on the final facing build (raw real-time capture, not sped up;
+  28.48 s video including lead/trail). Sequence: `exchange-both-ways-sequence.{md,json}`
+  (markers, per-state rows, wall/sim seconds, audio cue counts).
+- `docs/media/full-duel.mp4` (final facing build `279a59e`) — complete AI-driven duel played
+  with real Playwright keyboard events by the practiced-player bot: final game mode
+  `result`, 6390 simulation ticks (106.6 sim s), Guan Yu 100 HP / Lü Bu 0 HP, best combo 4,
+  phases 1/2/3, warnings rush/broadSwing/guard/spin, Victory overlay and Enter retry. Mute
+  was toggled on/off at the start and at each phase transition (each check observed
+  `audio.muted` false→true→false, audio unlocked/running). **Audio:** the MP4 (109.1 s) has
+  an AAC stereo 48 kHz track capturing the live post-compressor game mix (music, cues,
+  silence while muted) through a verified MediaStreamDestination/MediaRecorder tap;
   `docs/audio-capture-analysis.json` records stream info and measurements: overall peak
-  0.571/rms 0.0238; start-mute plateau 0.126–0.798 s raw (peak 0.00037, rms 3.3e-5) between
-  an initial cue (peak 0.022) and signal after unmute (peak 0.242). The 300 ms
+  0.484/rms 0.0229; start-mute plateau 0.126–1.039 s raw (peak 0.00037, rms 2.8e-5) between
+  an initial cue (peak 0.022) and signal after unmute (peak 0.241). The 300 ms
   phase-transition mute checks show as short level dips because the AudioContext clock
   under headless load stretches them; disclosed rather than hidden. **Pacing disclosure:**
-  raw wall 120.0 s vs simulated 102.87 s; the MP4 is time-compressed by factor 1.167 to the
-  60 Hz simulation clock (audio atempo-aligned, 2.017 s raw lead-in), so the in-game timer
+  raw wall 129.0 s vs simulated 106.57 s; the MP4 is time-compressed by factor 1.21 to the
+  60 Hz simulation clock (audio atempo-aligned, 1.577 s raw lead-in), so the in-game timer
   matches playback. No frames/events were fabricated; sequence rows/markers keep raw wall
   times, and raw WebM/audio are retained at `e2e/.artifacts/footage/full-duel.webm` and
   `full-duel-audio.webm` (git-ignored). `full-duel-sequence.{md,json}` has markers, rows,
@@ -351,7 +351,7 @@ captured by the final `results-records` e2e run. After-only gameplay/contact fra
   the fixed 60 Hz sim can run slightly slower than wall time on heavy frames (frame deltas
   are clamped to 80 ms / 5 ticks to prevent tab-return fast-forward). Sequence files report
   raw wall and simulated seconds; no frames/events were fabricated. The **delivered
-  full-duel MP4 is time-compressed ×1.167 to the 60 Hz simulation clock** (audio atempo
+  full-duel MP4 is time-compressed ×1.21 to the 60 Hz simulation clock** (audio atempo
   with it); the exchange MP4 is an unnormalized real-time capture. This applies only to
   the capture/transcode step, not to gameplay code.
 - **G5/G6:** G5 is complete (full browser/viewport suite, contact traces, footage, build

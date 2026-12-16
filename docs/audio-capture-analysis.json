@@ -1,34 +1,34 @@
 {
  "source": "docs/media/full-duel.mp4",
- "note": "Post-compressor game mix captured with MediaRecorder and muxed into the normalized MP4. Raw audio measurement is from e2e/.artifacts/footage/full-duel-audio.webm (decoded to 16 kHz mono). Raw recorder clock under headless load runs slightly slower than wall time, so the 1000 ms start-mute wait appears as a ~0.85 s plateau.",
+ "note": "Post-compressor game mix captured with MediaRecorder and muxed into the normalized MP4. Raw audio measurement is from e2e/.artifacts/footage/full-duel-audio.webm (decoded to 16 kHz mono). Raw recorder clock under headless load runs slightly slower than wall time, so the 1000 ms start-mute wait appears as a shorter plateau.",
  "streams": [
   "video h264 1280x720 25 fps",
   "audio AAC stereo 48 kHz"
  ],
- "rawAudioDurationSeconds": 120.18,
- "overallPeak": 0.57138,
- "overallRms": 0.023791,
+ "rawAudioDurationSeconds": 129.24,
+ "overallPeak": 0.48355,
+ "overallRms": 0.022942,
  "startMuteCheck": {
   "quietRunsAbove0.2sBelow0.002": [
    [
     0.076,
-    0.848
+    1.089
    ],
    [
-    2.03,
-    2.456
+    2.029,
+    2.478
    ],
    [
-    2.526,
-    2.946
+    2.568,
+    2.996
    ]
   ],
   "silentPlateau": {
-   "t0": 0.12606250000000002,
-   "t1": 0.7980625,
-   "samples": 10752,
+   "t0": 0.126,
+   "t1": 1.039,
+   "samples": 14608,
    "peak": 0.00037,
-   "rms": 3.3e-05
+   "rms": 2.8e-05
   },
   "initialCueBeforeMute": {
    "t0": 0,
@@ -38,11 +38,11 @@
    "rms": 0.005075
   },
   "signalAfterUnmute": {
-   "t0": 1.0980625000000002,
-   "t1": 1.8480625000000002,
+   "t0": 1.339,
+   "t1": 2.089,
    "samples": 12000,
-   "peak": 0.24176,
-   "rms": 0.030441
+   "peak": 0.24057,
+   "rms": 0.025232
   }
  },
  "lateMutes": "Phase-II/III M toggles are 300 ms wall holds logged after the hold; under headless they are short level dips; the start-mute plateau is the clear measured silence.",
