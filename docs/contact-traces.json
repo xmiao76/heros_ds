@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T20:22:20.932Z",
+ "generatedAt": "2026-12-16T20:38:24.973Z",
  "viewport": "1280x720",
  "browser": "Chrome (canvas)",
  "method": "The verification-only __duel.hold(true) holds the frame clock and __duel.stepTicks(1) advances exactly one normal fixed simulation step at a time (input/controller, damage, events, audio, HUD); the page is given two animation frames to draw before each screenshot. Inputs are real Playwright key events sent while held; forced boss moves/positions are stated per action. Every screenshot is the actual rendered page. HP is snapshotted at pre/contact/post; once = expected damage at contact and unchanged at post.",
@@ -943,13 +943,13 @@
      ],
      "state": {
       "ok": true,
-      "tick": 17,
+      "tick": 16,
       "pstate": "burst",
       "pTick": 14,
       "paction": "burst",
       "pdownedByThrow": false,
       "bstate": "idle",
-      "bTick": 17,
+      "bTick": 16,
       "ba": "idle",
       "php": 100,
       "bhp": 600,
@@ -1006,7 +1006,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 21,
+      "tick": 20,
       "pstate": "burst",
       "pTick": 18,
       "paction": "burst",
@@ -1069,7 +1069,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 29,
+      "tick": 28,
       "pstate": "burst",
       "pTick": 26,
       "paction": "burst",
@@ -1315,9 +1315,9 @@
      ],
      "state": {
       "ok": true,
-      "tick": 39,
+      "tick": 41,
       "pstate": "idle",
-      "pTick": 39,
+      "pTick": 41,
       "paction": "idle",
       "pdownedByThrow": false,
       "bstate": "broadSwing",
@@ -1366,7 +1366,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 45,
+      "tick": 47,
       "pstate": "hit",
       "pTick": 0,
       "paction": "hit",
@@ -1417,7 +1417,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 51,
+      "tick": 53,
       "pstate": "hit",
       "pTick": 6,
       "paction": "hit",
@@ -1483,9 +1483,9 @@
      ],
      "state": {
       "ok": true,
-      "tick": 32,
+      "tick": 31,
       "pstate": "idle",
-      "pTick": 32,
+      "pTick": 31,
       "paction": "idle",
       "pdownedByThrow": false,
       "bstate": "spinWindup",
@@ -1538,7 +1538,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 38,
+      "tick": 37,
       "pstate": "knockdown",
       "pTick": 0,
       "paction": "knockdown",
@@ -1593,7 +1593,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 48,
+      "tick": 47,
       "pstate": "knockdown",
       "pTick": 10,
       "paction": "knockdown",

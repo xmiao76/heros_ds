@@ -9,7 +9,7 @@
    "note": "Guan Yu moves left (away) but both still face each other.",
    "file": "docs/screenshots/facing/01-walk-away-left.jpg",
    "state": {
-    "px": 444,
+    "px": 447,
     "bx": 820,
     "py": 590,
     "by": 590,
@@ -21,7 +21,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "idle",
-    "bossStateTick": 24,
+    "bossStateTick": 23,
     "mutual": true
    }
   },
@@ -31,7 +31,7 @@
    "note": "Guan Yu is now right of Lü Bu; both flipped to face each other.",
    "file": "docs/screenshots/facing/02-walked-past.jpg",
    "state": {
-    "px": 731,
+    "px": 727,
     "bx": 700,
     "py": 590,
     "by": 590,
@@ -43,7 +43,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "idle",
-    "bossStateTick": 40,
+    "bossStateTick": 38,
     "mutual": true
    }
   },
@@ -65,7 +65,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "idle",
-    "bossStateTick": 44,
+    "bossStateTick": 45,
     "mutual": true
    }
   },
@@ -109,7 +109,7 @@
     "attackDir": -1,
     "telegraphFacing": -1,
     "bossState": "guard",
-    "bossStateTick": 48,
+    "bossStateTick": 43,
     "mutual": true
    },
    "bossHpBefore": 600
@@ -132,7 +132,7 @@
     "attackDir": -1,
     "telegraphFacing": -1,
     "bossState": "broadSwing",
-    "bossStateTick": 11,
+    "bossStateTick": 7,
     "mutual": true
    }
   },
@@ -153,7 +153,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "idle",
-    "bossStateTick": 3,
+    "bossStateTick": 2,
     "mutual": true
    }
   },
@@ -175,7 +175,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "defeat",
-    "bossStateTick": 107,
+    "bossStateTick": 105,
     "mutual": true
    }
   }

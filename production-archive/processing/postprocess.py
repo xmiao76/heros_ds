@@ -245,6 +245,18 @@ def apply_rig_weapon(frames: list[dict], cfg: dict, processing_dir: Path) -> boo
             # visually faces his opponent; the hand-keyed weapon layer beneath
             # keeps its original coordinates and still sweeps toward the target.
             body = np.ascontiguousarray(body[:, ::-1, :])
+        for item in spec.get("erasePolylinesMirrored", []):
+            tick = int(fr["tick"])
+            if tick < int(item.get("fromTick", -1)) or tick > int(item.get("toTick", 10**9)):
+                continue
+            from PIL import Image, ImageDraw
+
+            line_mask = Image.new("L", (body.shape[1], body.shape[0]), 0)
+            ImageDraw.Draw(line_mask).line(
+                [tuple(p) for p in item["points"]], fill=255, width=int(item.get("width", 12)), joint="curve"
+            )
+            knock = np.asarray(line_mask) > 0
+            body[knock, 3] = 0
         debug_dir = os.environ.get("RIG_DEBUG_BODY_DIR")
         if debug_dir:
             from PIL import Image

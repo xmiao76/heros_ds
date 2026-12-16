@@ -238,7 +238,7 @@
       78,
       252,
       286,
-      -6
+      0
     ],
     [
       84,
@@ -259,5 +259,23 @@
       -9
     ]
   ],
-  "repairShaftGap": true
+  "repairShaftGap": true,
+  "erasePolylinesMirrored": [
+    {
+      "note": "leftover original pole held in the hand during recovery (post-mirror canvas coords)",
+      "fromTick": 84,
+      "toTick": 96,
+      "width": 12,
+      "points": [
+        [
+          264,
+          318
+        ],
+        [
+          288,
+          472
+        ]
+      ]
+    }
+  ]
 }
