@@ -1,0 +1,155 @@
+{
+  "frames": {
+    "defeat_026": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "sourceSize": {
+        "w": 560,
+        "h": 520
+      }
+    },
+    "defeat_027": {
+      "frame": {
+        "x": 560,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "sourceSize": {
+        "w": 560,
+        "h": 520
+      }
+    },
+    "defeat_028": {
+      "frame": {
+        "x": 1120,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "sourceSize": {
+        "w": 560,
+        "h": 520
+      }
+    },
+    "defeat_029": {
+      "frame": {
+        "x": 1680,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "sourceSize": {
+        "w": 560,
+        "h": 520
+      }
+    },
+    "defeat_030": {
+      "frame": {
+        "x": 2240,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "sourceSize": {
+        "w": 560,
+        "h": 520
+      }
+    },
+    "defeat_031": {
+      "frame": {
+        "x": 2800,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "sourceSize": {
+        "w": 560,
+        "h": 520
+      }
+    },
+    "defeat_032": {
+      "frame": {
+        "x": 3360,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 560,
+        "h": 520
+      },
+      "sourceSize": {
+        "w": 560,
+        "h": 520
+      }
+    }
+  },
+  "meta": {
+    "app": "duel-on-huarong-road asset pipeline",
+    "version": "2",
+    "image": "gy-9.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 3920,
+      "h": 520
+    },
+    "scale": "1"
+  }
+}

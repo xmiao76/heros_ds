@@ -3,42 +3,45 @@
   "items": [
     {
       "file": "masters/guan-yu-master.png",
-      "subject": "Guan Yu full-body production master on flat magenta",
-      "model": "gpt-image-2 (ChatGPT subscription, image_generate)",
-      "generatedAt": "2026-12-14",
+      "subject": "Guan Yu full-body production master on flat pure magenta",
+      "model": "gpt-image-2 (ChatGPT subscription, native image_generate)",
+      "provider": "OpenAI ChatGPT subscription",
+      "generatedAt": "2026-12-16",
       "actualSize": [
         1024,
         1536
       ],
-      "bytes": 1889951,
-      "sha256": "d2ecee424fa99b969bec20a1e03b2a8a7c4956ec4a3643cf3dc2aff164b151d8",
-      "prompt": "Photorealistic live-action film production character reference photo: full-body shot of Guan Yu, a broad-shouldered, mature Chinese general around 50 years old, long flowing black beard reaching his chest, calm stern expression, strong build. He wears layered deep-green cloth robes beneath weathered dark iron scale armor (pauldrons, chest plate, bracers, tassets, greaves) and a dark green headscarf. He stands in a grounded fighting stance, body angled slightly toward the right side of the frame, both hands gripping his Green Dragon crescent blade (guandao): a tall heavy polearm with a dark wood and bronze shaft and a large curved crescent blade with an ornate dragon-motif bronze-green finish. The entire warrior from the top of his head to the soles of his boots and the whole weapon are visible, centered, with generous empty margin on all sides. Background: perfectly flat, uniform solid magenta (#FF00FF) chroma-key studio backdrop; no floor, no cast shadow, no horizon, no props, no text, no watermark, no border. Realistic skin, fabric, metal and leather materials, cinematic soft even lighting, sharp focus."
+      "bytes": 1924376,
+      "sha256": "f289a5767da14a3fd24dbdc2b23f7f1f5107015aaeee04a40bfa09eb5ff96534",
+      "prompt": "Photorealistic live-action film production character plate, full-body studio reference photograph of Guan Yu, a broad-shouldered, mature Chinese general around 50 years old with a long full black beard reaching his chest, stern calm expression, weathered face, powerful build. He wears layered deep-green cloth robes under weathered dark iron-and-bronze scale armor: dragon-motif pauldrons, chest plate, laminar tassets, bracers, greaves and dark leather boots, plus a dark green headscarf. He stands in a grounded, wide fighting stance, body angled three-quarters toward the right side of the frame, both hands firmly gripping his Green Dragon crescent blade (guandao): a tall heavy polearm with a dark wood and bronze shaft, ornate dragon-shaped bronze fittings, and a massive curved crescent blade engraved with dragon motifs in aged bronze-green steel, with a pointed bronze butt-spike. The entire warrior from the top of his headscarf to the soles of both boots, and the entire polearm including blade tip and butt-spike, are fully visible, centered, with generous empty margin on all sides. Background: perfectly flat, uniform solid pure magenta (#FF00FF) chroma-key studio backdrop; no floor, no cast shadow, no horizon, no props, no text, no watermark, no border. Realistic skin, fabric, metal and leather materials, cinematic soft even key light from upper left, crisp focus, 85mm lens, live-action film still quality. No illustration, no CGI look, no cartoon proportions."
     },
     {
       "file": "masters/lu-bu-master.png",
-      "subject": "Lü Bu full-body production master on flat green",
-      "model": "gpt-image-2 (ChatGPT subscription, image_generate)",
-      "generatedAt": "2026-12-14",
+      "subject": "Lü Bu full-body production master on flat pure green",
+      "model": "gpt-image-2 (ChatGPT subscription, native image_generate)",
+      "provider": "OpenAI ChatGPT subscription",
+      "generatedAt": "2026-12-16",
       "actualSize": [
         1024,
         1536
       ],
-      "bytes": 2159514,
-      "sha256": "b6dec4ff984b6941fa1e0a41fcefca14cee11f23fd7718ffc51ff5813af7295a",
-      "prompt": "Photorealistic live-action film production character reference photo: full-body shot of Lü Bu, a tall, imposing Chinese warlord warrior in his mid-30s, fierce confident expression, clean-shaven or light stubble, wearing heavy ornate blackened-bronze and dark steel armor with beast-motif shoulder pauldrons, layered lamellar plates, a flowing deep-red cape draped from his shoulders and a crown-like bronze headdress with two long pheasant tail plumes. He stands in a commanding ready stance, body angled slightly toward the left side of the frame, holding his sky-piercer halberd (fangtian huaji): a long dark shaft topped with a long spear tip flanked by two crescent-shaped side blades with gold-bronze ornament. The entire warrior from top of headdress to soles of boots and the whole halberd are visible, centered, with generous empty margin on all sides. Background: perfectly flat, uniform solid bright green (#00FF00) chroma-key studio backdrop; no floor, no cast shadow, no horizon, no props, no text, no watermark, no border. Realistic skin, fabric, metal and leather materials, cinematic soft even lighting, sharp focus."
+      "bytes": 2076682,
+      "sha256": "717cc5ddc86bc30b1019680b694cb2b2d8b4b41a82485e13b801b8ac72f65dc5",
+      "prompt": "Photorealistic live-action film production character plate, full-body studio reference photograph of Lü Bu, a tall, imposing Chinese warlord warrior in his early 30s, lean muscular build, sharp handsome features, clean-shaven, fierce confident expression. He wears heavy ornate blackened-bronze and dark steel armor: golden beast-head shoulder pauldrons, layered lamellar cuirass, monster-mask belt, tassets, bracers, greaves and armored boots; a long flowing deep-crimson red cape falls from his shoulders behind him; on his head a bronze crown headdress with two very long pheasant-tail plumes arcing upward and back. He stands in a commanding wide fighting stance, body angled three-quarters toward the left side of the frame, right hand firmly gripping his sky-piercer halberd (fangtian huaji) upright beside him: a long dark shaft topped with a long spear tip flanked by two crescent-shaped side blades in bright steel with gold-bronze ornament, butt-spike touching the ground. The entire warrior from the tips of his plumes to the soles of both boots, and the entire halberd from spear tip to butt-spike, are fully visible, centered, with generous empty margin on all sides. Background: perfectly flat, uniform solid pure chroma-key green (#00FF00) studio backdrop; no floor, no cast shadow, no horizon, no props, no text, no watermark, no border. Realistic skin, fabric, metal and leather materials, cinematic soft even key light from upper right, crisp focus, 85mm lens, live-action film still quality. No illustration, no CGI look, no cartoon proportions."
     },
     {
       "file": "masters/clearing-background-master.png",
       "subject": "Empty Huarong Road woodland clearing background",
-      "model": "gpt-image-2 (ChatGPT subscription, image_generate)",
-      "generatedAt": "2026-12-14",
+      "model": "gpt-image-2 (ChatGPT subscription, native image_generate)",
+      "provider": "OpenAI ChatGPT subscription",
+      "generatedAt": "2026-12-16",
       "actualSize": [
         1672,
         941
       ],
-      "bytes": 3211607,
-      "sha256": "f101fc8d1d72d3cfb63d8a38dfe147b38c914866688ff33c5ed756a8c4c45056",
-      "prompt": "Photorealistic live-action cinematic wide shot of an empty woodland clearing on Huarong Road, China, 200 AD, from a historical war film. Fixed slightly elevated side-on camera. Worn brown packed earth and dry dirt fill the lower two-thirds of the frame, forming a flat natural fighting ground. Along the rear edge of the clearing stand massive ancient tree trunks with gnarled exposed roots, dense tall green grass, ferns and undergrowth. Dappled sunlight filters through the leafy canopy from upper left, gentle haze and drifting dust motes in the air, warm late-afternoon light. Completely empty: no people, no animals, no horses, no weapons, no tents, no text, no watermark. 16:9 cinematic composition, natural realism, high detail."
+      "bytes": 3116458,
+      "sha256": "07669242f3475e8e6a311865cf5a624849a4db2063abaaebc715031107784bff",
+      "prompt": "Photorealistic live-action cinematic wide establishing shot of an empty woodland clearing on Huarong Road, China, 200 AD, from a high-budget historical war film. Fixed camera at a slightly elevated side view, 35mm lens, full arena in frame. Worn brown packed earth and dry dirt fill the lower three-fifths of the frame as a broad flat natural fighting ground, textured with subtle ruts, scattered dry leaves, small stones and patches of dappled sunlight. Along the rear edge stand massive ancient tree trunks with thick gnarled bark and exposed roots spreading into the dirt, backed by dense tall green grass, ferns and dark undergrowth. Filtered warm late-afternoon daylight streams through the leafy canopy from the upper left, with gentle atmospheric haze and a few dust motes. Completely empty: no people, no animals, no horses, no weapons, no tents, no buildings, no text, no logos, no watermark, no border, no frame. 16:9 cinematic composition, natural color grade, rich realistic detail, open clear fighting space across the middle and foreground."
     }
   ]
 }

@@ -1,167 +1,250 @@
-/** Tuning constants for "Duel on Huarong Road". All timings are in 60 Hz ticks. */
-
+/**
+ * Duel on Huarong Road — design constants.
+ *
+ * All combat timing is expressed in 60 Hz simulation ticks. Positions are in
+ * the 1280×720 logical playfield; `x` runs left→right, `y` is ground depth
+ * (top→bottom of the clearing) and `z` is height above the ground.
+ */
 export const TICK_HZ = 60;
-export const DT = 1 / TICK_HZ;
-export const MS_PER_TICK = 1000 / TICK_HZ;
+export const TICK_MS = 1000 / TICK_HZ;
 
-/** Logical render resolution (16:9). The whole arena is always in view. */
 export const VIEW_W = 1280;
 export const VIEW_H = 720;
 
-/** Walkable ground rectangle in logical coordinates (y = ground depth, drawn at the feet). */
+/** Ground-plane bounds for both fighters' feet. */
 export const ARENA = {
-  xMin: 132,
-  xMax: 1148,
-  depthMin: 500,
-  depthMax: 644,
-} as const;
+  left: 92,
+  right: 1188,
+  depthMin: 498,
+  depthMax: 650,
+};
 
 export const START_POS = {
-  guanYu: { x: 466, y: 558 },
-  luBu: { x: 814, y: 558 },
+  player: { x: 424, y: 586 },
+  boss: { x: 856, y: 592 },
 } as const;
 
-export const GUANYU_MAX_HP = 100;
-export const LUBU_MAX_HP = 240;
-/** Remaining-HP ratios that start Lü Bu's second and third phases (60% and 30%). */
-export const PHASE_2_RATIO = 0.6;
-export const PHASE_3_RATIO = 0.3;
-/** Absolute HP thresholds derived from LUBU_MAX_HP so the UI and simulation always agree. */
-export const PHASE_2_HP = Math.floor(LUBU_MAX_HP * PHASE_2_RATIO + 1e-9);
-export const PHASE_3_HP = Math.floor(LUBU_MAX_HP * PHASE_3_RATIO + 1e-9);
+export const MAX_HP = {
+  player: 100,
+  boss: 600,
+} as const;
 
-// ---------------------------------------------------------------------------
-// Guan Yu
-// ---------------------------------------------------------------------------
-export const GY_SPEED_X = 215;
-export const GY_SPEED_Y = 142;
-export const GY_DIAGONAL_FACTOR = 0.78;
-export const GY_AIR_CONTROL = 0.85;
-export const GY_KICK_CONTROL = 0.6;
-export const GRAVITY = 1744;
-export const JUMP_V0 = 575;
-export const LAND_TICKS = 7;
+/** Remaining-HP ratios at which Lü Bu enters phases II and III. */
+export const PHASE_THRESHOLDS = [0.6, 0.3] as const;
 
-export const DASH_TICKS = 14;
-export const DASH_SPEED = 640;
+export interface AttackSpec {
+  id: string;
+  damage: number;
+  hitTick: number;
+  activeStart: number;
+  activeEnd: number;
+  total: number;
+  chainAt: number;
+  range: number;
+  depth: number;
+  height: number;
+  knockback: number;
+  heavy: boolean;
+}
 
-export const RUSH_TOTAL = 30;
-export const RUSH_STARTUP = 3;
-export const RUSH_ACTIVE_END = 18;
-export const RUSH_SPEED = 520;
-export const RUSH_REACH_BACK = -6;
-export const RUSH_REACH_FRONT = 72;
-export const RUSH_DEPTH = 42;
-export const RUSH_DAMAGE = 8;
-export const RUSH_HITSTUN = 16;
-export const RUSH_PUSH = 125;
+export const PLAYER = {
+  walkSpeedX: 218,
+  walkSpeedY: 162,
+  bodyRadius: 30,
 
-export const JUMP_KICK_STARTUP = 2;
-export const JUMP_KICK_END = 11;
-export const JUMP_KICK_REACH = 112;
-export const JUMP_KICK_DEPTH = 44;
-export const JUMP_KICK_DAMAGE = 9;
-export const JUMP_KICK_HITSTUN = 16;
-export const JUMP_KICK_PUSH = 135;
-export const JUMP_KICK_MIN_Z = 4;
+  doubleTapTicks: 14,
+  dash: {
+    ticks: 18,
+    speed: 540,
+    cooldownTicks: 8,
+  },
+  rush: {
+    total: 34,
+    activeStart: 6,
+    activeEnd: 12,
+    speed: 430,
+    damage: 10,
+    range: 138,
+    depth: 48,
+    height: 88,
+    knockback: 128,
+    heavy: false,
+  },
+  attacks: [
+    {
+      id: 'attack1',
+      damage: 6,
+      hitTick: 20,
+      activeStart: 20,
+      activeEnd: 22,
+      total: 50,
+      chainAt: 34,
+      range: 184,
+      depth: 52,
+      height: 88,
+      knockback: 88,
+      heavy: false,
+    },
+    {
+      id: 'attack2',
+      damage: 6,
+      hitTick: 22,
+      activeStart: 22,
+      activeEnd: 24,
+      total: 52,
+      chainAt: 36,
+      range: 188,
+      depth: 54,
+      height: 88,
+      knockback: 88,
+      heavy: false,
+    },
+    {
+      id: 'attack3',
+      damage: 8,
+      hitTick: 25,
+      activeStart: 25,
+      activeEnd: 27,
+      total: 58,
+      chainAt: 40,
+      range: 194,
+      depth: 56,
+      height: 88,
+      knockback: 96,
+      heavy: false,
+    },
+    {
+      id: 'attack4',
+      damage: 14,
+      hitTick: 36,
+      activeStart: 36,
+      activeEnd: 38,
+      total: 76,
+      chainAt: 0,
+      range: 204,
+      depth: 62,
+      height: 92,
+      knockback: 188,
+      heavy: true,
+    },
+  ] as const satisfies readonly AttackSpec[],
+  chainGraceTicks: 14,
+  comboIdleTicks: 180,
 
-export const CHAIN_GRACE_TICKS = 12;
+  jump: {
+    velocity: 11.2,
+    gravity: 0.52,
+    airSpeedX: 168,
+    airSpeedY: 66,
+    landTicks: 8,
+    kick: {
+      hitTick: 8,
+      activeStart: 8,
+      activeEnd: 12,
+      damage: 12,
+      range: 122,
+      depth: 50,
+      height: 170,
+      knockback: 128,
+      lungeSpeedX: 305,
+      lungeSpeedY: 112,
+      lungeTicks: 12,
+    },
+  },
 
-export const BURST_TOTAL = 46;
-export const BURST_HIT_TICK = 18;
-export const BURST_PROTECT_TICKS = 28;
-export const BURST_DAMAGE = 16;
-export const BURST_COST = 5;
-export const BURST_RADIUS_X = 160;
-export const BURST_RADIUS_Y = 66;
-export const BURST_Z_MAX = 60;
-export const BURST_LAUNCH_VX = 250;
-export const BURST_LAUNCH_VZ = 190;
+  burst: {
+    total: 52,
+    hitTick: 18,
+    activeStart: 18,
+    activeEnd: 21,
+    protectedTicks: 24,
+    damage: 20,
+    selfCost: 5,
+    range: 164,
+    depth: 68,
+    height: 104,
+    knockback: 190,
+  },
 
-export const GY_DOWN_TICKS = 28;
-export const GY_GETUP_TICKS = 18;
-export const WAKEUP_TICKS = 36;
-export const COMBO_TIMEOUT_TICKS = 180;
+  hitTicks: 16,
+  knockdownTicks: 32,
+  getupTicks: 36,
+  wakeExtraTicks: 10,
+} as const;
 
-/** Body separation for grounded fighters (skipped while dashing / rushing / grabbed etc.). */
-export const SEPARATION_X = 54;
-export const SEPARATION_Y = 30;
+export const BOSS = {
+  walkSpeedX: 156,
+  walkSpeedY: 104,
+  phase3SpeedBonus: 1.12,
+  bodyRadius: 36,
+  idleGapTicks: {
+    1: [46, 78],
+    2: [38, 64],
+    3: [22, 38],
+  },
 
-// ---------------------------------------------------------------------------
-// Lü Bu
-// ---------------------------------------------------------------------------
-export const LB_X_SPEED = 108;
-export const LB_DEPTH_SPEED = 86;
-/** Preferred distance after approaching, indexed by phase (index 0 unused). */
-export const LB_APPROACH_DISTANCE: readonly number[] = [0, 150, 118, 108];
-/** Idle gap between moves, inclusive tick ranges, indexed by phase. */
-export const LB_GAP_RANGES: Record<1 | 2 | 3, readonly [number, number]> = {
-  1: [54, 84],
-  2: [42, 66],
-  3: [24, 40],
-};
-export const LB_INITIAL_GAP: readonly [number, number] = [46, 68];
+  broadSwing: {
+    windup: 40,
+    activeEnd: 44,
+    total: 96,
+    damage: 14,
+    range: 206,
+    depth: 46,
+    height: 92,
+    knockback: 142,
+  },
+  guard: {
+    total: 58,
+    raise: 7,
+    lowerAt: 46,
+    cooldown: 112,
+  },
+  rush: {
+    windup: 36,
+    speed: 620,
+    maxTravel: 392,
+    hitReachFront: 96,
+    hitReachBack: 18,
+    depth: 40,
+    height: 88,
+    damage: 13,
+    knockback: 122,
+    stopAfterHitTicks: 4,
+    recover: 44,
+  },
+  grab: {
+    windup: 30,
+    range: 128,
+    depth: 34,
+    hold: 26,
+    throwTotal: 46,
+    releaseTick: 12,
+    flightTicks: 24,
+    landingDamage: 15,
+    damageRadius: 0,
+    missRecover: 34,
+    knockbackSpeed: 300,
+    arcHeight: 92,
+  },
+  spin: {
+    windup: 34,
+    activeStart: 2,
+    activeEnd: 6,
+    total: 84,
+    radiusX: 160,
+    radiusY: 40,
+    height: 90,
+    damage: 14,
+    knockback: 150,
+    cooldown: 100,
+  },
 
-export const LB_HITSTUN = 16;
-export const LB_AFTER_HIT_GAP = 14;
+  phaseShiftTicks: 34,
+  hitTicks: 16,
+  knockdownTicks: 40,
+  getupTicks: 34,
+  wakeExtraTicks: 10,
+  victoryPoseDelay: 34,
+} as const;
 
-export const LB_GUARD_TOTAL = 62;
-export const LB_GUARD_RAISE = 6;
-export const LB_GUARD_ACTIVE_END = 48;
-export const LB_GUARD_COOLDOWN = 90;
-
-export const LB_BROAD_WINDUP = 42;
-export const LB_BROAD_TOTAL = 84;
-export const LB_BROAD_REACH = 190;
-export const LB_BROAD_BACK = -8;
-export const LB_BROAD_DEPTH = 48;
-export const LB_BROAD_Z_MAX = 62;
-export const LB_BROAD_DAMAGE = 14;
-export const LB_BROAD_HITSTUN = 20;
-export const LB_BROAD_PUSH = 135;
-
-export const LB_RUSH_WINDUP = 40;
-export const LB_RUSH_SPEED = 560;
-export const LB_RUSH_MAX_TICKS = 36;
-export const LB_RUSH_RECOVERY = 46;
-export const LB_RUSH_DEPTH = 40;
-export const LB_RUSH_Z_MAX = 38;
-export const LB_RUSH_CONTACT_BACK = -10;
-export const LB_RUSH_CONTACT_FRONT = 64;
-export const LB_RUSH_DAMAGE = 13;
-export const LB_RUSH_HITSTUN = 22;
-export const LB_RUSH_PUSH = 150;
-
-export const LB_GRAB_WINDUP = 36;
-export const LB_GRAB_HOLD_END_T = 60; // release happens at this move tick
-export const LB_GRAB_WHIFF_RECOVERY = 34;
-export const LB_GRAB_MISS_TOTAL = LB_GRAB_WINDUP + LB_GRAB_WHIFF_RECOVERY; // 70
-export const LB_GRAB_SUCCESS_TOTAL = 94;
-export const LB_GRAB_REACH_BACK = -6;
-export const LB_GRAB_REACH_FRONT = 112;
-export const LB_GRAB_DEPTH = 40;
-export const LB_GRAB_Z_MAX = 4;
-export const LB_THROW_Z0 = 46;
-export const LB_THROW_VX = 330;
-export const LB_THROW_VZ = 200;
-export const LB_THROW_DAMAGE = 15;
-
-export const LB_SPIN_WINDUP = 34;
-export const LB_SPIN_ACTIVE_END = 54;
-export const LB_SPIN_TOTAL = 110;
-export const LB_SPIN_RADIUS_X = 150;
-export const LB_SPIN_RADIUS_Y = 62;
-export const LB_SPIN_Z_MAX = 52;
-export const LB_SPIN_DAMAGE = 14;
-export const LB_SPIN_LAUNCH_VX = 250;
-export const LB_SPIN_LAUNCH_VZ = 200;
-export const LB_SPIN_COOLDOWN = 80;
-
-export const LB_DOWN_TICKS = 32;
-export const LB_GETUP_TICKS = 18;
-export const LB_PHASE_SHIFT_TICKS = 30;
-export const LB_KD_LAUNCH_VZ = 175;
-export const LB_KD_LAUNCH_VX = 215;
-export const LB_STAGGER_PUSH = 70;
-
-export const LB_BASE_SEED = 0x51a7c0de;
+export const RECORDS_KEY = 'huarong-duel.v2.records';

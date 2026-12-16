@@ -1,970 +1,1140 @@
-// Browser verification suite for "Duel on Huarong Road".
-// Drives the built static game in system Chrome and Edge at 1280x720 and 1920x1080.
-// All interaction checks are state-driven (poll the live duel state) so they stay robust
-// under slow software rendering; real keyboard events are sent through Playwright.
-// Usage: node e2e/run-e2e.mjs [--only=name,name]   (GAME_URL overrides the served URL)
-import fs from 'node:fs/promises';
+import fs from 'node:fs';
 import path from 'node:path';
 import {
-  DOCS_SHOTS, BASE, launchBrowser, openGame, snap, startFight, freshRun, stage, waitFor, shot, makeRecorder, sleep,
+  ARTIFACTS,
+  SCREENS,
+  cleanDiagnostics,
+  check,
+  expectEqual,
+  freshDuel,
+  launchBrowser,
+  makeReport,
+  openGame,
+  pressKey,
+  shot,
+  snapshot,
+  tapJ,
+  waitMode,
+  waitMs,
+  waitSnap,
+  waitTicks,
 } from './lib.mjs';
+import { playWithKeyboard } from './bot.mjs';
 
-const ART = path.resolve('e2e/.artifacts');
+const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:4173';
 const onlyArg = process.argv.find((a) => a.startsWith('--only='));
-const ONLY = onlyArg ? new Set(onlyArg.slice(7).split(',')) : null;
-const wants = (name) => !ONLY || ONLY.has(name);
+const ONLY = onlyArg ? new Set(onlyArg.slice('--only='.length).split(',').map((s) => s.trim()).filter(Boolean)) : null;
 
-const rec = makeRecorder();
-const { check, scenario } = rec;
+const report = makeReport();
+const scenarioResults = [];
 
-async function closeClean(ctx, checkFn, name = '') {
-  await ctx.context.close();
-  checkFn(`${name}no console or page errors`, ctx.errors.length === 0, JSON.stringify(ctx.errors.slice(0, 3)));
-  checkFn(`${name}no failed network requests`, ctx.failed.length === 0, JSON.stringify(ctx.failed.slice(0, 3)));
+function want(name) {
+  return !ONLY || ONLY.has(name) || ONLY.has('all');
 }
 
-/**
- * Press and release a key so at least one 60 Hz tick samples the key down and at least one
- * later tick samples the key up (needed for a second press to register as a new edge).
- */
-async function tap(page, code, holdMs = 180, releaseMs = 130) {
-  await page.keyboard.down(code);
-  await sleep(holdMs);
-  await page.keyboard.up(code);
-  await sleep(releaseMs);
-}
-
-/** Hold a key while polling until the predicate holds (then release). */
-async function holdUntil(page, code, pred, timeoutMs = 6000) {
-  await page.keyboard.down(code);
+async function runScenario(name, browserName, fn) {
+  if (!want(name)) return;
+  const scenario = { name, browser: browserName, checks: [], failures: [], notes: [], status: 'running' };
+  report.scenarios.push(scenario);
+  scenarioResults.push(scenario);
+  const t0 = Date.now();
+  console.log(`\n=== ${name} (${browserName}) ===`);
   try {
-    return await waitFor(page, pred, timeoutMs, 12);
-  } finally {
-    await page.keyboard.up(code);
+    await fn(scenario);
+    scenario.status = scenario.failures.length ? 'failed' : 'passed';
+  } catch (err) {
+    scenario.status = 'failed';
+    scenario.failures.push(String(err && err.stack ? err.stack.split('\n').slice(0, 4).join('\n') : err));
+    console.error(`[FAIL] ${name}: ${err.message}`);
+  }
+  scenario.seconds = Math.round((Date.now() - t0) / 100) / 10;
+  console.log(`--- ${name}: ${scenario.status} (${scenario.checks.length} checks, ${scenario.seconds}s)`);
+}
+
+function finishExit() {
+  report.finishedAt = new Date().toISOString();
+  report.totalSeconds = Math.round((Date.parse(report.finishedAt) - Date.parse(report.startedAt)) / 100) / 10;
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
+  fs.writeFileSync(path.join(ARTIFACTS, 'report.json'), JSON.stringify(report, null, 2));
+  fs.mkdirSync('docs', { recursive: true });
+  fs.writeFileSync(path.join('docs', 'e2e-report.json'), JSON.stringify(report, null, 2));
+  const failures = report.scenarios.filter((s) => s.status !== 'passed');
+  console.log(`\nSUMMARY: ${report.scenarios.length - failures.length}/${report.scenarios.length} scenarios passed, ${report.passed} checks passed, ${report.failed} failed, ${report.totalSeconds}s`);
+  if (failures.length) {
+    console.error('Failed scenarios: ' + failures.map((f) => f.name).join(', '));
+    process.exitCode = 1;
   }
 }
 
-/**
- * Chain Guan Yu's four-hit combo with individual real J presses: one press to start,
- * then one press per attack while it is in progress to queue the next hit.
- */
-async function runChain(page, maxMs = 12000) {
-  const stepsSeen = new Set();
-  let hp0 = (await snap(page)).lb.hp;
-  await tap(page, 'KeyJ');
-  const queued = new Set();
-  let lastQueuedAt = 0;
-  const t0 = Date.now();
-  let s = await snap(page);
-  while (Date.now() - t0 < maxMs) {
-    s = await snap(page);
-    if (s.gy.state === 'attack') stepsSeen.add(s.gy.attackStep);
-    if (s.lb.hp < hp0) hp0 = s.lb.hp;
-    if (s.lb.state === 'launched' || s.lb.state === 'down' || s.lb.state === 'getup') break;
-    if (s.gy.state === 'attack' && s.gy.attackStep >= 1 && s.gy.attackStep < 4
-      && !s.gy.queuedChain && s.gy.ticks >= 2 && !queued.has(s.gy.attackStep) && Date.now() - lastQueuedAt > 250) {
-      // only queue once the current attack has actually started landing territory (skip stale reads)
-      queued.add(s.gy.attackStep);
-      lastQueuedAt = Date.now();
-      await tap(page, 'KeyJ');
-    }
-    await sleep(6);
-  }
-  await sleep(80);
-  return { stepsSeen: [...stepsSeen], final: await snap(page), queued: [...queued] };
-}
+// ─────────────────────────────────────────────────────────────────────────
+// Scenario 1 — opening screen, real-keyboard controls, pause/focus, mute
+// ─────────────────────────────────────────────────────────────────────────
+async function titleControls() {
+  const browser = await launchBrowser('chrome');
+  try {
+    const { context, page, diagnostics } = await openGame(browser, { baseUrl: BASE_URL, width: 1280, height: 720, query: '?renderer=canvas' });
+    const sc = scenarioResults[scenarioResults.length - 1];
 
-// ---------------------------------------------------------------------------
-// 1. Start screen + real keyboard controls
-// ---------------------------------------------------------------------------
-async function scenarioStartAndControls(browser) {
-  const ctx = await openGame(browser, { viewport: { width: 1280, height: 720 } });
-  const { page } = ctx;
-  let s = await snap(page);
-  check('opens ready with the start overlay and no modal', s.mode === 'ready' && s.overlay.start && !s.overlay.pause && !s.overlay.results);
-  check('both health bars start full, phase I', s.dataset.hpGy === '100' && s.dataset.hpLb === '240' && s.dataset.phase === '1');
-  const hud = await page.evaluate(() => ({
-    title: document.querySelector('.start-title h1')?.textContent,
-    kicker: document.querySelector('.title-kicker')?.textContent,
-    cta: document.getElementById('btn-start')?.textContent.trim(),
-    controls: [...document.querySelectorAll('#start-controls .control-item')].map((el) => el.textContent.replace(/\s+/g, ' ').trim()),
-    gyName: document.querySelector('.hud-left .fighter-name')?.textContent.replace(/\s+/g, ' ').trim(),
-    lbName: document.querySelector('.hud-right .fighter-name')?.textContent.replace(/\s+/g, ' ').trim(),
-    lbFill: document.getElementById('hp-lb-fill').style.width,
-    gyFill: document.getElementById('hp-gy-fill').style.width,
-    timer: document.getElementById('timer').textContent,
-    combo: document.getElementById('combo').textContent.replace(/\s+/g, ' ').trim(),
-    thresholds: document.querySelectorAll('.hp-lb .hp-threshold').length,
-    phaseChips: document.querySelectorAll('#phase-chips .phase-chip').length,
-    stageRect: (() => { const r = document.getElementById('stage').getBoundingClientRect(); return { w: r.width, h: r.height }; })(),
-    canvas: (() => { const c = document.querySelector('#game canvas'); const r = c.getBoundingClientRect(); return { w: c.width, h: c.height, cssW: r.width, cssH: r.height }; })(),
-    fighters: (() => {
-      const d = window.__duel;
-      return d.scene.children.list.filter((c) => c.texture && ['gy-0', 'gy-1', 'gy-2', 'gy-3', 'lb-0', 'lb-1', 'lb-2', 'lb-3'].includes(c.texture.key)).length;
-    })(),
-  }));
-  check('title, kicker and CTA copy', hud.title === 'Duel on Huarong Road' && /YEAR 208/i.test(hud.kicker) && hud.cta === 'Press Enter to fight');
-  check('short control guide lists all 9 controls', hud.controls.length === 9 && hud.controls.join(' | ').includes('Dragon Burst') && hud.controls.join(' | ').includes('Jump, then jump kick'));
-  check('HUD names both fighters', /Guan Yu/.test(hud.gyName) && /Lü Bu/.test(hud.lbName));
-  check('health bars full, 2 phase threshold markers, 3 phase chips', hud.lbFill === '100%' && hud.gyFill === '100%' && hud.thresholds === 2 && hud.phaseChips === 3);
-  check('elapsed timer and combo visible at zero', hud.timer === '00:00.0' && /Combo ×0/.test(hud.combo));
-  check('stage fills the 1280x720 viewport', Math.round(hud.stageRect.w) === 1280 && Math.round(hud.stageRect.h) === 720);
-  check('Phaser canvas is 1280x720 and fills the stage', hud.canvas.w === 1280 && hud.canvas.h === 720 && Math.abs(hud.canvas.cssW - 1280) < 1.5 && Math.abs(hud.canvas.cssH - 720) < 1.5);
-  check('both fighters are rendered in the Phaser scene', hud.fighters === 2);
-  check('audio context waits for a user gesture', s.audio !== 'running');
-  await shot(page, path.join(DOCS_SHOTS, '01-start-screen-1280x720.jpg'), { jpeg: true });
-  await shot(page, path.join(ART, '01-start-1280x720.png'));
-
-  // --- Enter starts ---
-  await startFight(page);
-  s = await snap(page);
-  check('Enter starts the duel and hides the start overlay', s.mode === 'fighting' && !s.overlay.start);
-  check('audio context is running after Enter', s.audio === 'running');
-  const started = await waitFor(page, (x) => x.elapsedTicks > 12, 3000);
-  check('elapsed timer advances while fighting', started.elapsedTicks > 12);
-
-  // --- movement: park Lü Bu far away so he cannot interfere ---
-  await page.evaluate(() => {
-    const sim = window.__duel.app.sim;
-    sim.lb.idleTicks = 1_000_000; sim.lb.x = 1040; sim.lb.y = 520;
-    sim.gy.x = 480; sim.gy.y = 560;
-  });
-  const p0 = await snap(page);
-  let walked = await holdUntil(page, 'KeyD', (x) => x.gy.x > p0.gy.x + 55, 5000);
-  check('D moves Guan Yu right, sets facing right and plays the walk state', walked.gy.x > p0.gy.x + 55 && walked.gy.facing === 1 && (walked.gy.state === 'walk' || walked.gy.state === 'idle'), JSON.stringify({ dx: walked.gy.x - p0.gy.x, state: walked.gy.state }));
-  const xAfterD = walked.gy.x;
-  await waitFor(page, (x) => x.gy.state === 'idle', 1500);
-  walked = await holdUntil(page, 'ArrowLeft', (x) => x.gy.x < xAfterD - 45, 5000);
-  check('ArrowLeft moves left and sets facing left', walked.gy.x < xAfterD - 45 && walked.gy.facing === -1);
-  await waitFor(page, (x) => x.gy.state === 'idle', 1500);
-  const yMid = (await snap(page)).gy.y;
-  walked = await holdUntil(page, 'ArrowUp', (x) => x.gy.y < yMid - 22, 5000);
-  check('ArrowUp moves Guan Yu in depth (up/away)', walked.gy.y < yMid - 22);
-  await waitFor(page, (x) => x.gy.state === 'idle', 1500);
-  const yUp = (await snap(page)).gy.y;
-  walked = await holdUntil(page, 'KeyS', (x) => x.gy.y > yUp + 20, 5000);
-  check('S moves Guan Yu in depth (down/toward)', walked.gy.y > yUp + 20);
-
-  // --- pause with P ---
-  await page.keyboard.press('KeyP');
-  await waitFor(page, (x) => x.mode === 'paused', 2000);
-  const pausedA = await snap(page);
-  await sleep(350);
-  const pausedB = await snap(page);
-  check('P pauses the duel and freezes the timer', pausedB.mode === 'paused' && pausedB.overlay.pause && pausedA.elapsedTicks === pausedB.elapsedTicks);
-  const pauseUi = await page.evaluate(() => ({
-    controls: document.querySelectorAll('#pause-controls .control-item').length,
-    hasRestart: !!document.getElementById('btn-restart-pause'),
-    hasResume: !!document.getElementById('btn-resume'),
-  }));
-  check('pause overlay shows controls and a restart option', pauseUi.controls === 9 && pauseUi.hasRestart && pauseUi.hasResume);
-  await shot(page, path.join(DOCS_SHOTS, '11-pause-overlay.jpg'), { jpeg: true });
-  await page.keyboard.press('Enter');
-  await waitFor(page, (x) => x.mode === 'fighting', 2000);
-  await waitFor(page, (x) => x.elapsedTicks > pausedB.elapsedTicks + 2, 2000);
-  check('Enter resumes from pause and the timer continues', true);
-
-  // --- Esc pauses, mouse click resumes ---
-  await page.keyboard.press('Escape');
-  await waitFor(page, (x) => x.mode === 'paused', 2000);
-  await page.click('#btn-resume');
-  await waitFor(page, (x) => x.mode === 'fighting', 2000);
-  check('Escape pauses and the Resume button resumes', true);
-
-  // --- focus loss clears held inputs and pauses ---
-  await page.evaluate(() => { const sim = window.__duel.app.sim; sim.lb.idleTicks = 1_000_000; sim.gy.x = 480; sim.gy.y = 560; });
-  await page.keyboard.down('KeyD');
-  await waitFor(page, (x) => x.gy.state === 'walk' && x.gy.x > 490, 2000);
-  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await waitFor(page, (x) => x.mode === 'paused' && x.dataset.pauseReason === 'focus', 2000);
-  const blurNote = await page.evaluate(() => document.getElementById('pause-note').textContent);
-  check('focus loss auto-pauses with a focus note', /Focus was lost/.test(blurNote));
-  await page.keyboard.up('KeyD');
-  await page.keyboard.press('Enter');
-  await waitFor(page, (x) => x.mode === 'fighting', 2000);
-  const holdStart = await snap(page);
-  await sleep(500);
-  const holdEnd = await snap(page);
-  check('held inputs were cleared: Guan Yu does not keep walking after resume', Math.abs(holdEnd.gy.x - holdStart.gy.x) < 2 && holdEnd.gy.state !== 'walk', JSON.stringify({ dx: holdEnd.gy.x - holdStart.gy.x, state: holdEnd.gy.state }));
-
-  // --- restart from pause (R) ---
-  await page.keyboard.press('KeyP');
-  await waitFor(page, (x) => x.mode === 'paused', 2000);
-  await page.keyboard.press('KeyR');
-  const restarted = await waitFor(page, (x) => x.mode === 'fighting' && x.elapsedTicks < 10, 3000);
-  check('R in pause restarts with full health, phase I and reset positions/timer', restarted.gy.hp === 100 && restarted.lb.hp === 240 && restarted.phase === 1 && restarted.gy.x === 466 && restarted.lb.x > 795 && restarted.lb.x <= 814 && restarted.elapsedTicks < 10 && ['idle', 'walk'].includes(restarted.lb.state), JSON.stringify({ gyX: restarted.gy.x, lbX: restarted.lb.x, elapsed: restarted.elapsedTicks, gyState: restarted.gy.state, lbState: restarted.lb.state }));
-
-  // --- mute via M, persisted across reload ---
-  check('audio starts unmuted', !(await snap(page)).audioMuted);
-  await page.keyboard.press('KeyM');
-  await sleep(200);
-  const m1 = await snap(page);
-  const muteUi = await page.evaluate(() => ({ btn: document.getElementById('mute-btn').textContent, stored: JSON.parse(localStorage.getItem('huarong-duel:v1') || '{}').muted }));
-  check('M toggles mute (state, audio engine, button label, localStorage)', m1.dataset.muted === 'true' && m1.audioMuted === true && muteUi.btn === 'Sound: Off' && muteUi.stored === true, JSON.stringify(muteUi));
-  await page.keyboard.press('KeyP');
-  await waitFor(page, (x) => x.mode === 'paused', 2000);
-  await shot(page, path.join(ART, 'muted-pause.png'));
-  await page.keyboard.press('Escape');
-  await waitFor(page, (x) => x.mode === 'fighting', 2000);
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__duel?.app?.mode === 'ready' && document.querySelector('#game canvas'), { timeout: 20000 });
-  await waitFor(page, (x) => x.mode === 'ready' && x.audioMuted === true, 5000);
-  const reloaded = await snap(page);
-  check('mute preference persists across reload', reloaded.dataset.muted === 'true' && reloaded.audioMuted === true);
-  await page.keyboard.press('KeyM');
-  await waitFor(page, (x) => x.dataset.muted === 'false', 2000);
-  check('M unmutes again', (await snap(page)).audioMuted === false);
-
-  await closeClean(ctx, check);
-}
-
-// ---------------------------------------------------------------------------
-// 2. Combat showcase with real key presses (Guan Yu's full move set + Lü Bu's moves)
-// ---------------------------------------------------------------------------
-async function scenarioCombatShowcase(browser) {
-  const ctx = await openGame(browser);
-  const { page } = ctx;
-  const C = await page.evaluate(() => window.__duel.constants);
-  const MAX = C.LUBU_MAX_HP, P2 = C.PHASE_2_HP, P3 = C.PHASE_3_HP;
-  await startFight(page);
-
-  // --- (a) four-hit chain with individual real J presses, ending in a knockdown ---
-  await freshRun(page);
-  await stage(page, { gap: 108 });
-  const chain = await runChain(page);
-  const cf = chain.final;
-  check('J chain: four confirmed hits deal 26 damage, build combo 4 and knock Lü Bu down', cf.lb.hp === MAX - 26 && cf.combo === 4 && cf.bestCombo === 4 && cf.lb.state === 'launched', JSON.stringify({ hp: cf.lb.hp, combo: cf.combo, lb: cf.lb.state, steps: chain.stepsSeen, queued: chain.queued }));
-  await shot(page, path.join(DOCS_SHOTS, '02-four-hit-chain-knockdown.jpg'), { jpeg: true });
-  // --- (b) Dragon Burst: J + K chord ---
-  await freshRun(page);
-  await stage(page, { gap: 110 });
-  await page.keyboard.down('KeyJ'); await page.keyboard.down('KeyK');
-  await sleep(180);
-  await page.keyboard.up('KeyJ'); await page.keyboard.up('KeyK');
-  const burst = await waitFor(page, (x) => x.gy.state === 'burst' || x.lb.hp < MAX, 2500);
-  check('J + K chord starts Dragon Burst (not an attack or jump)', burst.gy.state === 'burst');
-  await waitFor(page, (x) => x.gy.state === 'burst' && x.gy.ticks >= 10, 2500);
-  await shot(page, path.join(DOCS_SHOTS, '03-dragon-burst.jpg'), { jpeg: true });
-  const burstHit = await waitFor(page, (x) => x.lb.hp <= MAX - 16, 3500);
-  await waitFor(page, (x) => x.gy.state === 'idle', 4000);
-  const afterBurst = await snap(page);
-  check('Dragon Burst hits once for 16 and costs Guan Yu 5 HP once', afterBurst.lb.hp === MAX - 16 && afterBurst.gy.hp === 95 && burstHit.combo >= 1, JSON.stringify({ gy: afterBurst.gy.hp, lb: afterBurst.lb.hp }));
-
-  // --- (c) K then J: jump kick ---
-  await freshRun(page);
-  await stage(page, { gap: 108 });
-  await tap(page, 'KeyK');
-  await waitFor(page, (x) => x.gy.state === 'jump', 3000);
-  await tap(page, 'KeyJ');
-  const jk = await waitFor(page, (x) => x.gy.state === 'jumpKick' || x.lb.hp < MAX, 1500);
-  check('K then J performs a jump kick', jk.gy.state === 'jumpKick');
-  await shot(page, path.join(ART, 'jump-kick.png'));
-  const jkHit = await waitFor(page, (x) => x.lb.hp === MAX - 9, 2500);
-  check('jump kick hits for 9', jkHit.lb.hp === MAX - 9);
-
-  // --- (d) double-tap dash, then J for Shoulder Rush ---
-  await freshRun(page);
-  await stage(page, { gap: 175 });
-  const seenStates = new Set();
-  let rushDamage = 0;
-  const tDash = Date.now();
-  await page.keyboard.down('KeyD'); await sleep(150); await page.keyboard.up('KeyD'); await sleep(40); await page.keyboard.down('KeyD'); await sleep(160); await page.keyboard.up('KeyD');
-  let jSent = false;
-  let rushShot = false;
-  while (Date.now() - tDash < 7000) {
-    const s = await snap(page);
-    seenStates.add(s.gy.state);
-    if (!jSent && s.gy.state === 'dash') {
-      jSent = true;
-      await page.keyboard.down('KeyJ'); await sleep(160); await page.keyboard.up('KeyJ');
-    }
-    if (!rushShot && s.gy.state === 'rush' && s.gy.ticks >= 4) {
-      rushShot = true;
-      await shot(page, path.join(ART, 'shoulder-rush.png'));
-    }
-    if (s.lb.hp < MAX) { rushDamage = MAX - s.lb.hp; if (s.gy.state !== 'rush') break; }
-    if (jSent && !['dash', 'rush'].includes(s.gy.state) && s.lb.hp === MAX) break;
-    await sleep(6);
-  }
-  check('double-tap D dashes, and J during the dash performs Shoulder Rush for 8', seenStates.has('dash') && seenStates.has('rush') && rushDamage === 8, JSON.stringify([...seenStates]) + ' dmg ' + rushDamage);
-
-  // --- (e) guard blocks frontal chain (no damage, combo stays 0) ---
-  await freshRun(page);
-  await stage(page, { gap: 108, lbState: 'guard', guardTicks: 12 });
-  await tap(page, 'KeyJ');
-  await waitFor(page, (x) => x.gy.state === 'attack' && x.gy.ticks >= 9, 2500);
-  await waitFor(page, (x) => x.gy.attackStep === 0 || x.gy.ticks >= 12 || x.lb.hp < MAX, 2500).catch(() => null);
-  await sleep(80);
-  let gs = await snap(page);
-  check('active guard blocks a frontal chain hit (no damage, no combo)', gs.lb.hp === MAX && gs.combo === 0 && gs.lb.state === 'guard', JSON.stringify({ hp: gs.lb.hp, combo: gs.combo, state: gs.lb.state, gy: gs.gy.state }));
-
-  // --- (f) guard does not cover Lü Bu's back ---
-  await freshRun(page);
-  await stage(page, { gap: 108, gyRight: true, gyLeft: false, lbState: 'guard', guardTicks: 12, lbFace: -1 });
-  await tap(page, 'KeyJ');
-  const backHit = await waitFor(page, (x) => x.lb.hp < MAX, 4000);
-  await sleep(60);
-  gs = await snap(page);
-  check('guard does not block a hit from behind (5 damage, Lü Bu staggers)', backHit.lb.hp === MAX - 5 && gs.lb.hp === MAX - 5 && gs.lb.state === 'hit', JSON.stringify({ hp: gs.lb.hp, state: gs.lb.state }));
-
-  // --- (g) Lü Bu's Grab and Throw: damage only on landing ---
-  await freshRun(page);
-  await stage(page, { gap: 100, forceMove: 'grab' });
-  const grabbed = await waitFor(page, (x) => x.gy.state === 'grabbed' && x.gy.z > 20, 4000);
-  check('grab connects at close range and lifts Guan Yu without damage', grabbed.gy.hp === 100 && grabbed.gy.z > 20);
-  await shot(page, path.join(DOCS_SHOTS, '06-grab-and-hold.jpg'), { jpeg: true });
-  let releaseHp = -1;
-  const settled = await waitFor(page, (x) => {
-    if (x.gy.state === 'thrown' && releaseHp < 0) releaseHp = x.gy.hp;
-    if (x.gy.state === 'down' && x.gy.hp < 100 && releaseHp < 0) releaseHp = 100;
-    return x.gy.state === 'down' || (x.gy.hp < 100 && x.gy.state !== 'thrown' && x.gy.state !== 'grabbed');
-  }, 5000).catch(() => null);
-  // If the screenshot delayed us past the throw, releaseHp stays -1; re-run the timing check quickly without a screenshot.
-  let releaseHpCheck = releaseHp;
-  if (!settled || releaseHpCheck < 0) {
-    await freshRun(page);
-    await stage(page, { gap: 100, forceMove: 'grab' });
-    await waitFor(page, (x) => x.gy.state === 'grabbed' && x.gy.z > 20, 4000);
-    releaseHpCheck = -1;
-    const r = await waitFor(page, (x) => {
-      if (x.gy.state === 'thrown' && releaseHpCheck < 0) releaseHpCheck = x.gy.hp;
-      return x.gy.state === 'down' || x.gy.hp < 100;
-    }, 5000);
-    void r;
-  }
-  const landed = await waitFor(page, (x) => x.gy.state === 'down' && x.gy.hp === 85, 4000).catch(() => null);
-  await sleep(80);
-  const landed2 = await snap(page);
-  check('throw release deals no damage; landing deals 15 once', releaseHpCheck === 100 && landed2.gy.hp === 85 && landed2.gy.state === 'down', JSON.stringify({ releaseHpCheck, hp: landed2.gy.hp, state: landed2.gy.state, landed: !!landed }));
-  await shot(page, path.join(DOCS_SHOTS, '07-throw-landing.jpg'), { jpeg: true });
-
-  // --- (h) Broad Swing warning + hit for 14 ---
-  await freshRun(page);
-  await stage(page, { gap: 120, forceMove: 'broadSwing' });
-  await waitFor(page, (x) => x.lb.state === 'attack' && x.lb.move === 'broadSwing' && x.lb.moveTicks >= 8, 2500);
-  await shot(page, path.join(DOCS_SHOTS, '04-broad-swing-warning.jpg'), { jpeg: true });
-  const broadHit = await waitFor(page, (x) => x.gy.hp < 100 || x.lb.state === 'idle', 5000);
-  check('Broad Swing hits for 14 after its 42-tick warning', broadHit.gy.hp === 86, JSON.stringify({ hp: broadHit.gy.hp, state: broadHit.gy.state }));
-  await shot(page, path.join(ART, 'broad-swing-hit.png'));
-
-  // --- (i) Rolling Rush warning; real-key depth sidestep avoids it ---
-  await freshRun(page);
-  await stage(page, { gap: 220, forceMove: 'rollingRush' });
-  await page.keyboard.down('KeyS');
-  await waitFor(page, (x) => x.lb.state === 'attack' && x.lb.move === 'rollingRush' && x.lb.moveTicks >= 8, 2500);
-  await shot(page, path.join(DOCS_SHOTS, '05-rolling-rush-warning.jpg'), { jpeg: true });
-  const rushEnd = await waitFor(page, (x) => x.lb.move !== 'rollingRush' || x.lb.rushRecoverStart !== 0 || x.gy.hp < 100, 6000);
-  await page.keyboard.up('KeyS');
-  check('Rolling Rush sidestepped in depth: no damage and Lü Bu carried himself to the wall', rushEnd.gy.hp === 100 && rushEnd.lb.x <= 760 - 300, JSON.stringify({ hp: rushEnd.gy.hp, lbx: Math.round(rushEnd.lb.x) }));
-
-  // --- (j) Spinning Breakaway warning, hit for 14 and knockdown ---
-  await freshRun(page);
-  await stage(page, { gap: 120, lbPhase: 3, forceMove: 'spinningBreakaway' });
-  await waitFor(page, (x) => x.lb.state === 'attack' && x.lb.move === 'spinningBreakaway' && x.lb.moveTicks >= 8, 2500);
-  await shot(page, path.join(DOCS_SHOTS, '08-spinning-breakaway-warning.jpg'), { jpeg: true });
-  const spinHit = await waitFor(page, (x) => x.gy.hp < 100 || x.lb.state === 'idle', 5000);
-  check('Spinning Breakaway hits for 14 and knocks Guan Yu down', spinHit.gy.hp === 86, JSON.stringify({ hp: spinHit.gy.hp, state: spinHit.gy.state }));
-  await shot(page, path.join(ART, 'spin-hit.png'));
-
-  // --- (k) phase thresholds 60% and 30% through real hits ---
-  await freshRun(page);
-  await stage(page, { gap: 108, lbHp: P2 + 2, lbPhase: 1 });
-  await tap(page, 'KeyJ');
-  const ph2 = await waitFor(page, (x) => x.phase === 2, 4000);
-  check('crossing 60% remaining HP triggers phase II exactly at the threshold', ph2.lb.hp === P2 - 3 && ph2.dataset.phase === '2' && ph2.lb.state === 'hit');
-  await waitFor(page, (x) => x.lb.state === 'phaseShift' && x.lb.ticks >= 4, 4000);
-  await shot(page, path.join(DOCS_SHOTS, '09-phase-2-stance.jpg'), { jpeg: true });
-  const chips2 = await page.evaluate(() => [...document.querySelectorAll('#phase-chips .phase-chip')].map((c) => c.classList.contains('active')));
-  check('HUD phase chips highlight phase II', chips2[0] === false && chips2[1] === true && chips2[2] === false);
-  await waitFor(page, (x) => x.lb.state === 'idle' || x.lb.state === 'walk', 5000);
-  await stage(page, { gap: 108, lbHp: P3 + 2, lbPhase: 2 });
-  await tap(page, 'KeyJ');
-  const ph3 = await waitFor(page, (x) => x.phase === 3, 4000);
-  check('crossing 30% remaining HP triggers phase III exactly at the threshold', ph3.lb.hp === P3 - 3 && ph3.dataset.phase === '3' && ph3.lb.state === 'hit');
-  await waitFor(page, (x) => x.lb.state === 'phaseShift' && x.lb.ticks >= 4, 4000);
-  await shot(page, path.join(DOCS_SHOTS, '10-phase-3-stance.jpg'), { jpeg: true });
-  const chips3 = await page.evaluate(() => [...document.querySelectorAll('#phase-chips .phase-chip')].map((c) => c.classList.contains('active')));
-  check('HUD phase chips highlight phase III and threshold markers are passed', chips3[0] === false && chips3[1] === false && chips3[2] === true);
-
-  // --- (l) mute button click ---
-  const beforeMute = (await snap(page)).dataset.muted;
-  await page.click('#mute-btn'); await waitFor(page, (x) => x.dataset.muted !== beforeMute, 2000);
-  check('mute button toggles sound', (await snap(page)).dataset.muted !== beforeMute);
-  if ((await snap(page)).dataset.muted === 'true') { await page.click('#mute-btn'); await waitFor(page, (x) => x.dataset.muted === 'false', 2000); }
-
-  await closeClean(ctx, check);
-}
-
-// ---------------------------------------------------------------------------
-// 3. Staged win / loss / draw, records, repeated retries
-// ---------------------------------------------------------------------------
-async function scenarioResultsAndRetries(browser) {
-  const ctx = await openGame(browser);
-  const { page } = ctx;
-  const C = await page.evaluate(() => window.__duel.constants);
-  const MAX = C.LUBU_MAX_HP, P2 = C.PHASE_2_HP, P3 = C.PHASE_3_HP;
-  await startFight(page);
-
-  const readRecords = () => page.evaluate(() => JSON.parse(localStorage.getItem('huarong-duel:v1') || '{}'));
-  const kill = async (extraTicks) => {
-    await freshRun(page);
-    await stage(page, { gap: 100, lbHp: 5, lbPhase: 3 });
-    if (extraTicks > 0) await waitFor(page, (x) => x.elapsedTicks >= 150, 25000);
-    await tap(page, 'KeyJ');
-    const ended = await waitFor(page, (x) => x.mode === 'ended', 5000);
-    return { ended };
-  };
-
-  // --- Victory #1 ---
-  const v1 = await kill(20);
-  check('victory is declared when Lü Bu reaches 0 HP', v1.ended.winner === 'guanYu' && v1.ended.lb.hp === 0 && v1.ended.overlay.results && !v1.ended.overlay.pause && !v1.ended.overlay.start);
-  const resUi1 = await page.evaluate(() => ({
-    title: document.getElementById('results-title').textContent,
-    sub: document.getElementById('results-sub').textContent,
-    time: document.getElementById('results-time').textContent,
-    combo: document.getElementById('results-combo').textContent,
-    bestTime: document.getElementById('results-best-time').textContent,
-    longest: document.getElementById('results-longest').textContent,
-    badgeTime: document.getElementById('badge-time').textContent,
-    badgeCombo: document.getElementById('badge-combo').textContent,
-    cta: document.getElementById('btn-retry').textContent,
-    panelClass: document.getElementById('results-panel').className,
-  }));
-  const rec1 = await readRecords();
-  check('victory overlay shows result, elapsed time, best combo and Enter to retry', resUi1.title === 'Victory' && /^\d\d:\d\d\.\d$/.test(resUi1.time) && resUi1.combo === '1' && /Enter to retry/.test(resUi1.cta) && /victory/.test(resUi1.panelClass));
-  check('first victory stores fastest time and longest combo', Math.abs(rec1.bestTimeMs - v1.ended.elapsedTicks * (1000 / 60)) < 1 && rec1.longestCombo === 1 && resUi1.badgeTime === 'New fastest' && resUi1.badgeCombo === 'New longest', JSON.stringify(rec1));
-  check('results fastest time equals the stored record', resUi1.bestTime === resUi1.time);
-  await sleep(800);
-  await shot(page, path.join(DOCS_SHOTS, '12-victory-results.jpg'), { jpeg: true });
-
-  // --- Enter retry: immediate fresh fight ---
-  await page.keyboard.press('Enter');
-  const r1 = await waitFor(page, (x) => x.mode === 'fighting', 2500);
-  check('Enter retries immediately with full health and all combat state reset', r1.gy.hp === 100 && r1.lb.hp === MAX && r1.lb.phase === 1 && ['idle', 'walk'].includes(r1.lb.state) && r1.gy.state === 'idle' && r1.elapsedTicks < 14 && r1.combo === 0 && !r1.overlay.results && r1.gy.x === 466 && r1.lb.x > 805 && r1.lb.x <= 814, JSON.stringify({ gyHp: r1.gy.hp, lbHp: r1.lb.hp, phase: r1.lb.phase, elapsed: r1.elapsedTicks, gyState: r1.gy.state, lbState: r1.lb.state, combo: r1.combo, results: r1.overlay.results, gyX: r1.gy.x, lbX: r1.lb.x, lbMove: r1.lb.move, lbTicks: r1.lb.ticks, gyTicks: r1.gy.ticks }));
-
-  // --- Victory #2 (slower: fastest record must stay; longest combo may improve) ---
-  await stage(page, { gap: 100, lbHp: 5, lbPhase: 3 });
-  await waitFor(page, (x) => x.elapsedTicks >= 280, 45000);
-  await tap(page, 'KeyJ');
-  const v2 = await waitFor(page, (x) => x.mode === 'ended', 5000);
-  const rec2 = await readRecords();
-  check('slower second victory keeps the original fastest record', v2.winner === 'guanYu' && rec2.bestTimeMs === rec1.bestTimeMs && rec2.longestCombo >= 1, JSON.stringify({ winner: v2.winner, rec1: rec1.bestTimeMs, rec2: rec2.bestTimeMs, v2ticks: v2.elapsedTicks, combo: rec2.longestCombo }));
-  await page.keyboard.press('Enter'); // retry #2
-  await waitFor(page, (x) => x.mode === 'fighting' && x.elapsedTicks < 10, 2500);
-  await stage(page, { gap: 100, lbHp: 5, lbPhase: 3 });
-  await tap(page, 'KeyJ');
-  const v3 = await waitFor(page, (x) => x.mode === 'ended', 6000);
-  const rec3 = await readRecords();
-  check('third consecutive run finishes with a result and records stay consistent', v3.winner === 'guanYu' && rec3.bestTimeMs <= rec2.bestTimeMs && rec3.bestTimeMs === Math.min(rec1.bestTimeMs, v2.elapsedTicks * (1000 / 60), v3.elapsedTicks * (1000 / 60)), JSON.stringify({ rec1: rec1.bestTimeMs, rec3: rec3.bestTimeMs }));
-  await page.keyboard.press('Enter');
-  await waitFor(page, (x) => x.mode === 'fighting' && x.elapsedTicks < 10, 2500);
-  check('repeated Enter retries keep restarting cleanly', true);
-
-  // --- Defeat ---
-  await freshRun(page);
-  await stage(page, { gap: 120, gyHp: 14, forceMove: 'broadSwing', lbHp: 100, lbPhase: 1 });
-  const defeat = await waitFor(page, (x) => x.mode === 'ended', 6000);
-  const resUiD = await page.evaluate(() => ({
-    title: document.getElementById('results-title').textContent,
-    sub: document.getElementById('results-sub').textContent,
-    panelClass: document.getElementById('results-panel').className,
-  }));
-  const recD = await readRecords();
-  check('Guan Yu at 0 HP ends in Defeat', defeat.winner === 'luBu' && defeat.gy.hp === 0 && resUiD.title === 'Defeat' && /defeat/.test(resUiD.panelClass) && /Guan Yu has fallen/.test(resUiD.sub));
-  check('defeat never replaces the fastest victory record', recD.bestTimeMs === rec3.bestTimeMs);
-  await sleep(900);
-  await shot(page, path.join(DOCS_SHOTS, '13-defeat-results.jpg'), { jpeg: true });
-  await page.keyboard.press('Enter');
-  const rD = await waitFor(page, (x) => x.mode === 'fighting' && x.gy.hp === 100 && x.elapsedTicks < 12, 2500);
-  check('Enter after defeat retries with full health and reset phase', rD.lb.hp === MAX && rD.lb.phase === 1 && rD.overlay.results === false);
-
-  // --- Draw: simultaneous knockout staged on the same tick ---
-  await freshRun(page);
-  await stage(page, { gap: 104, gyHp: 1, lbHp: 1, lbPhase: 3 });
-  await page.evaluate(() => {
-    const s = window.__duel.app.sim;
-    const g = s.gy, b = s.lb;
-    s.debugStartLuBuMove('broadSwing');
-    b.moveTicks = 41; b.ticks = 41; b.facing = -1; b.moveDir = -1; b.wakeupUntil = 0; b.guardActive = false; b.hitstunTotal = 16;
-    g.state = 'attack'; g.ticks = 5; g.attackStep = 1; g.attackResolved = false; g.attackHit = false; g.attackBlocked = false;
-    g.queuedChain = false; g.facing = 1; g.hitstunTotal = 16; g.kickResolved = true; g.rushResolved = true; g.burstResolved = true;
-  });
-  const draw = await waitFor(page, (x) => x.mode === 'ended', 3000);
-  const resUiDr = await page.evaluate(() => ({
-    title: document.getElementById('results-title').textContent,
-    sub: document.getElementById('results-sub').textContent,
-    panelClass: document.getElementById('results-panel').className,
-  }));
-  const recDr = await readRecords();
-  check('simultaneous knockout on the same tick ends in a draw', draw.winner === 'draw' && draw.gy.hp === 0 && draw.lb.hp === 0 && resUiDr.title === 'Draw' && /draw/.test(resUiDr.panelClass) && /simultaneous knockout/.test(resUiDr.sub), JSON.stringify({ winner: draw.winner, gy: draw.gy.hp, lb: draw.lb.hp, title: resUiDr.title }));
-  check('draw keeps the fastest victory record', recDr.bestTimeMs === rec3.bestTimeMs);
-  await sleep(1100);
-  await shot(page, path.join(DOCS_SHOTS, '14-draw-results.jpg'), { jpeg: true });
-  await page.keyboard.press('Enter');
-  const rDr = await waitFor(page, (x) => x.mode === 'fighting' && x.gy.hp === 100 && x.elapsedTicks < 12, 2500);
-  check('Enter after draw retries with full health and reset phase', rDr.lb.hp === MAX && rDr.lb.phase === 1 && rDr.winner === null && rDr.overlay.results === false);
-
-  // start screen records reflect stored values after a reload
-  await page.keyboard.press('KeyP');
-  await waitFor(page, (x) => x.mode === 'paused', 2000);
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__duel?.app?.mode === 'ready' && document.querySelector('#game canvas'), { timeout: 20000 });
-  await waitFor(page, (x) => x.mode === 'ready', 4000);
-  await sleep(200);
-  const startRec = await page.evaluate(() => document.getElementById('start-records').textContent);
-  check('start screen shows the saved fastest victory and longest combo', /Fastest victory \d\d:\d\d\.\d/.test(startRec) && /Longest combo [1-9]/.test(startRec), startRec);
-
-  await closeClean(ctx, check);
-}
-
-// ---------------------------------------------------------------------------
-// 4. Corner escapes with real keys (all four arena corners, all four moves)
-// ---------------------------------------------------------------------------
-async function scenarioCornerEscapes(browser) {
-  const ctx = await openGame(browser);
-  const { page } = ctx;
-  const C = await page.evaluate(() => window.__duel.constants);
-  const A = C.ARENA;
-  await startFight(page);
-  const corners = [
-    { name: 'top-left', x: A.xMin, y: A.depthMin, away: 'KeyS', left: true },
-    { name: 'bottom-left', x: A.xMin, y: A.depthMax, away: 'KeyW', left: true },
-    { name: 'top-right', x: A.xMax, y: A.depthMin, away: 'KeyS', left: false },
-    { name: 'bottom-right', x: A.xMax, y: A.depthMax, away: 'KeyW', left: false },
-  ];
-  const moves = [
-    { move: 'broadSwing', gap: 120, dmg: 14, safe: (s) => s.lb.state !== 'attack' || s.lb.move !== 'broadSwing' || s.lb.moveTicks > 46 },
-    { move: 'rollingRush', gap: 200, dmg: 13, safe: (s) => s.lb.state !== 'attack' || s.lb.move !== 'rollingRush' || s.lb.rushRecoverStart !== 0 },
-    { move: 'grab', gap: 100, dmg: 15, safe: (s) => s.lb.state !== 'attack' || s.lb.move !== 'grab' || s.lb.moveTicks > 40 },
-    { move: 'spinningBreakaway', gap: 120, dmg: 14, safe: (s) => s.lb.state !== 'attack' || s.lb.move !== 'spinningBreakaway' || s.lb.moveTicks > 38 },
-  ];
-  const failures = [];
-  for (const move of moves) {
-    for (const corner of corners) {
-      await freshRun(page);
-      const toward = corner.left ? 1 : -1;
-      const opts = {
-        gap: move.gap, lbX: corner.x + toward * move.gap, lbY: corner.y, gyY: corner.y, gyLeft: corner.left, gyRight: !corner.left,
-        lbFace: corner.left ? -1 : 1, forceMove: move.move, lbPhase: move.move === 'spinningBreakaway' ? 3 : 1,
+    const titleInfo = await page.evaluate(() => {
+      const q = (id) => document.getElementById(id);
+      const vis = (el) => {
+        if (!el) return false;
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) > 0.05 && r.width > 0 && r.height > 0;
       };
-      await stage(page, opts);
-      await page.keyboard.down(corner.away);
-      let s = await snap(page);
-      const t0 = Date.now();
-      while (Date.now() - t0 < 9000) {
-        s = await snap(page);
-        if (move.safe(s)) break;
-        await sleep(10);
-      }
-      await page.keyboard.up(corner.away);
-      await sleep(60);
-      s = await snap(page);
-      if (!(s.gy.hp === 100 && !['grabbed', 'thrown', 'hit', 'launched', 'down'].includes(s.gy.state))) failures.push(`${move.move}@${corner.name}: hp ${s.gy.hp} state ${s.gy.state}`);
-      else console.log(`    escape ok: ${move.move} @ ${corner.name} (gy ${s.gy.x.toFixed(0)},${s.gy.y.toFixed(0)})`);
-    }
-    // control: standing still at the bottom-left corner takes the documented damage
-    const corner = corners[1];
-    const toward = 1;
-    await freshRun(page);
-    await stage(page, {
-      gap: move.gap, lbX: corner.x + toward * move.gap, lbY: corner.y, gyY: corner.y, gyLeft: true, gyRight: false,
-      lbFace: -1, forceMove: move.move, lbPhase: move.move === 'spinningBreakaway' ? 3 : 1,
+      return {
+        mode: window.__duel.mode,
+        titleVisible: vis(q('title-layer')),
+        title: document.querySelector('.game-title')?.textContent,
+        kicker: document.querySelector('.title-kicker')?.textContent,
+        sub: document.querySelector('.title-sub')?.textContent,
+        ctaVisible: vis(q('start-button')),
+        ctaText: q('start-button')?.textContent?.replace(/\s+/g, ' ').trim(),
+        panelVisible: vis(q('control-panel')),
+        guideCount: document.querySelectorAll('.guide-item').length,
+        guideText: q('control-panel')?.textContent?.replace(/\s+/g, ' ').trim(),
+        gyName: document.querySelector('.hud-left .fighter-name')?.textContent,
+        lbName: document.querySelector('.hud-right .fighter-name')?.textContent,
+        gyHp: q('gy-hp')?.textContent,
+        lbHp: q('lb-hp')?.textContent,
+        timer: q('timer')?.textContent,
+        combo: q('combo')?.textContent,
+        markers: [...document.querySelectorAll('.bar-mark span')].map((e) => e.textContent),
+        chips: [...document.querySelectorAll('.phase-chip')].map((e) => ({ p: e.dataset.phase, cls: e.className })),
+        records: q('start-records')?.textContent,
+        soundLabel: q('sound-label')?.textContent,
+        canvas: { w: document.querySelector('#canvas-wrap canvas')?.width, h: document.querySelector('#canvas-wrap canvas')?.height },
+        stage: q('stage')?.getBoundingClientRect().toJSON(),
+        audio: window.__duel.snapshot().audio,
+        view: window.__duel.snapshot().view,
+      };
     });
-    const hit = await waitFor(page, (x) => x.gy.hp < 100 || x.mode !== 'fighting', 8000).catch(() => null);
-    check(`${move.move}: standing still at the corner takes ${move.dmg} damage (control)`, !!hit && hit.gy.hp === 100 - move.dmg, hit ? `hp ${hit.gy.hp}` : 'no hit observed');
+    check(report, sc, 'loads to title mode', titleInfo.mode === 'title', `mode=${titleInfo.mode}`);
+    check(report, sc, 'title layer visible with title, kicker and subtitle', titleInfo.titleVisible && titleInfo.title === 'Duel on Huarong Road' && /YEAR 208/i.test(titleInfo.kicker) && !!titleInfo.sub, JSON.stringify([titleInfo.title, titleInfo.kicker, titleInfo.sub]));
+    check(report, sc, 'Press Enter to fight call to action visible', titleInfo.ctaVisible && /Press Enter to fight/.test(titleInfo.ctaText), titleInfo.ctaText);
+    check(report, sc, 'short control guide visible with 8 items', titleInfo.panelVisible && titleInfo.guideCount === 8 && /Move in range/.test(titleInfo.guideText) && /Shoulder Rush/.test(titleInfo.guideText) && /jump kick/i.test(titleInfo.guideText) && /Dragon Burst/.test(titleInfo.guideText) && /Pause/.test(titleInfo.guideText) && /Sound on/.test(titleInfo.guideText), `items=${titleInfo.guideCount}`);
+    check(report, sc, 'HUD names Guan Yu and Lü Bu with full health and ready state', titleInfo.gyName === 'Guan Yu' && titleInfo.lbName === 'Lü Bu' && titleInfo.gyHp === '100 / 100' && titleInfo.lbHp === '600 / 600', JSON.stringify([titleInfo.gyHp, titleInfo.lbHp]));
+    check(report, sc, 'elapsed timer and combo shown at zero', titleInfo.timer === '00:00.0' && titleInfo.combo === '×0', `${titleInfo.timer} ${titleInfo.combo}`);
+    check(report, sc, 'Lü Bu phase thresholds 60% / 30% marked and phase I active', JSON.stringify(titleInfo.markers) === JSON.stringify(['60%', '30%']) && titleInfo.chips[0].p === '1' && titleInfo.chips[0].cls.includes('active'), JSON.stringify(titleInfo.markers));
+    check(report, sc, 'no records yet on a fresh profile', /Fastest victory —/.test(titleInfo.records) && /Longest combo —/.test(titleInfo.records), titleInfo.records);
+    check(report, sc, 'opening fighters are Guan Yu left of Lü Bu, outside attack range', titleInfo.view.player.x < titleInfo.view.boss.x && titleInfo.view.boss.x - titleInfo.view.player.x > 300 && titleInfo.view.player.hp === 100 && titleInfo.view.boss.hp === 600, JSON.stringify([titleInfo.view.player.x, titleInfo.view.boss.x]));
+    check(report, sc, 'canvas backing store is 1280×720 and fills the 1280×720 stage', titleInfo.canvas.w === 1280 && titleInfo.canvas.h === 720 && Math.abs(titleInfo.stage.width - 1280) < 1 && Math.abs(titleInfo.stage.height - 720) < 1, JSON.stringify(titleInfo.canvas));
+    check(report, sc, 'audio waits for a user gesture', titleInfo.audio.unlocked === false, JSON.stringify(titleInfo.audio));
+    await shot(page, '01-title-chrome-1280x720');
+
+    // Start with Enter.
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 8);
+    let snap = await snapshot(page);
+    check(report, sc, 'Enter starts the duel and unlocks audio', snap.mode === 'fighting' && snap.audio.unlocked === true && snap.audio.contextState === 'running', JSON.stringify(snap.audio));
+    check(report, sc, 'start cue played and phase-I music active', snap.audio.playedCues.includes('uiConfirm') && snap.audio.musicPhase === 1, JSON.stringify(snap.audio.playedCues));
+    const startedView = snap.view;
+    await waitMs(page, 450);
+    const hidden = await page.evaluate(() => {
+      const vis = (id) => {
+        const el = document.getElementById(id);
+        const cs = getComputedStyle(el);
+        return cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) > 0.1;
+      };
+      return {
+        title: vis('title-layer'),
+        panel: vis('control-panel'),
+        hintOpacity: parseFloat(getComputedStyle(document.getElementById('fight-hint')).opacity),
+        pauseHidden: document.getElementById('pause-overlay').classList.contains('hidden'),
+        resultHidden: document.getElementById('result-overlay').classList.contains('hidden'),
+      };
+    });
+    check(report, sc, 'title and control guide fade away during the fight', hidden.title === false && hidden.panel === false, JSON.stringify(hidden));
+    check(report, sc, 'pause and result overlays stay hidden while fighting', hidden.pauseHidden && hidden.resultHidden);
+    await waitMs(page, 500);
+    snap = await snapshot(page);
+    check(report, sc, 'elapsed time advances at 60 Hz after starting', snap.view.tick > startedView.tick + 20 && snap.view.elapsedMs > 0, `tick ${startedView.tick}→${snap.view.tick}`);
+
+    // Movement and facing with a frozen boss so distances are deterministic.
+    await freshDuel(page, { freezeBoss: true, px: 400, py: 590, bx: 900, by: 590 });
+    let s0 = await snapshot(page);
+    await page.keyboard.down('ArrowRight');
+    await waitMs(page, 320);
+    await page.keyboard.up('ArrowRight');
+    let s1 = await snapshot(page);
+    check(report, sc, 'ArrowRight moves right and sets facing right', s1.view.player.x > s0.view.player.x + 30 && s1.view.player.facing === 1, `dx=${(s1.view.player.x - s0.view.player.x).toFixed(1)}`);
+    await page.keyboard.down('KeyA');
+    await waitMs(page, 280);
+    await page.keyboard.up('KeyA');
+    s0 = await snapshot(page);
+    check(report, sc, 'KeyA moves left and sets facing left', s0.view.player.x < s1.view.player.x - 20 && s0.view.player.facing === -1, `dx=${(s0.view.player.x - s1.view.player.x).toFixed(1)}`);
+    const yBefore = s0.view.player.y;
+    await page.keyboard.down('KeyW');
+    await waitMs(page, 260);
+    await page.keyboard.up('KeyW');
+    s1 = await snapshot(page);
+    check(report, sc, 'KeyW moves in depth (away) without changing facing', s1.view.player.y < yBefore - 15 && s1.view.player.facing === -1, `dy=${(s1.view.player.y - yBefore).toFixed(1)}`);
+    await page.keyboard.down('KeyS');
+    await waitMs(page, 260);
+    await page.keyboard.up('KeyS');
+    s0 = await snapshot(page);
+    check(report, sc, 'KeyS moves back in depth', s0.view.player.y > s1.view.player.y + 15, `dy=${(s0.view.player.y - s1.view.player.y).toFixed(1)}`);
+
+    // Pause with P, verify freeze, overlay and controls, resume with Enter.
+    await pressKey(page, 'KeyP');
+    await waitMode(page, 'paused');
+    const pauseSnap = await snapshot(page);
+    await waitMs(page, 260);
+    const pauseSnap2 = await snapshot(page);
+    check(report, sc, 'P pauses and freezes the simulation clock', pauseSnap2.mode === 'paused' && pauseSnap2.view.tick === pauseSnap.view.tick, `tick ${pauseSnap.view.tick}→${pauseSnap2.view.tick}`);
+    const pauseInfo = await page.evaluate(() => {
+      const ov = document.getElementById('pause-overlay');
+      const cs = getComputedStyle(ov);
+      const text = ov.textContent.replace(/\s+/g, ' ').trim();
+      const visible = (id) => {
+        const el = document.getElementById(id);
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+      };
+      return {
+        shown: !ov.classList.contains('hidden') && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.5,
+        title: document.getElementById('pause-title')?.textContent,
+        text,
+        resume: visible('resume-button'),
+        restart: visible('restart-button'),
+        focusHidden: document.getElementById('pause-focus-note').classList.contains('hidden'),
+      };
+    });
+    check(report, sc, 'pause overlay shows controls and a Restart Duel option', pauseInfo.shown && pauseInfo.title === 'Paused' && pauseInfo.resume && pauseInfo.restart && /Move horizontally/.test(pauseInfo.text) && /Shoulder Rush/.test(pauseInfo.text) && /jump kick/.test(pauseInfo.text) && /Dragon Burst/.test(pauseInfo.text) && /Restart Duel/.test(pauseInfo.text), JSON.stringify({ shown: pauseInfo.shown, title: pauseInfo.title }));
+    check(report, sc, 'manual pause does not show the focus-loss note', pauseInfo.focusHidden === true);
+    check(report, sc, 'audio is paused softly while the duel is paused', pauseSnap2.audio.paused === true, JSON.stringify(pauseSnap2.audio));
+    await shot(page, '12-pause-chrome-1280x720');
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 4);
+    snap = await snapshot(page);
+    check(report, sc, 'Enter resumes the paused duel and time advances again', snap.mode === 'fighting' && snap.view.tick > pauseSnap2.view.tick + 2 && snap.audio.paused === false, `tick=${snap.view.tick}`);
+
+    // Esc pauses, Resume button resumes.
+    await pressKey(page, 'Escape');
+    await waitMode(page, 'paused');
+    await page.click('#resume-button');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+    snap = await snapshot(page);
+    check(report, sc, 'Esc pauses and the Resume button resumes', snap.mode === 'fighting' && snap.view.tick > pauseSnap2.view.tick + 5, `tick=${snap.view.tick}`);
+
+    // Focus loss pauses, clears held input, requires explicit resume.
+    await page.keyboard.down('ArrowRight');
+    await waitMs(page, 70);
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await waitMode(page, 'paused');
+    await page.keyboard.up('ArrowRight');
+    const focusInfo = await page.evaluate(() => ({
+      noteHidden: document.getElementById('pause-focus-note').classList.contains('hidden'),
+      note: document.getElementById('pause-focus-note').textContent,
+      kicker: document.getElementById('pause-kicker').textContent,
+      hidden: document.getElementById('pause-overlay').classList.contains('hidden'),
+    }));
+    check(report, sc, 'focus loss pauses and shows the focus note', focusInfo.hidden === false && focusInfo.noteHidden === false && /Focus was lost/.test(focusInfo.note) && /Focus lost/.test(focusInfo.kicker), JSON.stringify(focusInfo));
+    const fx0 = await snapshot(page);
+    await waitMs(page, 200);
+    const fx1 = await snapshot(page);
+    check(report, sc, 'focus-loss pause freezes the clock', fx1.view.tick === fx0.view.tick && fx1.mode === 'paused');
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 12);
+    const fxA = await snapshot(page);
+    await waitMs(page, 220);
+    const fxB = await snapshot(page);
+    check(report, sc, 'held input was cleared on focus loss (no drift after resume)', Math.abs(fxB.view.player.x - fxA.view.player.x) < 1.2, `drift=${(fxB.view.player.x - fxA.view.player.x).toFixed(2)}`);
+
+    // Restart from pause with R.
+    await pressKey(page, 'KeyP');
+    await waitMode(page, 'paused');
+    await pressKey(page, 'KeyR');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 2);
+    snap = await snapshot(page);
+    check(report, sc, 'paused restart starts a fresh duel with full health and reset state', snap.view.player.hp === 100 && snap.view.boss.hp === 600 && snap.view.phase === 1 && snap.view.combo === 0 && snap.view.tick < 16 && ['idle', 'walk'].includes(snap.view.boss.state), JSON.stringify({ tick: snap.view.tick, hp: [snap.view.player.hp, snap.view.boss.hp], phase: snap.view.phase, bstate: snap.view.boss.state }));
+    check(report, sc, 'restart clears the previous pause state', (await snapshot(page)).audio.paused === false);
+
+    // Mute toggle and persistence.
+    await pressKey(page, 'KeyM');
+    snap = await snapshot(page);
+    let storage = await page.evaluate(() => JSON.parse(localStorage.getItem('huarong-duel.v2.records') || 'null'));
+    let label = await page.evaluate(() => document.getElementById('sound-label').textContent);
+    check(report, sc, 'M mutes audio, updates the label and saves the preference', snap.audio.muted === true && label === 'Sound Off' && storage && storage.muted === true, JSON.stringify({ label, storage }));
+    await pressKey(page, 'KeyM');
+    snap = await snapshot(page);
+    label = await page.evaluate(() => document.getElementById('sound-label').textContent);
+    check(report, sc, 'M unmutes again', snap.audio.muted === false && label === 'Sound On', label);
+    await pressKey(page, 'KeyM'); // leave muted for the persistence reload
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.__duel && window.__duel.mode === 'title', null, { timeout: 30000 });
+    const persisted = await page.evaluate(() => ({
+      muted: window.__duel.snapshot().audio.muted,
+      label: document.getElementById('sound-label').textContent,
+      pauseLabel: document.getElementById('pause-sound-label').textContent,
+      audio: window.__duel.snapshot().audio,
+    }));
+    check(report, sc, 'mute preference persists across reload before audio unlocks', persisted.muted === true && persisted.label === 'Sound Off' && persisted.pauseLabel === 'Sound Off' && persisted.audio.unlocked === false, JSON.stringify(persisted));
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+    snap = await snapshot(page);
+    check(report, sc, 'reloading and starting keeps the saved mute state', snap.audio.muted === true && snap.audio.contextState === 'running', JSON.stringify(snap.audio));
+    await pressKey(page, 'KeyM');
+    snap = await snapshot(page);
+    storage = await page.evaluate(() => JSON.parse(localStorage.getItem('huarong-duel.v2.records') || 'null'));
+    check(report, sc, 'unmuting persists again after reload', snap.audio.muted === false && storage.muted === false);
+
+    cleanDiagnostics(diagnostics, report, sc);
+    await context.close();
+  } finally {
+    await browser.close();
   }
-  check('depth escape works at all four corners for Broad Swing, Rolling Rush, Grab and Spinning Breakaway', failures.length === 0, failures.join('; '));
-  await closeClean(ctx, check);
 }
 
-// ---------------------------------------------------------------------------
-// 5. Storage unavailable: game still works
-// ---------------------------------------------------------------------------
-async function scenarioStorageUnavailable(browser) {
-  const FAIL_STORAGE = `(() => {
-    const fail = () => { throw new DOMException('storage blocked', 'SecurityError'); };
-    Storage.prototype.getItem = fail; Storage.prototype.setItem = fail; Storage.prototype.removeItem = fail;
-  })();`;
-  const ctx = await openGame(browser, { initScript: FAIL_STORAGE });
-  const { page } = ctx;
-  let s = await snap(page);
-  check('game loads with unavailable storage', s.mode === 'ready' && s.overlay.start);
-  await startFight(page);
-  await stage(page, { gap: 100, lbHp: 5, lbPhase: 3 });
-  await tap(page, 'KeyJ');
-  const ended = await waitFor(page, (x) => x.mode === 'ended', 6000);
-  const ui = await page.evaluate(() => ({
-    title: document.getElementById('results-title').textContent,
-    best: document.getElementById('results-best-time').textContent,
-    longest: document.getElementById('results-longest').textContent,
-  }));
-  check('victory and results overlay work without storage', ended.winner === 'guanYu' && ui.title === 'Victory' && /^\d\d:\d\d\.\d$/.test(ui.best), JSON.stringify(ui));
-  await page.keyboard.press('Enter');
-  await waitFor(page, (x) => x.mode === 'fighting' && x.elapsedTicks < 12, 2500);
-  check('retry works without storage', true);
-  await page.keyboard.press('KeyM');
-  await waitFor(page, (x) => x.dataset.muted === 'true', 2000);
-  check('mute toggle works in memory without storage', (await snap(page)).audioMuted === true);
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__duel?.app?.mode === 'ready' && document.querySelector('#game canvas'), { timeout: 20000 });
-  await waitFor(page, (x) => x.mode === 'ready', 4000);
-  await sleep(150);
-  const rec = await page.evaluate(() => document.getElementById('start-records').textContent);
-  check('records fall back to memory when storage is unavailable (nothing persisted after reload)', /Fastest victory —/.test(rec), rec);
-  await closeClean(ctx, check);
+// ─────────────────────────────────────────────────────────────────────────
+// Scenario 2 — combat showcase with real keyboard input
+// ─────────────────────────────────────────────────────────────────────────
+async function combatShowcase() {
+  const browser = await launchBrowser('chrome');
+  try {
+    const { context, page, diagnostics } = await openGame(browser, { baseUrl: BASE_URL, width: 1280, height: 720, query: '?renderer=canvas' });
+    const sc = scenarioResults[scenarioResults.length - 1];
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+
+    // 1) Four-hit chain ending in a knockdown.
+    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await tapJ(page);
+    await waitSnap(page, "s.view.player.state === 'attack' && s.view.player.action === 'attack1'", 6000, 'attack1 start');
+    const linkExpect = [
+      ['attack2', 594, 1],
+      ['attack3', 588, 2],
+      ['attack4', 580, 3],
+    ];
+    for (const [next, hpAfterPrev, comboAfterPrev] of linkExpect) {
+      await tapJ(page);
+      await waitSnap(page, `s.view.player.state === 'attack' && s.view.player.action === '${next}'`, 10000, `${next} start`);
+      const linkSnap = await snapshot(page);
+      check(report, sc, `chain reaches ${next} after a confirmed hit (HP ${hpAfterPrev}, combo ${comboAfterPrev})`, linkSnap.view.boss.hp === hpAfterPrev && linkSnap.view.combo === comboAfterPrev, JSON.stringify({ hp: linkSnap.view.boss.hp, combo: linkSnap.view.combo }));
+    }
+    await waitSnap(page, "s.view.boss.hp === 566 && s.view.boss.state === 'knockdown'", 8000, 'chain finisher knockdown');
+    await waitSnap(page, "s.view.boss.stateTick >= 2 && s.view.boss.stateTick <= 20", 3000, 'finisher pose');
+    const chainSnap = await snapshot(page);
+    check(report, sc, 'four confirmed hits deal 6+6+8+14 and build combo 4', chainSnap.view.boss.hp === 566 && chainSnap.view.combo === 4 && chainSnap.view.bestCombo === 4, JSON.stringify({ hp: chainSnap.view.boss.hp, combo: chainSnap.view.combo }));
+    check(report, sc, 'the fourth chain hit knocks Lü Bu down', chainSnap.view.boss.state === 'knockdown' && chainSnap.view.player.state === 'attack' && chainSnap.view.player.action === 'attack4');
+    await shot(page, '02-chain-finisher-chrome-1280x720');
+
+    // 2) Dragon Burst (J+K chord, prioritised over individual inputs).
+    await freshDuel(page, { px: 500, py: 590, bx: 650, by: 590 });
+    await page.keyboard.down('KeyJ');
+    await page.keyboard.down('KeyK');
+    await waitMs(page, 8);
+    await page.keyboard.up('KeyJ');
+    await page.keyboard.up('KeyK');
+    await waitSnap(page, "s.view.player.state === 'burst'", 5000, 'burst start');
+    await waitSnap(page, "s.view.player.state === 'burst' && s.view.player.stateTick >= 6 && s.view.player.stateTick <= 17", 5000, 'burst mid spin');
+    await shot(page, '03-dragon-burst-chrome-1280x720');
+    await waitSnap(page, "s.view.boss.hp === 580 && s.view.boss.state === 'knockdown'", 6000, 'burst hit');
+    let s = await snapshot(page);
+    check(report, sc, 'Dragon Burst deals 20 once, costs 5 HP once, and knocks down', s.view.boss.hp === 580 && s.view.player.hp === 95 && s.view.combo === 1 && s.view.boss.state === 'knockdown', JSON.stringify({ bhp: s.view.boss.hp, php: s.view.player.hp, combo: s.view.combo }));
+    check(report, sc, 'J+K chord prioritised: no single attack or jump was performed', s.view.player.state === 'burst' || s.view.player.state === 'idle', s.view.player.state);
+    check(report, sc, 'burst hit cue and cost cue were played', s.audio.playedCues.includes('burstStart') && s.audio.playedCues.includes('burstHit') && s.audio.playedCues.includes('burstCost'), JSON.stringify(s.audio.playedCues.slice(-8)));
+
+    // 3) Jump kick — stationary, then moving.
+    await freshDuel(page, { px: 500, py: 590, bx: 600, by: 590 });
+    await pressKey(page, 'KeyK');
+    await waitSnap(page, "s.view.player.state === 'jump'", 5000, 'jump start');
+    await tapJ(page);
+    await waitSnap(page, "s.view.player.state === 'jumpKick'", 5000, 'jumpKick start');
+    await waitSnap(page, "s.view.player.state === 'jumpKick' && s.view.player.stateTick >= 4", 3000, 'kick mid');
+    await shot(page, '04-jump-kick-chrome-1280x720');
+    await waitSnap(page, "s.view.boss.hp === 588", 6000, 'jump kick hit');
+    s = await snapshot(page);
+    check(report, sc, 'K then J performs a stationary jump kick for 12 damage', s.view.boss.hp === 588 && Math.abs(s.view.player.x - 500) < 2.5 && s.view.bestCombo === 1, JSON.stringify({ bhp: s.view.boss.hp, x: s.view.player.x }));
+
+    await freshDuel(page, { px: 450, py: 590, bx: 600, by: 590 });
+    await pressKey(page, 'KeyK');
+    await waitSnap(page, "s.view.player.state === 'jump'", 5000, 'moving kick jump');
+    await page.keyboard.down('KeyD');
+    await waitMs(page, 30);
+    await tapJ(page);
+    await waitSnap(page, "s.view.player.state === 'jumpKick'", 5000, 'moving jumpKick start');
+    await page.keyboard.up('KeyD');
+    await waitSnap(page, "s.view.boss.hp === 588", 6000, 'moving jump kick hit');
+    s = await snapshot(page);
+    check(report, sc, 'a moving jump kick carries Guan Yu forward and lands for 12', s.view.boss.hp === 588 && s.view.player.x > 462, JSON.stringify({ bhp: s.view.boss.hp, x: s.view.player.x }));
+
+    // 4) Double-tap dash into Shoulder Rush.
+    await freshDuel(page, { px: 520, py: 590, bx: 660, by: 590 });
+    await page.keyboard.down('KeyD');
+    await waitMs(page, 13);
+    await page.keyboard.up('KeyD');
+    await waitMs(page, 26);
+    await page.keyboard.down('KeyD');
+    await waitMs(page, 13);
+    await page.keyboard.up('KeyD');
+    await waitSnap(page, "s.view.player.state === 'dash'", 5000, 'dash start');
+    await tapJ(page);
+    await waitSnap(page, "s.view.player.state === 'rush'", 5000, 'rush start');
+    await waitSnap(page, "s.view.boss.hp === 590", 6000, 'rush hit');
+    s = await snapshot(page);
+    check(report, sc, 'double-tap right dashes; J during dash becomes a 10-damage Shoulder Rush', s.view.boss.hp === 590 && s.view.combo === 1 && s.view.player.hp === 100, JSON.stringify({ bhp: s.view.boss.hp, combo: s.view.combo }));
+
+    // 5) Guard blocks frontal attacks; back attack bypasses; burst blocked costs nothing.
+    await freshDuel(page, { px: 500, py: 590, bx: 650, by: 590 });
+    await page.evaluate(() => window.__duel.forceBossMove('guard'));
+    await waitSnap(page, "s.view.boss.guardActive === true", 5000, 'guard active');
+    await tapJ(page);
+    await waitSnap(page, "s.view.player.state === 'attack'", 3000, 'blocked swing start');
+    await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'blocked swing resolved');
+    s = await snapshot(page);
+    check(report, sc, 'a frontal guard blocks the strike: no damage and the chain/combo is broken', s.view.boss.hp === 600 && s.view.bestCombo === 0 && s.view.combo === 0, JSON.stringify({ bhp: s.view.boss.hp, best: s.view.bestCombo }));
+    check(report, sc, 'block cue was played', s.audio.playedCues.includes('block'), JSON.stringify(s.audio.playedCues.slice(-6)));
+
+    await freshDuel(page, { px: 500, py: 590, bx: 650, by: 590 });
+    await page.evaluate(() => window.__duel.forceBossMove('guard'));
+    await waitSnap(page, "s.view.boss.guardActive === true", 5000, 'guard active backstab');
+    await page.evaluate(() => {
+      const p = window.__duel.sim.player;
+      p.x = 810;
+      p.y = 590;
+      p.facing = -1;
+    });
+    await tapJ(page);
+    await waitSnap(page, "s.view.boss.hp === 594", 6000, 'backstab hit');
+    s = await snapshot(page);
+    check(report, sc, 'attacking the guard from behind bypasses the block for 6 damage', s.view.boss.hp === 594 && s.view.combo === 1 && s.view.boss.state === 'guard', JSON.stringify({ bhp: s.view.boss.hp, state: s.view.boss.state }));
+
+    await freshDuel(page, { px: 500, py: 590, bx: 650, by: 590 });
+    await page.evaluate(() => window.__duel.forceBossMove('guard'));
+    await waitSnap(page, "s.view.boss.guardActive === true", 5000, 'guard active burst');
+    await page.keyboard.down('KeyJ');
+    await page.keyboard.down('KeyK');
+    await waitMs(page, 8);
+    await page.keyboard.up('KeyJ');
+    await page.keyboard.up('KeyK');
+    await waitSnap(page, "s.view.player.state === 'burst'", 5000, 'blocked burst start');
+    await waitSnap(page, "s.view.player.state === 'idle'", 8000, 'blocked burst resolved');
+    s = await snapshot(page);
+    check(report, sc, 'a guarded Dragon Burst deals no damage and costs no HP', s.view.boss.hp === 600 && s.view.player.hp === 100 && s.view.combo === 0, JSON.stringify({ bhp: s.view.boss.hp, php: s.view.player.hp }));
+
+    // 6) Phase thresholds via real hits, banners and synchronized music layers.
+    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await page.evaluate(() => {
+      const sim = window.__duel.sim;
+      sim.boss.hp = 363;
+      sim.phase = 1;
+      sim.thresholdsHit = [false, false];
+      sim.boss.pendingPhaseShifts = 0;
+    });
+    await tapJ(page);
+    await waitSnap(page, "s.view.phase === 2 && s.view.boss.hp === 357 && s.view.thresholdsHit[0] && !s.view.thresholdsHit[1]", 6000, 'phase II crossing');
+    await waitMs(page, 160);
+    const p2 = await page.evaluate(() => ({
+      bannerCls: document.getElementById('phase-banner').className,
+      kicker: document.getElementById('banner-kicker').textContent,
+      title: document.getElementById('banner-title').textContent,
+      sub: document.getElementById('banner-sub').textContent,
+      chips: [...document.querySelectorAll('.phase-chip')].map((e) => e.className),
+      audioPhase: window.__duel.snapshot().audio.musicPhase,
+    }));
+    check(report, sc, 'crossing 60% triggers phase II banner and HUD phase chips', /show/.test(p2.bannerCls) && p2.kicker === 'Phase II' && p2.title === 'Crimson Fury' && /Grab and Throw/.test(p2.sub) && p2.chips[0].includes('unlocked') && p2.chips[1].includes('active') && !p2.chips[2].includes('unlocked'), JSON.stringify(p2));
+    check(report, sc, 'phase II raises the music intensity layer', p2.audioPhase === 2, `musicPhase=${p2.audioPhase}`);
+    await waitSnap(page, "s.view.boss.state === 'phaseShift' && s.view.boss.stateTick >= 6", 8000, 'phase II stance');
+    await shot(page, '10-phase-2-stance-chrome-1280x720');
+    s = await snapshot(page);
+    check(report, sc, 'phase II stance plays without stopping the simulation', s.view.tick > 0 && s.view.boss.state === 'phaseShift', JSON.stringify({ state: s.view.boss.state }));
+
+    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await page.evaluate(() => {
+      const sim = window.__duel.sim;
+      sim.boss.hp = 183;
+      sim.phase = 2;
+      sim.thresholdsHit = [true, false];
+      sim.boss.pendingPhaseShifts = 0;
+    });
+    await tapJ(page);
+    await waitSnap(page, "s.view.phase === 3 && s.view.boss.hp === 177 && s.view.thresholdsHit[1]", 6000, 'phase III crossing');
+    await waitMs(page, 160);
+    const p3 = await page.evaluate(() => ({
+      bannerCls: document.getElementById('phase-banner').className,
+      kicker: document.getElementById('banner-kicker').textContent,
+      title: document.getElementById('banner-title').textContent,
+      sub: document.getElementById('banner-sub').textContent,
+      chips: [...document.querySelectorAll('.phase-chip')].map((e) => e.className),
+      audioPhase: window.__duel.snapshot().audio.musicPhase,
+      pool: (() => {
+        const sim = window.__duel.sim;
+        sim.boss.pressureTicks = 200;
+        return sim.debugBossCandidates(120, 0);
+      })(),
+    }));
+    check(report, sc, 'crossing 30% triggers phase III banner and HUD phase chips', /show/.test(p3.bannerCls) && p3.kicker === 'Phase III' && p3.title === 'Desperate Wrath' && /Spinning Breakaway/.test(p3.sub) && p3.chips[2].includes('active') && p3.chips[0].includes('unlocked'), JSON.stringify(p3));
+    check(report, sc, 'phase III raises the music layer again and unlocks Spinning Breakaway under pressure', p3.audioPhase === 3 && p3.pool.includes('spin') && p3.pool.includes('grab') && p3.pool.includes('broadSwing') && p3.pool.includes('guard'), JSON.stringify({ audioPhase: p3.audioPhase, pool: p3.pool }));
+    await waitSnap(page, "s.view.boss.state === 'phaseShift' && s.view.boss.stateTick >= 6", 8000, 'phase III stance');
+    await shot(page, '11-phase-3-stance-chrome-1280x720');
+    const markers = await page.evaluate(() => [...document.querySelectorAll('.bar-mark span')].map((e) => e.textContent));
+    check(report, sc, 'phase threshold labels remain visible on the single health bar', JSON.stringify(markers) === JSON.stringify(['60%', '30%']), JSON.stringify(markers));
+
+    // 7) Boss moves: telegraphs, real-key escapes, grab/throw synchronization.
+    // Broad Swing: warning + depth escape.
+    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await page.evaluate(() => window.__duel.forceBossMove('broadSwing'));
+    await waitSnap(page, "s.view.boss.telegraph && s.view.boss.telegraph.kind === 'broadSwing' && s.view.boss.telegraph.progress >= 0.22", 4000, 'broad swing warning');
+    await page.keyboard.down('KeyS');
+    await shot(page, '05-broad-swing-warning-chrome-1280x720');
+    await waitSnap(page, "s.view.boss.state === 'idle' || s.view.boss.state === 'walk'", 7000, 'broad swing finished');
+    await page.keyboard.up('KeyS');
+    s = await snapshot(page);
+    check(report, sc, 'Broad Swing warning is telegraphed and a real depth step avoids all damage', s.view.player.hp === 100 && s.audio.playedCues.includes('warnBroad'), JSON.stringify({ hp: s.view.player.hp, cues: s.audio.playedCues.slice(-10) }));
+
+    // Rolling Rush: warning, locked lane, depth escape.
+    await freshDuel(page, { px: 500, py: 590, bx: 720, by: 590 });
+    await page.evaluate(() => window.__duel.forceBossMove('rush'));
+    await waitSnap(page, "s.view.boss.telegraph && s.view.boss.telegraph.kind === 'rush' && s.view.boss.telegraph.progress >= 0.15", 4000, 'rush warning');
+    await page.keyboard.down('KeyS');
+    await shot(page, '06-rolling-rush-warning-chrome-1280x720');
+    await waitSnap(page, "['rushWindup','rushCharge','rushRecover'].includes(s.view.boss.state)", 5000, 'rush running');
+    await waitSnap(page, "s.view.boss.state === 'idle' || s.view.boss.state === 'walk'", 8000, 'rush finished');
+    await page.keyboard.up('KeyS');
+    s = await snapshot(page);
+    check(report, sc, 'Rolling Rush warning is distinct and a real depth step avoids all damage', s.view.player.hp === 100 && s.audio.playedCues.includes('warnRush'), JSON.stringify({ hp: s.view.player.hp, cues: s.audio.playedCues.slice(-8) }));
+
+    // Grab and Throw: connect, hold, release, landing damage only at the end.
+    await freshDuel(page, { px: 500, py: 590, bx: 610, by: 590 });
+    await page.evaluate(() => window.__duel.forceBossMove('grab'));
+    await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.player.state === 'grabbed'", 5000, 'grab connect');
+    await waitSnap(page, "s.view.boss.state === 'grabHold' && s.view.boss.stateTick >= 6", 3000, 'grab hold');
+    s = await snapshot(page);
+    check(report, sc, 'grab connects and lifts Guan Yu without immediate damage', s.view.player.hp === 100 && s.view.player.state === 'grabbed' && s.view.boss.state === 'grabHold', JSON.stringify({ php: s.view.player.hp, pstate: s.view.player.state, bstate: s.view.boss.state }));
+    await shot(page, '07-grab-hold-chrome-1280x720');
+    await waitSnap(page, "s.view.player.state === 'thrown' && s.view.player.stateTick >= 4", 6000, 'throw flight');
+    s = await snapshot(page);
+    check(report, sc, 'damage has still not been applied mid-flight', s.view.player.hp === 100, `hp=${s.view.player.hp}`);
+    await waitSnap(page, "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true", 6000, 'throw landing');
+    await shot(page, '08-throw-landing-chrome-1280x720');
+    s = await snapshot(page);
+    check(report, sc, 'throw applies 15 damage exactly once on landing and knocks Guan Yu down', s.view.player.hp === 85 && s.audio.playedCues.includes('throwLand') && s.view.boss.hp === 600, JSON.stringify({ php: s.view.player.hp, cues: s.audio.playedCues.slice(-10) }));
+    check(report, sc, 'grab, release and landing cues are distinct', s.audio.playedCues.includes('warnGrab') && s.audio.playedCues.includes('grabConnect') && s.audio.playedCues.includes('grabRelease') && s.audio.playedCues.includes('throwLand'), JSON.stringify(s.audio.playedCues.slice(-12)));
+
+    // Missed grab: step out with a real key; Guan Yu stays free to move.
+    await freshDuel(page, { px: 500, py: 590, bx: 610, by: 590 });
+    await page.evaluate(() => window.__duel.forceBossMove('grab'));
+    await page.keyboard.down('KeyA');
+    await waitSnap(page, "s.view.boss.state === 'grabRecover'", 5000, 'grab whiff recovery');
+    s = await snapshot(page);
+    check(report, sc, 'stepping out of reach makes the grab whiff and leaves Guan Yu free to move', s.view.player.hp === 100 && s.view.player.state === 'walk' && s.view.boss.state === 'grabRecover', JSON.stringify({ php: s.view.player.hp, pstate: s.view.player.state, bstate: s.view.boss.state }));
+    await page.keyboard.up('KeyA');
+    await waitSnap(page, "s.view.boss.state === 'idle' || s.view.boss.state === 'walk'", 4000, 'grab whiff done');
+
+    // Spinning Breakaway: warning + depth escape.
+    await freshDuel(page, { px: 500, py: 590, bx: 630, by: 590, bossHp: 120 });
+    await page.evaluate(() => window.__duel.forceBossMove('spin'));
+    await waitSnap(page, "s.view.boss.telegraph && s.view.boss.telegraph.kind === 'spin' && s.view.boss.telegraph.progress >= 0.2", 4000, 'spin warning');
+    await page.keyboard.down('KeyS');
+    await shot(page, '09-spin-warning-chrome-1280x720');
+    await waitSnap(page, "s.view.boss.state === 'spin' && s.view.boss.stateTick >= 8", 5000, 'spin active');
+    await waitSnap(page, "s.view.boss.state === 'idle' || s.view.boss.state === 'walk'", 8000, 'spin finished');
+    await page.keyboard.up('KeyS');
+    s = await snapshot(page);
+    check(report, sc, 'Spinning Breakaway warning is distinct and a real depth step clears the ellipse', s.view.player.hp === 100 && s.audio.playedCues.includes('warnSpin'), JSON.stringify({ hp: s.view.player.hp, cues: s.audio.playedCues.slice(-8) }));
+
+    cleanDiagnostics(diagnostics, report, sc);
+    await context.close();
+  } finally {
+    await browser.close();
+  }
 }
 
-// ---------------------------------------------------------------------------
-// 6. Chrome & Edge at 1280x720 and 1920x1080
-// ---------------------------------------------------------------------------
-async function scenarioMatrix(browser, channel, width, height) {
-  const label = `${channel} ${width}x${height}`;
-  const ctx = await openGame(browser, { viewport: { width, height } });
-  const { page } = ctx;
-  const C = await page.evaluate(() => window.__duel.constants);
-  const MAX = C.LUBU_MAX_HP;
-  const layout = await page.evaluate(() => {
-    const stage = document.getElementById('stage').getBoundingClientRect();
-    const ui = document.getElementById('ui');
-    const scale = stage.width / 1280;
-    const c = document.querySelector('#game canvas');
-    const cr = c.getBoundingClientRect();
-    const startVisible = !document.getElementById('overlay-start').classList.contains('hidden');
-    const cta = document.getElementById('btn-start').getBoundingClientRect();
-    const controls = document.getElementById('start-controls').getBoundingClientRect();
-    return {
-      stage: { w: stage.width, h: stage.height }, scale, canvasBacking: { w: c.width, h: c.height }, canvasCss: { w: cr.width, h: cr.height },
-      uiTransform: getComputedStyle(ui).transform, startVisible,
-      ctaInside: cta.left >= 0 && cta.right <= window.innerWidth && cta.bottom <= window.innerHeight,
-      controlsInside: controls.left >= 0 && controls.right <= window.innerWidth && controls.bottom <= window.innerHeight,
-      renderer: window.__duel.game.config.renderType,
+// ─────────────────────────────────────────────────────────────────────────
+// Scenario 3 — results, records, draw/defeat/victory and repeated retries
+// ─────────────────────────────────────────────────────────────────────────
+async function resultsRecords() {
+  const browser = await launchBrowser('chrome');
+  try {
+    const { context, page, diagnostics } = await openGame(browser, { baseUrl: BASE_URL, width: 1280, height: 720, query: '?renderer=canvas' });
+    const sc = scenarioResults[scenarioResults.length - 1];
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+
+    const readOverlay = () =>
+      page.evaluate(() => {
+        const ov = document.getElementById('result-overlay');
+        const card = document.querySelector('.result-card');
+        const visible = (id) => {
+          const el = document.getElementById(id);
+          const cs = getComputedStyle(el);
+          return el.getBoundingClientRect().width > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
+        };
+        return {
+          hidden: ov.classList.contains('hidden'),
+          shown: !ov.classList.contains('hidden') && getComputedStyle(ov).visibility !== 'hidden',
+          cardClass: card.className,
+          kicker: document.getElementById('result-kicker').textContent,
+          title: document.getElementById('result-title').textContent,
+          sub: document.getElementById('result-sub').textContent,
+          time: document.getElementById('result-time').textContent,
+          combo: document.getElementById('result-combo').textContent,
+          fastest: document.getElementById('result-fastest').textContent,
+          longest: document.getElementById('result-longest').textContent,
+          badgeCombo: !document.getElementById('badge-combo').classList.contains('hidden'),
+          badgeFastest: !document.getElementById('badge-fastest').classList.contains('hidden'),
+          retryVisible: visible('retry-button'),
+          retryText: document.getElementById('retry-button').textContent.replace(/\s+/g, ' ').trim(),
+          storage: JSON.parse(localStorage.getItem('huarong-duel.v2.records') || 'null'),
+        };
+      });
+
+    // Victory #1: deliberately wait so the second run can beat the time.
+    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590, bossHp: 5 });
+    await waitMs(page, 1300);
+    await tapJ(page);
+    await waitMode(page, 'result', 10000);
+    await waitMs(page, 150);
+    let ov = await readOverlay();
+    let snap = await snapshot(page);
+    check(report, sc, 'victory opens the result overlay with result, elapsed time and best combo', ov.shown && ov.cardClass.includes('outcome-victory') && ov.title === 'Victory' && ov.kicker === 'The duel is decided' && /^\d\d:\d\d\.\d$/.test(ov.time) && ov.combo === '×1', JSON.stringify({ title: ov.title, time: ov.time, combo: ov.combo }));
+    check(report, sc, 'result overlay offers Enter to retry', ov.retryVisible && /Enter to retry/.test(ov.retryText) && snap.mode === 'result', ov.retryText);
+    check(report, sc, 'first victory saves fastest victory and longest combo locally', ov.badgeFastest && ov.badgeCombo && ov.storage && ov.storage.fastestVictoryMs > 0 && ov.storage.longestCombo === 1 && ov.fastest !== '—', JSON.stringify(ov.storage));
+    const fastest1 = ov.storage.fastestVictoryMs;
+    check(report, sc, 'result elapsed time matches the simulation clock frozen at knockout', ov.time === formatElapsedLike(snap.view.elapsedMs), `${ov.time} vs ${formatElapsedLike(snap.view.elapsedMs)}`);
+    await shot(page, '13-victory-chrome-1280x720');
+
+    // Enter retries immediately with everything reset.
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+    snap = await snapshot(page);
+    check(report, sc, 'Enter on the result overlay restarts immediately with full health and reset phase/combo', snap.view.player.hp === 100 && snap.view.boss.hp === 600 && snap.view.phase === 1 && snap.view.thresholdsHit[0] === false && snap.view.combo === 0 && snap.view.bestCombo === 0 && snap.view.tick < 20 && ['idle', 'walk'].includes(snap.view.boss.state) && (await page.evaluate(() => document.getElementById('result-overlay').classList.contains('hidden'))), JSON.stringify({ tick: snap.view.tick, hp: [snap.view.player.hp, snap.view.boss.hp], bstate: snap.view.boss.state }));
+
+    // Victory #2: faster win replaces fastest; combo 1 does not replace longest.
+    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590, bossHp: 5 });
+    await tapJ(page);
+    await waitMode(page, 'result', 10000);
+    await waitMs(page, 150);
+    ov = await readOverlay();
+    check(report, sc, 'a faster victory replaces the fastest record and shows a new-record badge', ov.storage.fastestVictoryMs < fastest1 && ov.badgeFastest === true && ov.badgeCombo === false, JSON.stringify({ old: fastest1, now: ov.storage.fastestVictoryMs }));
+    const fastest2 = ov.storage.fastestVictoryMs;
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+
+    // Victory #3: land a 2-hit combo, then finish with a third hit for best combo 3.
+    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await tapJ(page);
+    await waitSnap(page, "s.view.player.state === 'attack' && s.view.player.action === 'attack1'", 5000, 'record run attack1');
+    await tapJ(page);
+    await waitSnap(page, "s.view.player.state === 'attack' && s.view.player.action === 'attack2'", 8000, 'record run attack2');
+    await waitSnap(page, "s.view.boss.hp === 588 && s.view.combo === 2", 6000, 'record run combo 2');
+    await waitSnap(page, "s.view.player.state === 'idle'", 8000, 'record run back to idle');
+    await page.evaluate(() => {
+      window.__duel.sim.boss.hp = 5;
+    });
+    await tapJ(page);
+    await waitMode(page, 'result', 10000);
+    await waitMs(page, 150);
+    ov = await readOverlay();
+    check(report, sc, 'a longer combo updates the longest combo and shows a new-record badge', ov.combo === '×3' && ov.storage.longestCombo === 3 && ov.longest === '×3' && ov.badgeCombo === true, JSON.stringify({ combo: ov.combo, storage: ov.storage }));
+    check(report, sc, 'the previous fastest victory is retained when a later run is slower', ov.storage.fastestVictoryMs === fastest2 && ov.badgeFastest === false && ov.fastest === formatElapsedLike(fastest2), JSON.stringify({ fastest: ov.storage.fastestVictoryMs, expected: fastest2 }));
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+
+    // Defeat: Lü Bu wins; records keep fastest but longest can still grow.
+    await freshDuel(page, { px: 500, py: 590, bx: 640, by: 590, playerHp: 10 });
+    await page.evaluate(() => window.__duel.forceBossMove('broadSwing'));
+    await waitMode(page, 'result', 10000);
+    await waitMs(page, 150);
+    ov = await readOverlay();
+    check(report, sc, 'Guan Yu at 0 HP produces a Defeat overlay', ov.shown && ov.cardClass.includes('outcome-defeat') && ov.title === 'Defeat' && ov.kicker === 'The road is lost' && /Lü Bu holds the road/.test(ov.sub) && ov.retryVisible, JSON.stringify({ title: ov.title, sub: ov.sub }));
+    check(report, sc, 'defeat does not overwrite the fastest victory or longest combo', ov.storage.fastestVictoryMs === fastest2 && ov.storage.longestCombo === 3 && ov.badgeFastest === false, JSON.stringify(ov.storage));
+    await shot(page, '14-defeat-chrome-1280x720');
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+    snap = await snapshot(page);
+    check(report, sc, 'retry after defeat resets both fighters and all combat state', snap.view.player.hp === 100 && snap.view.boss.hp === 600 && snap.view.phase === 1 && ['idle', 'walk'].includes(snap.view.boss.state) && snap.view.combo === 0, JSON.stringify({ hp: [snap.view.player.hp, snap.view.boss.hp], phase: snap.view.phase, bstate: snap.view.boss.state }));
+
+    // Draw: stage a true same-tick double knockout inside the running sim.
+    await freshDuel(page, { px: 500, py: 590, bx: 650, by: 590 });
+    await page.evaluate(() => {
+      const sim = window.__duel.sim;
+      const p = sim.player;
+      const b = sim.boss;
+      p.x = 500;
+      p.y = 590;
+      p.facing = 1;
+      p.state = 'attack';
+      p.attackIndex = 0;
+      p.stateTick = 19;
+      p.hitApplied = false;
+      p.attackResolved = false;
+      p.queuedAttack = false;
+      p.chainConfirmed = false;
+      p.hp = 5;
+      b.x = 650;
+      b.y = 590;
+      b.facing = -1;
+      b.state = 'broadSwing';
+      b.stateTick = 39;
+      b.hitApplied = false;
+      b.hp = 6;
+      b.telegraph = null;
+      b.lockedMove = 'broadSwing';
+    });
+    await waitMode(page, 'result', 10000);
+    await waitMs(page, 150);
+    ov = await readOverlay();
+    snap = await snapshot(page);
+    check(report, sc, 'a simultaneous knockout produces a Draw overlay', ov.shown && ov.cardClass.includes('outcome-draw') && ov.title === 'Draw' && ov.kicker === 'Both warriors fall' && snap.view.result === 'draw' && snap.view.player.hp === 0 && snap.view.boss.hp === 0, JSON.stringify({ title: ov.title, result: snap.view.result, hp: [snap.view.player.hp, snap.view.boss.hp] }));
+    check(report, sc, 'draw neither sets a fastest victory nor replaces existing records', ov.storage.fastestVictoryMs === fastest2 && ov.storage.longestCombo === 3 && ov.badgeFastest === false && ov.badgeCombo === false, JSON.stringify(ov.storage));
+    await shot(page, '15-draw-chrome-1280x720');
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+    snap = await snapshot(page);
+    check(report, sc, 'repeated retry after draw restores a clean duel', snap.view.player.hp === 100 && snap.view.boss.hp === 600 && snap.view.result === null && snap.view.phase === 1 && ['idle', 'walk'].includes(snap.view.boss.state), JSON.stringify({ hp: [snap.view.player.hp, snap.view.boss.hp], bstate: snap.view.boss.state }));
+
+    // Reload: records shown on start screen and on the result overlay.
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.__duel && window.__duel.mode === 'title', null, { timeout: 30000 });
+    const recordsText = await page.evaluate(() => document.getElementById('start-records').textContent);
+    check(report, sc, 'start screen shows the persisted fastest victory and longest combo after reload', recordsText.includes(formatElapsedLike(fastest2)) && recordsText.includes('×3'), recordsText);
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590, bossHp: 5 });
+    await tapJ(page);
+    await waitMode(page, 'result', 10000);
+    await waitMs(page, 150);
+    ov = await readOverlay();
+    check(report, sc, 'result overlay shows persisted fastest victory and longest combo', ov.fastest === formatElapsedLike(fastest2) && ov.longest === '×3' && ov.combo === '×1', JSON.stringify({ fastest: ov.fastest, longest: ov.longest, combo: ov.combo }));
+
+    cleanDiagnostics(diagnostics, report, sc);
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+function formatElapsedLike(ms) {
+  const safe = Math.max(0, Math.floor(ms));
+  const tenths = Math.floor(safe / 100) % 10;
+  const totalSeconds = Math.floor(safe / 1000);
+  const seconds = totalSeconds % 60;
+  const minutes = Math.floor(totalSeconds / 60);
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${tenths}`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Scenario 4 — corner escapes at all 4 corners × 4 boss attacks with real keys
+// ─────────────────────────────────────────────────────────────────────────
+async function cornerEscapes() {
+  const browser = await launchBrowser('chrome');
+  try {
+    const { context, page, diagnostics } = await openGame(browser, { baseUrl: BASE_URL, width: 1280, height: 720, query: '?renderer=canvas' });
+    const sc = scenarioResults[scenarioResults.length - 1];
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+
+    const corners = [
+      { name: 'top-left', x: 92, y: 498 },
+      { name: 'bottom-left', x: 92, y: 650 },
+      { name: 'top-right', x: 1188, y: 498 },
+      { name: 'bottom-right', x: 1188, y: 650 },
+    ];
+    const moves = [
+      { id: 'broadSwing', dmg: 14, total: 96 },
+      { id: 'rush', dmg: 13, total: 125 },
+      { id: 'grab', dmg: 15, total: 130 },
+      { id: 'spin', dmg: 14, total: 122 },
+    ];
+    const casesLogged = [];
+
+    for (const corner of corners) {
+      for (const move of moves) {
+        const bossX = corner.x === 92 ? corner.x + 125 : corner.x - 125;
+        await freshDuel(page, { px: corner.x, py: corner.y, bx: bossX, by: corner.y });
+        const startTick = (await snapshot(page)).view.tick;
+        const started = await page.evaluate((m) => window.__duel.forceBossMove(m), move.id);
+        check(report, sc, `${corner.name}/${move.id}: boss move forced`, started === true);
+        const awayKey = corner.y === 498 ? 'KeyS' : 'KeyW';
+        await page.keyboard.down(awayKey);
+        await waitSnap(
+          page,
+          `(s.view.boss.state === 'idle' || s.view.boss.state === 'walk') && s.view.tick > ${startTick + 40}`,
+          12000,
+          `${corner.name}/${move.id} resolved while escaping`,
+        );
+        await page.keyboard.up(awayKey);
+        const s = await snapshot(page);
+        const escaped = s.view.player.hp === 100 && s.view.player.state !== 'knockdown' && s.view.player.state !== 'grabbed';
+        casesLogged.push({ corner: corner.name, move: move.id, escaped, hp: s.view.player.hp, playerState: s.view.player.state, tick: s.view.tick - startTick });
+        check(report, sc, `${corner.name} corner: ${move.id} is fully escaped with the depth-away key (100 HP)`, escaped, JSON.stringify({ hp: s.view.player.hp, state: s.view.player.state }));
+      }
+    }
+    sc.notes.push({ cornerEscapeCases: casesLogged });
+
+    // Standing still at a corner must take the documented damage for every move.
+    for (const move of moves) {
+      const bossX = 92 + 125;
+      await freshDuel(page, { px: 92, py: 498, bx: bossX, by: 498 });
+      const startTick = (await snapshot(page)).view.tick;
+      await page.evaluate((m) => window.__duel.forceBossMove(m), move.id);
+      await waitSnap(
+        page,
+        `s.view.player.hp === ${100 - move.dmg} && s.view.tick > ${startTick + 20}`,
+        9000,
+        `standing still takes ${move.dmg} from ${move.id}`,
+      );
+      const s = await snapshot(page);
+      check(report, sc, `standing still at the corner takes ${move.dmg} damage from ${move.id}`, s.view.player.hp === 100 - move.dmg, `hp=${s.view.player.hp}`);
+      // Let the attack finish so the next forced move starts from neutral.
+      await waitSnap(page, "['idle','walk'].includes(s.view.boss.state)", 6000, 'boss neutral after standing hit');
+    }
+
+    cleanDiagnostics(diagnostics, report, sc);
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Scenario 5 — storage unavailable: game still works, records stay in memory
+// ─────────────────────────────────────────────────────────────────────────
+async function storageUnavailable() {
+  const browser = await launchBrowser('chrome');
+  try {
+    const initScript = () => {
+      const fail = () => {
+        throw new DOMException('Storage is disabled for this test', 'SecurityError');
+      };
+      try {
+        if (window.Storage && window.Storage.prototype) {
+          window.Storage.prototype.getItem = fail;
+          window.Storage.prototype.setItem = fail;
+          window.Storage.prototype.removeItem = fail;
+        }
+      } catch {
+        /* ignore */
+      }
+      try {
+        Object.defineProperty(window, 'localStorage', {
+          configurable: true,
+          get() {
+            throw new DOMException('localStorage is blocked', 'SecurityError');
+          },
+        });
+      } catch {
+        /* ignore */
+      }
     };
-  });
-  check(`${label}: stage fills the viewport`, Math.round(layout.stage.w) === width && Math.round(layout.stage.h) === height);
-  check(`${label}: Phaser canvas backing stays 1280x720 and fills the stage`, layout.canvasBacking.w === 1280 && layout.canvasBacking.h === 720 && Math.abs(layout.canvasCss.w - width) < 2 && Math.abs(layout.canvasCss.h - height) < 2);
-  check(`${label}: UI layer is scaled to the stage (${layout.scale.toFixed(2)}x)`, Math.abs(layout.scale - width / 1280) < 0.01 && layout.startVisible);
-  check(`${label}: start overlay content fits inside the viewport`, layout.ctaInside && layout.controlsInside);
-  await shot(page, path.join(DOCS_SHOTS, `15-start-screen-${channel}-${width}x${height}.jpg`), { jpeg: true });
-
-  await startFight(page);
-  await waitFor(page, (x) => x.elapsedTicks > 5, 3000);
-  // real input exchange: chain two hits with J, then K+J jump kick
-  await stage(page, { gap: 125 });
-  await tap(page, 'KeyJ');
-  let queued2 = false;
-  const t0 = Date.now();
-  while (Date.now() - t0 < 6000) {
-    const s = await snap(page);
-    if (s.lb.hp <= MAX - 10) break;
-    if (!queued2 && s.gy.state === 'attack' && s.gy.attackStep === 1 && !s.gy.queuedChain && s.gy.ticks >= 2) {
-      queued2 = true;
-      await tap(page, 'KeyJ');
-    }
-    await sleep(6);
-  }
-  let gs = await snap(page);
-  check(`${label}: two real J presses chain two hits for 10 damage`, gs.lb.hp === MAX - 10 && gs.combo >= 2, JSON.stringify({ hp: gs.lb.hp, combo: gs.combo, gy: gs.gy.state }));
-  await shot(page, path.join(DOCS_SHOTS, `16-combat-${channel}-${width}x${height}.jpg`), { jpeg: true });
-  // K then J jump kick via real keys
-  await freshRun(page);
-  await stage(page, { gap: 108 });
-  await tap(page, 'KeyK');
-  await waitFor(page, (x) => x.gy.state === 'jump', 3000);
-  await tap(page, 'KeyJ');
-  const jk = await waitFor(page, (x) => x.gy.state === 'jumpKick' || x.lb.hp < MAX, 2000).catch(() => null);
-  const jkHit = await waitFor(page, (x) => x.lb.hp === MAX - 9, 3000).catch(() => null);
-  check(`${label}: real K then J jump kick connects for 9`, !!jk && !!jkHit);
-  // pause / resume / mute
-  await page.keyboard.press('KeyP');
-  await waitFor(page, (x) => x.mode === 'paused', 2000);
-  const tPaused = (await snap(page)).elapsedTicks;
-  await sleep(300);
-  const stillPaused = await snap(page);
-  check(`${label}: pause freezes the timer`, stillPaused.mode === 'paused' && stillPaused.elapsedTicks === tPaused);
-  await page.keyboard.press('Enter');
-  await waitFor(page, (x) => x.mode === 'fighting', 2000);
-  await page.keyboard.press('KeyM');
-  await waitFor(page, (x) => x.dataset.muted === 'true', 2000);
-  check(`${label}: mute toggles with M`, (await snap(page)).audioMuted === true);
-  await page.keyboard.press('KeyM');
-  await waitFor(page, (x) => x.dataset.muted === 'false', 2000);
-  // finish with a staged low-HP Lü Bu to check the results overlay in this browser/viewport
-  await freshRun(page);
-  await stage(page, { gap: 100, lbHp: 5, lbPhase: 3 });
-  await tap(page, 'KeyJ');
-  const win = await waitFor(page, (x) => x.mode === 'ended', 6000);
-  check(`${label}: victory overlay renders`, win.winner === 'guanYu' && win.overlay.results);
-  await sleep(800);
-  await shot(page, path.join(DOCS_SHOTS, `17-victory-${channel}-${width}x${height}.jpg`), { jpeg: true });
-  await page.keyboard.press('Enter');
-  await waitFor(page, (x) => x.mode === 'fighting' && x.elapsedTicks < 12, 2500);
-  check(`${label}: retry from victory works`, true);
-  await closeClean(ctx, check, `${label}: `);
-}
-
-// ---------------------------------------------------------------------------
-// 7. Full real-time playthrough with a practiced-player bot (real keyboard events)
-// ---------------------------------------------------------------------------
-class BrowserBot {
-  constructor(arena) {
-    this.arena = arena;
-    this.keys = { left: false, right: false, up: false, down: false, j: false, k: false };
-    this.jHold = 0;
-    this.mode = 'wait';
-    this.prevLbState = 'idle';
-    this.lbFreeAt = 0;
-  }
-  earliestHit(phase) { return phase === 3 ? 34 : phase === 2 ? 36 : 41; }
-  gapMin(phase) { return phase === 1 ? 54 : phase === 2 ? 42 : 24; }
-  updateFreeAt(s) {
-    const b = s.lb; const now = s.now;
-    if (b.state === 'attack' && b.move) {
-      let end = -1;
-      if (b.move === 'broadSwing') end = 84;
-      else if (b.move === 'rollingRush' && b.rushRecoverStart !== 0) end = b.rushRecoverStart + 46;
-      else if (b.move === 'grab' && !b.grabConnected && b.moveTicks >= 36) end = 70;
-      else if (b.move === 'spinningBreakaway' && b.moveTicks >= 54) end = 110;
-      if (end > 0) this.lbFreeAt = now + (end - b.moveTicks) + this.gapMin(b.phase);
-    } else if (b.state === 'guard') {
-      this.lbFreeAt = now + (62 - b.ticks) + this.gapMin(b.phase);
-    } else if (b.state === 'phaseShift') {
-      this.lbFreeAt = now + (30 - b.ticks) + this.gapMin(b.phase);
-    } else if (b.state === 'hit') {
-      this.lbFreeAt = Math.max(this.lbFreeAt, now + (b.hitstunTotal - b.ticks) + 14);
-    } else if ((b.state === 'idle' || b.state === 'walk') && this.prevLbState === 'hit') {
-      this.lbFreeAt = now + 14;
-    }
-  }
-  deadline(s) { return this.lbFreeAt + this.earliestHit(s.lb.phase) - 2 - 40; }
-  chainSafe(s) {
-    const g = s.gy; const step = g.attackStep;
-    if (step >= 4) return false;
-    const ticks = { 1: 22, 2: 24, 3: 28, 4: 38 };
-    return s.now + (ticks[step] - g.ticks) + ticks[step + 1] + 2 < this.deadline(s);
-  }
-  startSafe(s) { return s.now + 2 + 22 + 2 < this.deadline(s); }
-
-  decide(s) {
-    const g = s.gy; const b = s.lb;
-    const k = { left: false, right: false, up: false, down: false, j: false, k: false };
-    const A = this.arena;
-    const dx = b.x - g.x; const adx = Math.abs(dx); const dy = b.y - g.y; const ady = Math.abs(dy);
-    const lastLbState = this.prevLbState;
-    let threat = null; let recovery = false;
-    if (b.state === 'attack' && b.move) {
-      const t = b.moveTicks;
-      if (b.move === 'broadSwing') { if (t < 42) threat = 'broad'; else recovery = true; }
-      else if (b.move === 'rollingRush') {
-        if (t < 40) threat = 'rush';
-        else if (b.rushRecoverStart === 0 || t < b.rushRecoverStart) threat = 'rush';
-        else recovery = true;
-      } else if (b.move === 'grab') { if (t < 36) threat = 'grab'; else if (!b.grabConnected) recovery = true; }
-      else if (b.move === 'spinningBreakaway') { if (t < 34) threat = 'spin'; else if (t >= 54) recovery = true; }
-    }
-    if (threat) this.mode = 'wait';
-    else if (recovery) this.mode = 'punish';
-    else if (b.state === 'down' || b.state === 'getup' || b.state === 'guard') this.mode = 'wait';
-    else if ((b.state === 'idle' || b.state === 'walk') && lastLbState === 'guard') this.mode = 'punish';
-    if (b.state === 'launched') this.mode = 'punish';
-    this.updateFreeAt(s);
-    this.prevLbState = b.state;
-
-    if (['hit', 'launched', 'down', 'getup', 'grabbed', 'thrown', 'burst', 'jump', 'jumpKick', 'land', 'rush', 'dash'].includes(g.state)) return this.commit(k);
-
-    if (threat) {
-      const safe = threat === 'broad' ? 62 : threat === 'rush' ? 56 : threat === 'grab' ? 58 : 84;
-      const upRoom = b.y - A.depthMin;
-      const downRoom = A.depthMax - b.y;
-      let dirY = Math.sign(g.y - b.y);
-      if (dirY === 0) dirY = downRoom >= upRoom ? 1 : -1;
-      // If the side we would dodge towards is walled too close, run to the roomier side
-      // instead (even if that means crossing Lü Bu's depth line) - the corner case.
-      let room = dirY > 0 ? downRoom : upRoom;
-      const otherRoom = dirY > 0 ? upRoom : downRoom;
-      if (room < safe + 8 && otherRoom > room + 16) { dirY = -dirY; room = otherRoom; }
-      const wantY = Math.max(A.depthMin, Math.min(A.depthMax, b.y + dirY * (safe + 16)));
-      if (Math.abs(g.y - b.y) < safe + 6 && Math.abs(g.y - wantY) > 2) { if (wantY > g.y) k.down = true; else k.up = true; }
-      if (room < safe + 8) {
-        // depth is walled on both sides too: gain horizontal distance (or slip past if cramped)
-        const away = g.x >= b.x ? 1 : -1;
-        const roomX = away > 0 ? A.xMax - g.x : g.x - A.xMin;
-        if (roomX < 40) k[away > 0 ? 'left' : 'right'] = true; else k[away > 0 ? 'right' : 'left'] = true;
+    const { context, page, diagnostics } = await openGame(browser, { baseUrl: BASE_URL, width: 1280, height: 720, query: '?renderer=canvas', initScript });
+    const sc = scenarioResults[scenarioResults.length - 1];
+    const blocked = await page.evaluate(() => {
+      try {
+        window.localStorage.getItem('x');
+        return false;
+      } catch {
+        return true;
       }
-      return this.commit(k);
-    }
-    if (b.state === 'guard') {
-      const side = g.x <= b.x ? 1 : -1;
-      const holdX = b.x - side * (b.ticks >= 48 ? 112 : 172);
-      if (g.x < holdX - 6) k.right = true; else if (g.x > holdX + 6) k.left = true;
-      if (g.y < b.y - 4) k.down = true; else if (g.y > b.y + 4) k.up = true;
-      return this.commit(k);
-    }
-    if (g.state === 'attack') {
-      if (g.attackStep < 4 && !g.queuedChain && g.ticks >= 3 && this.chainSafe(s)) k.j = true;
-      return this.commit(k);
-    }
-    let mode = this.mode;
-    if (mode === 'punish' && (b.state === 'idle' || b.state === 'walk') && (!this.startSafe(s) || this.lbFreeAt - s.now < 46)) {
-      mode = 'wait'; this.mode = 'wait';
-    }
-    const side = g.x <= b.x ? 1 : -1;
-    let targetX;
-    if (mode === 'punish') targetX = b.x - side * 106;
-    else { targetX = b.x - side * 188; if (adx <= 196) targetX = g.x; }
-    targetX = Math.max(A.xMin, Math.min(A.xMax, targetX));
-    if (g.x < targetX - 6) k.right = true; else if (g.x > targetX + 6) k.left = true;
-    if (g.y < b.y - 4) k.down = true; else if (g.y > b.y + 4) k.up = true;
-    const lbRecovery = b.state === 'attack' && recovery;
-    const lbAttackable = lbRecovery || b.state === 'phaseShift';
-    const lbNeutral = b.state === 'idle' || b.state === 'walk';
-    const protectedNow = s.now < b.wakeupUntil || ['launched', 'down', 'getup'].includes(b.state);
-    const canStart = (lbAttackable || (lbNeutral && mode === 'punish')) && !protectedNow && this.startSafe(s);
-    if (canStart && adx <= 122 && ady <= 24) k.j = true;
-    return this.commit(k);
-  }
-  commit(k) {
-    const out = { left: k.left, right: k.right, up: k.up, down: k.down, j: k.j, k: k.k };
-    this.keys = out;
-    return out;
+    });
+    check(report, sc, 'test setup: localStorage access throws', blocked === true);
+    const rec0 = await page.evaluate(() => document.getElementById('start-records').textContent);
+    check(report, sc, 'title loads with empty records when storage is unavailable', /Fastest victory —/.test(rec0), rec0);
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 4);
+    let s = await snapshot(page);
+    check(report, sc, 'duel starts normally with storage unavailable', s.mode === 'fighting' && s.audio.contextState === 'running');
+    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590, bossHp: 5 });
+    await tapJ(page);
+    await waitMode(page, 'result', 10000);
+    await waitMs(page, 150);
+    const ov = await page.evaluate(() => ({
+      shown: !document.getElementById('result-overlay').classList.contains('hidden'),
+      title: document.getElementById('result-title').textContent,
+      time: document.getElementById('result-time').textContent,
+      fastest: document.getElementById('result-fastest').textContent,
+      badgeFastest: !document.getElementById('badge-fastest').classList.contains('hidden'),
+      badgeCombo: !document.getElementById('badge-combo').classList.contains('hidden'),
+    }));
+    check(report, sc, 'victory results and in-memory records work without storage', ov.shown && ov.title === 'Victory' && ov.badgeFastest === true && ov.badgeCombo === true && /^\d\d:\d\d\.\d$/.test(ov.fastest), JSON.stringify(ov));
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 3);
+    s = await snapshot(page);
+    check(report, sc, 'Enter retry works with in-memory records', s.view.player.hp === 100 && s.view.boss.hp === 600 && s.view.result === null);
+    await pressKey(page, 'KeyM');
+    s = await snapshot(page);
+    const label = await page.evaluate(() => document.getElementById('sound-label').textContent);
+    check(report, sc, 'mute still toggles in memory without storage', s.audio.muted === true && label === 'Sound Off', JSON.stringify({ muted: s.audio.muted, label }));
+    await pressKey(page, 'KeyP');
+    await waitMode(page, 'paused');
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.__duel && window.__duel.mode === 'title', null, { timeout: 30000 });
+    const recAfter = await page.evaluate(() => ({ text: document.getElementById('start-records').textContent, muted: window.__duel.snapshot().audio.muted }));
+    check(report, sc, 'reload with storage blocked starts clean without crashing', /Fastest victory —/.test(recAfter.text) && recAfter.muted === false, JSON.stringify(recAfter));
+    cleanDiagnostics(diagnostics, report, sc);
+    await context.close();
+  } finally {
+    await browser.close();
   }
 }
 
-const KEY_CODES = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', j: 'KeyJ', k: 'KeyK' };
+// ─────────────────────────────────────────────────────────────────────────
+// Scenario 6 — full real-key playthrough with the practiced-player policy
+// ─────────────────────────────────────────────────────────────────────────
+async function fullPlaythrough() {
+  const browser = await launchBrowser('chrome');
+  try {
+    const { context, page, diagnostics } = await openGame(browser, { baseUrl: BASE_URL, width: 1280, height: 720, query: '?renderer=canvas' });
+    const sc = scenarioResults[scenarioResults.length - 1];
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 4);
 
-const botPhysical = { left: false, right: false, up: false, down: false, j: false, k: false };
-const botDownAt = { left: 0, right: 0, up: 0, down: 0, j: 0, k: 0 };
-const MIN_KEY_HOLD_MS = 200; // software-rendered frames are slow; keep keys down long enough for a tick to sample them
-
-/** Apply the bot's desired keys without blocking: releases happen once the minimum hold elapsed. */
-async function pumpBotKeys(page, next) {
-  const EDGE_KEYS = new Set(['j', 'k']);
-  // Movement keys must react immediately (e.g. reversing a depth dodge); only J/K pulses
-  // need a minimum hold so a slow software-rendered tick samples the edge.
-  for (const name of Object.keys(KEY_CODES)) {
-    if (botPhysical[name] && !next[name]) {
-      const holdDone = !EDGE_KEYS.has(name) || Date.now() - botDownAt[name] >= MIN_KEY_HOLD_MS;
-      if (holdDone) {
-        await page.keyboard.up(KEY_CODES[name]);
-        botPhysical[name] = false;
+    const captured = { phase2: false, phase3: false, warning: false, combo: false };
+    const shots = [];
+    const onSnapshot = async (view, meta) => {
+      if (!captured.phase2 && meta.phasesSeen.has(2)) {
+        captured.phase2 = true;
+        shots.push(await shot(page, '20-playthrough-phase-2-chrome-1280x720'));
       }
-    }
+      if (!captured.phase3 && meta.phasesSeen.has(3)) {
+        captured.phase3 = true;
+        shots.push(await shot(page, '21-playthrough-phase-3-chrome-1280x720'));
+      }
+      if (!captured.warning && view.boss.telegraph && view.boss.telegraph.kind === 'spin' && view.boss.telegraph.progress > 0.2) {
+        captured.warning = true;
+        shots.push(await shot(page, '22-playthrough-spin-warning-chrome-1280x720'));
+      }
+      if (!captured.combo && view.combo >= 3 && view.player.state === 'attack') {
+        captured.combo = true;
+        shots.push(await shot(page, '23-playthrough-chain-chrome-1280x720'));
+      }
+      return undefined;
+    };
+    const result = await playWithKeyboard(page, { deadlineMs: 280_000, onSnapshot, pollMs: 20, tapEveryTicks: 4 });
+    const sv = result.snap.view;
+    sc.notes.push({
+      phasesSeen: result.phasesSeen,
+      warningsSeen: result.warningsSeen,
+      movesSeen: result.movesSeen,
+      iterations: result.iterations,
+      wallSeconds: Math.round(result.wallSeconds),
+      simSeconds: Math.round(sv.elapsedMs / 100) / 10,
+      hpLeft: sv.player.hp,
+      bestCombo: sv.bestCombo,
+      resultMode: result.reachedResultOverlay,
+      mode: result.snap.mode,
+    });
+    check(report, sc, 'the real-key browser bot completes the duel and reaches the result overlay', result.reachedResultOverlay === true && result.snap.mode === 'result', JSON.stringify(sc.notes[sc.notes.length - 1]));
+    check(report, sc, 'the full playthrough ends in Victory', sv.result === 'victory' && sv.player.hp > 0 && sv.boss.hp === 0, JSON.stringify({ result: sv.result, hp: sv.player.hp, bossHp: sv.boss.hp }));
+    check(report, sc, 'the full playthrough visits all three phases', [1, 2, 3].every((p) => result.phasesSeen.includes(p)), JSON.stringify(result.phasesSeen));
+    check(report, sc, 'the full playthrough uses a four-hit chain (best combo ≥ 4)', sv.bestCombo >= 4, `bestCombo=${sv.bestCombo}`);
+    const seconds = sv.elapsedMs / 1000;
+    check(report, sc, 'victory lands in a reasonable practiced-player window (60–210 s)', seconds >= 60 && seconds <= 210, `seconds=${seconds.toFixed(1)}`);
+    await waitMs(page, 200);
+    const overlay = await page.evaluate(() => ({
+      shown: !document.getElementById('result-overlay').classList.contains('hidden'),
+      title: document.getElementById('result-title').textContent,
+      time: document.getElementById('result-time').textContent,
+      combo: document.getElementById('result-combo').textContent,
+      retry: /Enter to retry/.test(document.getElementById('retry-button').textContent.replace(/\s+/g, ' ')),
+      storage: JSON.parse(localStorage.getItem('huarong-duel.v2.records') || 'null'),
+    }));
+    check(report, sc, 'victory overlay reports Victory, elapsed time, best combo and retry', overlay.shown && overlay.title === 'Victory' && overlay.combo === `×${sv.bestCombo}` && overlay.retry && overlay.time === formatElapsedLike(sv.elapsedMs), JSON.stringify(overlay));
+    check(report, sc, 'the playthrough victory is saved to local records', overlay.storage && overlay.storage.fastestVictoryMs !== null && overlay.storage.longestCombo >= sv.bestCombo, JSON.stringify(overlay.storage));
+    await shot(page, '24-playthrough-victory-chrome-1280x720');
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting');
+    await waitTicks(page, 4);
+    const after = await snapshot(page);
+    check(report, sc, 'Enter retry after the full playthrough restores a fresh duel', after.view.player.hp === 100 && after.view.boss.hp === 600 && after.view.phase === 1 && after.view.tick < 25 && ['idle', 'walk'].includes(after.view.boss.state), JSON.stringify({ tick: after.view.tick, hp: [after.view.player.hp, after.view.boss.hp], bstate: after.view.boss.state }));
+    cleanDiagnostics(diagnostics, report, sc);
+    await context.close();
+  } finally {
+    await browser.close();
   }
-  for (const name of Object.keys(KEY_CODES)) {
-    if (next[name] && !botPhysical[name]) {
-      await page.keyboard.down(KEY_CODES[name]);
-      botPhysical[name] = true;
-      botDownAt[name] = Date.now();
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Scenario 7 — default URL (WebGL when available)
+// ─────────────────────────────────────────────────────────────────────────
+async function rendererDefault() {
+  const browser = await launchBrowser('chrome', ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']);
+  try {
+    const { context, page, diagnostics } = await openGame(browser, { baseUrl: BASE_URL, width: 1280, height: 720, query: '', timeout: 60000 });
+    const sc = scenarioResults[scenarioResults.length - 1];
+    const info = await page.evaluate(() => ({
+      renderer: window.__phaserGame?.renderer?.type,
+      mode: window.__duel.mode,
+      title: document.querySelector('.game-title')?.textContent,
+      textures: window.__phaserGame?.scene?.getScene('DuelScene')?.textures?.getTextureKeys?.().filter((k) => k.startsWith('gy-') || k.startsWith('lb-')).length,
+    }));
+    sc.notes.push({ rendererType: info.renderer, atlasTextures: info.textures });
+    check(report, sc, 'default URL boots into title mode', info.mode === 'title' && info.title === 'Duel on Huarong Road', JSON.stringify(info));
+    check(report, sc, 'default URL uses WebGL in Chrome when available (falls back to Canvas otherwise)', info.renderer === 2 || info.renderer === 1, `rendererType=${info.renderer}`);
+    await pressKey(page, 'Enter');
+    await waitMode(page, 'fighting', 15000);
+    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await tapJ(page);
+    await waitSnap(page, "s.view.boss.hp === 594", 9000, 'default renderer real-key hit');
+    const s = await snapshot(page);
+    check(report, sc, 'a real-key exchange works on the default renderer', s.view.boss.hp === 594 && s.view.combo === 1, JSON.stringify({ hp: s.view.boss.hp, combo: s.view.combo }));
+    await shot(page, '25-default-renderer-hit-chrome-1280x720');
+    check(report, sc, 'no console errors or failed requests on default URL', diagnostics.consoleErrors.length === 0 && diagnostics.pageErrors.length === 0 && diagnostics.requestFailures.length === 0 && diagnostics.badResponses.length === 0, JSON.stringify({ console: diagnostics.consoleErrors.slice(0, 2), page: diagnostics.pageErrors.slice(0, 2), req: diagnostics.requestFailures.slice(0, 2) }));
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Scenario 8 — browser/viewport matrix: Chrome & Edge at 1280×720 and 1920×1080
+// ─────────────────────────────────────────────────────────────────────────
+async function matrix() {
+  const combos = [
+    { browser: 'chrome', width: 1280, height: 720, tag: 'chrome-1280x720' },
+    { browser: 'chrome', width: 1920, height: 1080, tag: 'chrome-1920x1080' },
+    { browser: 'msedge', width: 1280, height: 720, tag: 'msedge-1280x720' },
+    { browser: 'msedge', width: 1920, height: 1080, tag: 'msedge-1920x1080' },
+  ];
+  for (const combo of combos) {
+    const sc = scenarioResults[scenarioResults.length - 1];
+    const browser = await launchBrowser(combo.browser);
+    try {
+      const { context, page, diagnostics } = await openGame(browser, { baseUrl: BASE_URL, width: combo.width, height: combo.height, query: '?renderer=canvas' });
+      const layout = await page.evaluate(() => {
+        const rect = (sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom };
+        };
+        const canvas = document.querySelector('#canvas-wrap canvas');
+        return {
+          vw: window.innerWidth,
+          vh: window.innerHeight,
+          stage: rect('#stage'),
+          canvas: { ...rect('#canvas-wrap canvas'), backingW: canvas?.width, backingH: canvas?.height },
+          title: rect('.game-title'),
+          panel: rect('#control-panel'),
+          start: rect('#start-button'),
+          hud: rect('#hud'),
+          fontSize: parseFloat(getComputedStyle(document.querySelector('.game-title')).fontSize),
+          dpr: window.devicePixelRatio,
+        };
+      });
+      const stageScale = Math.min(combo.width / 1280, combo.height / 720);
+      check(report, sc, `${combo.tag}: stage fills the viewport at the expected scale`, Math.abs(layout.stage.w - combo.width) < 2.5 && Math.abs(layout.stage.h - combo.height) < 2.5 && Math.abs(layout.stage.x) < 1.5 && Math.abs(layout.stage.y) < 1.5, JSON.stringify({ stage: layout.stage, vw: layout.vw, vh: layout.vh }));
+      check(report, sc, `${combo.tag}: Phaser canvas backing store 1280×720 displayed across the stage`, layout.canvas.backingW === 1280 && layout.canvas.backingH === 720 && Math.abs(layout.canvas.w - combo.width) < 2.5 && Math.abs(layout.canvas.h - combo.height) < 2.5, JSON.stringify(layout.canvas));
+      check(report, sc, `${combo.tag}: title, controls and start button are on-screen inside the stage`, layout.title && layout.title.x >= 0 && layout.title.right <= combo.width + 1 && layout.start && layout.start.right <= combo.width && layout.panel && layout.panel.bottom <= combo.height + 1 && layout.panel.x >= 0 && layout.panel.right <= combo.width + 1, JSON.stringify({ title: layout.title, start: layout.start, panel: layout.panel }));
+      check(report, sc, `${combo.tag}: UI scales with the stage (title font grows at 1920×1080)`, Math.abs(layout.fontSize - 41 * stageScale) < 2.5, `font=${layout.fontSize} expected≈${(41 * stageScale).toFixed(1)}`);
+      await shot(page, `15-start-${combo.tag}`);
+
+      await pressKey(page, 'Enter');
+      await waitMode(page, 'fighting');
+      await waitTicks(page, 3);
+      await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+      await tapJ(page);
+      await waitSnap(page, "s.view.player.state === 'attack' && s.view.player.action === 'attack1'", 6000, `${combo.tag} attack1`);
+      await tapJ(page);
+      await waitSnap(page, "s.view.player.state === 'attack' && s.view.player.action === 'attack2'", 9000, `${combo.tag} attack2`);
+      await waitSnap(page, "s.view.player.state === 'attack' && s.view.player.action === 'attack2' && s.view.player.stateTick >= 10 && s.view.player.stateTick <= 20", 4000, `${combo.tag} attack2 pose`);
+      await shot(page, `16-combat-${combo.tag}`);
+      await waitSnap(page, "s.view.boss.hp === 588 && s.view.combo === 2", 7000, `${combo.tag} 2-hit chain damage`);
+      const combat = await snapshot(page);
+      check(report, sc, `${combo.tag}: a real-key two-hit chain deals 12 damage and builds combo 2`, combat.view.boss.hp === 588 && combat.view.combo === 2, JSON.stringify({ hp: combat.view.boss.hp, combo: combat.view.combo }));
+
+      await pressKey(page, 'KeyP');
+      await waitMode(page, 'paused');
+      const paused = await page.evaluate(() => {
+        const r = document.getElementById('pause-overlay').querySelector('.overlay-card').getBoundingClientRect();
+        return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, title: document.getElementById('pause-title').textContent };
+      });
+      check(report, sc, `${combo.tag}: pause overlay fits inside the viewport`, paused.title === 'Paused' && paused.x >= 0 && paused.y >= 0 && paused.right <= combo.width + 1 && paused.bottom <= combo.height + 1, JSON.stringify(paused));
+      await page.click('#resume-button');
+      await waitMode(page, 'fighting');
+      await waitTicks(page, 3);
+      await pressKey(page, 'KeyM');
+      let s = await snapshot(page);
+      check(report, sc, `${combo.tag}: mute toggles on`, s.audio.muted === true);
+      await pressKey(page, 'KeyM');
+      s = await snapshot(page);
+      check(report, sc, `${combo.tag}: mute toggles off`, s.audio.muted === false);
+
+      await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590, bossHp: 5 });
+      await tapJ(page);
+      await waitMode(page, 'result', 10000);
+      await waitMs(page, 150);
+      const ov = await page.evaluate(() => {
+        const r = document.querySelector('.result-card').getBoundingClientRect();
+        return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, title: document.getElementById('result-title').textContent, retry: /Enter to retry/.test(document.getElementById('retry-button').textContent.replace(/\s+/g, ' ')) };
+      });
+      check(report, sc, `${combo.tag}: Victory overlay fits inside the viewport and offers retry`, ov.title === 'Victory' && ov.retry && ov.x >= 0 && ov.y >= 0 && ov.right <= combo.width + 1 && ov.bottom <= combo.height + 1, JSON.stringify(ov));
+      await shot(page, `17-victory-${combo.tag}`);
+      await pressKey(page, 'Enter');
+      await waitMode(page, 'fighting');
+      await waitTicks(page, 3);
+      s = await snapshot(page);
+      check(report, sc, `${combo.tag}: Enter retry resets to a fresh duel`, s.view.player.hp === 100 && s.view.boss.hp === 600 && s.view.phase === 1 && s.view.tick < 20, JSON.stringify({ tick: s.view.tick, hp: [s.view.player.hp, s.view.boss.hp] }));
+      cleanDiagnostics(diagnostics, report, sc);
+      await context.close();
+    } finally {
+      await browser.close();
     }
   }
 }
 
-async function scenarioFullPlaythrough(browser) {
-  // Canvas renderer: noticeably faster under software rendering while running the same game logic.
-  const ctx = await openGame(browser, { viewport: { width: 1280, height: 720 }, base: BASE + '?renderer=canvas' });
-  const { page } = ctx;
-  const C = await page.evaluate(() => window.__duel.constants);
-  await startFight(page);
-  const bot = new BrowserBot(C.ARENA);
-  const captured = new Set();
-  const caption = async (name) => {
-    if (captured.has(name)) return;
-    captured.add(name);
-    await shot(page, path.join(DOCS_SHOTS, name), { jpeg: true });
-  };
+// The matrix scenario records four browser/viewport combinations into one
+// scenario entry; wrap it so each combination's failures are reported clearly.
+async function matrixScenario() {
+  if (!want('matrix')) return;
+  const scenario = { name: 'matrix', browser: 'chrome+msedge', checks: [], failures: [], notes: [], status: 'running' };
+  report.scenarios.push(scenario);
+  scenarioResults.push(scenario);
   const t0 = Date.now();
-  let maxPhase = 1;
-  const movesSeen = new Set();
-  let iterations = 0;
-  let lastSnap = await snap(page);
-  let lastHp = lastSnap.gy.hp;
-  while (Date.now() - t0 < 420000) {
-    const s = await snap(page);
-    lastSnap = s;
-    iterations++;
-    if (s.mode !== 'fighting') break;
-    if (s.gy.hp < lastHp) {
-      console.log(`   [playthrough] Guan Yu hit at ${(s.elapsedTicks / 60).toFixed(1)}s: hp ${lastHp} -> ${s.gy.hp}, lb ${s.lb.state}/${s.lb.move ?? '-'} t=${s.lb.moveTicks}, gy (${s.gy.x.toFixed(0)},${s.gy.y.toFixed(0)}) ${s.gy.state}, lb (${s.lb.x.toFixed(0)},${s.lb.y.toFixed(0)}), bot mode ${bot.mode}, keys ${JSON.stringify(bot.keys)}`);
-      if (!captured.has('30-playthrough-hit-taken.jpg')) { captured.add('30-playthrough-hit-taken.jpg'); }
-    }
-    lastHp = s.gy.hp;
-    if (s.phase > maxPhase) maxPhase = s.phase;
-    if (s.lb.state === 'attack' && s.lb.move) movesSeen.add(s.lb.move);
-    // capture interesting, safe moments (keys held by the bot remain active while the screenshot is taken)
-    if (s.lb.state === 'attack') {
-      const t = s.lb.moveTicks;
-      if (s.lb.move === 'broadSwing' && t >= 14 && t <= 34) await caption('20-playthrough-broad-swing-warning.jpg');
-      if (s.lb.move === 'rollingRush' && t >= 10 && t <= 30) await caption('21-playthrough-rolling-rush-warning.jpg');
-      if (s.lb.move === 'grab' && t >= 8 && t <= 30) await caption('22-playthrough-grab-warning.jpg');
-      if (s.lb.move === 'spinningBreakaway' && t >= 8 && t <= 28) await caption('23-playthrough-spinning-breakaway-warning.jpg');
-    }
-    if (s.lb.state === 'phaseShift' && s.lb.ticks >= 3) {
-      if (s.phase === 2) await caption('24-playthrough-phase-2-stance.jpg');
-      if (s.phase === 3) await caption('25-playthrough-phase-3-stance.jpg');
-    }
-    if (s.gy.state === 'grabbed' && s.gy.z > 20) await caption('26-playthrough-grabbed.jpg');
-    if (s.gy.state === 'attack' && s.gy.attackStep >= 3 && s.gy.ticks >= 5) await caption('27-playthrough-chain-combo.jpg');
-    const keys = bot.decide(s);
-    await pumpBotKeys(page, keys);
-    await sleep(6);
+  console.log('\n=== matrix (Chrome & Edge × 1280×720 / 1920×1080) ===');
+  try {
+    await matrix();
+    scenario.status = scenario.failures.length ? 'failed' : 'passed';
+  } catch (err) {
+    scenario.status = 'failed';
+    scenario.failures.push(String(err && err.stack ? err.stack.split('\n').slice(0, 4).join('\n') : err));
+    console.error(`[FAIL] matrix: ${err.message}`);
   }
-  for (const name of Object.keys(KEY_CODES)) {
-    if (botPhysical[name]) { await page.keyboard.up(KEY_CODES[name]); botPhysical[name] = false; }
-  }
-  const end = await snap(page);
-  const seconds = (Date.now() - t0) / 1000;
-  await sleep(900);
-  await shot(page, path.join(DOCS_SHOTS, end.winner === 'guanYu' ? '29-playthrough-victory.jpg' : '29-playthrough-defeat.jpg'), { jpeg: true });
-  check('real-key bot playthrough defeats Lü Bu', end.mode === 'ended' && end.winner === 'guanYu' && end.lb.hp === 0, JSON.stringify({ mode: end.mode, winner: end.winner, gyHp: end.gy.hp, lbHp: end.lb.hp, gyState: end.gy.state }));
-  check('playthrough reached all three Lü Bu phases', maxPhase === 3, `maxPhase ${maxPhase}`);
-  check('playthrough saw Broad Swing, Rolling Rush, Grab and Spinning Breakaway', ['broadSwing', 'rollingRush', 'grab', 'spinningBreakaway'].every((m) => movesSeen.has(m)), [...movesSeen].join(','));
-  check('playthrough lasted a substantial, real-time fight', seconds >= 60, `${seconds.toFixed(1)}s`);
-  const res = await page.evaluate(() => ({
-    title: document.getElementById('results-title').textContent,
-    time: document.getElementById('results-time').textContent,
-    combo: document.getElementById('results-combo').textContent,
-    stored: JSON.parse(localStorage.getItem('huarong-duel:v1') || '{}'),
-  }));
-  check('playthrough results overlay shows Victory with elapsed time and combo, records saved', res.title === 'Victory' && /^\d\d:\d\d\.\d$/.test(res.time) && Number(res.combo) >= 4 && res.stored.bestTimeMs > 0, JSON.stringify(res));
-  const simSeconds = end.elapsedTicks / 60;
-  console.log(`   playthrough: ${seconds.toFixed(1)}s wall, ${simSeconds.toFixed(1)}s duel time, ${iterations} decisions, gyHp ${end.gy.hp}, combo ${end.combo}, bestCombo ${end.bestCombo}, captures ${captured.size}`);
-  await page.keyboard.press('Enter');
-  const retry = await waitFor(page, (x) => x.mode === 'fighting' && x.elapsedTicks < 12, 2500);
-  check('Enter retry after the full playthrough resets cleanly', retry.gy.hp === 100 && retry.lb.hp === C.LUBU_MAX_HP && retry.lb.phase === 1);
-  await closeClean(ctx, check);
+  scenario.seconds = Math.round((Date.now() - t0) / 100) / 10;
+  console.log(`--- matrix: ${scenario.status} (${scenario.checks.length} checks, ${scenario.seconds}s)`);
 }
 
-// ---------------------------------------------------------------------------
-// Runner
-// ---------------------------------------------------------------------------
-function want(name) { return wants(name); }
-const t0 = Date.now();
-const chrome = await launchBrowser('chrome');
-const edge = await launchBrowser('msedge');
-
-if (want('start-controls')) await scenario('start screen & real-keyboard controls (Chrome 1280x720)', () => scenarioStartAndControls(chrome));
-if (want('combat-showcase')) await scenario('combat showcase: chain, Dragon Burst, jump kick, dash rush, guard, grab/throw, warnings, phases (Chrome 1280x720)', () => scenarioCombatShowcase(chrome));
-if (want('results-retries')) await scenario('win / loss / draw, records and repeated retries (Chrome 1280x720)', () => scenarioResultsAndRetries(chrome));
-if (want('corner-escapes')) await scenario('corner escapes with real keys at all four corners (Chrome 1280x720)', () => scenarioCornerEscapes(chrome));
-if (want('storage-unavailable')) await scenario('game still works when storage is unavailable (Chrome 1280x720)', () => scenarioStorageUnavailable(chrome));
-if (want('full-playthrough')) await scenario('full playthrough with a practiced-player bot using real keyboard events (Chrome 1280x720)', () => scenarioFullPlaythrough(chrome));
-if (want('matrix')) {
-  await scenario('Chrome 1920x1080', () => scenarioMatrix(chrome, 'chrome', 1920, 1080));
-  await scenario('Edge 1280x720', () => scenarioMatrix(edge, 'msedge', 1280, 720));
-  await scenario('Edge 1920x1080', () => scenarioMatrix(edge, 'msedge', 1920, 1080));
+async function main() {
+  await runScenario('title-controls', 'chrome', titleControls);
+  await runScenario('combat-showcase', 'chrome', combatShowcase);
+  await runScenario('results-records', 'chrome', resultsRecords);
+  await runScenario('corner-escapes', 'chrome', cornerEscapes);
+  await runScenario('storage-unavailable', 'chrome', storageUnavailable);
+  await runScenario('full-playthrough', 'chrome', fullPlaythrough);
+  await runScenario('renderer-default', 'chrome', rendererDefault);
+  await matrixScenario();
+  finishExit();
 }
 
-await chrome.close();
-await edge.close();
-const summary = {
-  generatedAt: new Date().toISOString(),
-  gameUrl: BASE,
-  totalSeconds: +((Date.now() - t0) / 1000).toFixed(1),
-  scenarios: rec.results,
-  checks: rec.checks,
-  ok: rec.results.every((r) => r.ok),
-};
-await fs.mkdir(ART, { recursive: true });
-await fs.writeFile(path.join(ART, 'report.json'), JSON.stringify(summary, null, 2));
-console.log(`\n${summary.ok ? 'ALL PASS' : 'FAILURES'} — ${rec.results.filter((r) => r.ok).length}/${rec.results.length} scenarios, ${rec.checks.filter((c) => c.ok).length}/${rec.checks.length} checks, ${summary.totalSeconds}s`);
-for (const r of rec.results) if (!r.ok) console.log(`  FAILED: ${r.name} ${r.error ? r.error.split('\n')[0] : r.failures.join('; ')}`);
-process.exitCode = summary.ok ? 0 : 1;
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+  try {
+    finishExit();
+  } catch {
+    /* ignore */
+  }
+});

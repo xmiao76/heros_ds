@@ -1,119 +1,84 @@
 import { DuelSimulation } from '../src/game/sim/DuelSimulation';
-import { EMPTY_KEYS, PlayerController, type KeySample } from '../src/game/sim/PlayerController';
-import type { PlayerIntent, SimEvent } from '../src/game/sim/types';
+import {
+  NEUTRAL_COMMAND,
+  type BossMove,
+  type DuelEvent,
+  type PlayerCommand,
+} from '../src/game/sim/types';
 
-export function intent(partial: Partial<PlayerIntent> = {}): PlayerIntent {
-  return { moveX: 0, moveY: 0, jump: false, attack: false, burst: false, dash: 0, ...partial };
+export function makeSim(seed = 1234): DuelSimulation {
+  return new DuelSimulation(seed);
 }
 
-/**
- * Test driver around DuelSimulation.  It can pin Lü Bu in place as a passive
- * target (idle timer frozen) so exact damage ticks can be measured, or leave the
- * AI fully active.
- */
-export class Harness {
-  sim: DuelSimulation;
-  log: SimEvent[] = [];
-  private pin: { x: number; y: number } | null = null;
-
-  constructor(seed = 12345, autoStart = true) {
-    this.sim = new DuelSimulation(seed);
-    if (autoStart) this.sim.start();
-  }
-
-  get gy() { return this.sim.gy; }
-  get lb() { return this.sim.lb; }
-
-  /** Teleport fighters and (by default) freeze Lü Bu as a passive target. */
-  place(gyX: number, gyY: number, lbX: number, lbY: number, pinLuBu = true): void {
-    this.gy.x = gyX; this.gy.y = gyY; this.gy.z = 0; this.gy.vz = 0;
-    this.lb.x = lbX; this.lb.y = lbY; this.lb.z = 0;
-    this.pin = pinLuBu ? { x: lbX, y: lbY } : null;
-    if (pinLuBu) this.lb.idleTicks = 1_000_000;
-  }
-
-  pinLuBu(x: number, y: number): void {
-    this.pin = { x, y };
-  }
-
-  unpinLuBu(): void {
-    this.pin = null;
-  }
-
-  step(partial: Partial<PlayerIntent> = {}): SimEvent[] {
-    if (this.pin) {
-      const lb = this.lb;
-      lb.x = this.pin.x;
-      lb.y = this.pin.y;
-      if (lb.state === 'idle' || lb.state === 'walk') lb.idleTicks = 1_000_000;
-    }
-    const ev = this.sim.tick(intent(partial));
-    this.log.push(...ev);
-    return ev;
-  }
-
-  stepN(n: number, partial: Partial<PlayerIntent> = {}): SimEvent[] {
-    const out: SimEvent[] = [];
-    for (let i = 0; i < n; i++) out.push(...this.step(partial));
-    return out;
-  }
-
-  stepUntil(pred: () => boolean, maxTicks = 1200, partial: Partial<PlayerIntent> = {}): number {
-    for (let i = 1; i <= maxTicks; i++) {
-      this.step(partial);
-      if (pred()) return i;
-    }
-    throw new Error(`stepUntil: condition not met within ${maxTicks} ticks`);
-  }
-
-  clearLog(): void {
-    this.log = [];
-  }
+/** Place both fighters on the ground plane with facing toward each other. */
+export function place(sim: DuelSimulation, px: number, py: number, bx: number, by: number): void {
+  sim.player.x = px;
+  sim.player.y = py;
+  sim.player.z = 0;
+  sim.player.vz = 0;
+  sim.boss.x = bx;
+  sim.boss.y = by;
+  sim.player.facing = px <= bx ? 1 : -1;
+  sim.boss.facing = px <= bx ? -1 : 1;
 }
 
-/** Drives the simulation with sampled held keys through PlayerController. */
-export class Pad {
-  keys: KeySample = { ...EMPTY_KEYS };
-  ctrl = new PlayerController();
-  sim: DuelSimulation;
-  log: SimEvent[] = [];
+export function cmd(partial: Partial<PlayerCommand> = {}): PlayerCommand {
+  return { ...NEUTRAL_COMMAND, ...partial };
+}
 
-  constructor(sim: DuelSimulation) {
-    this.sim = sim;
+/** Step the simulation, drain events, return them. `partial` is applied to every tick. */
+export function run(
+  sim: DuelSimulation,
+  ticks: number,
+  partial: Partial<PlayerCommand> = {},
+): DuelEvent[] {
+  const events: DuelEvent[] = [];
+  const command = cmd(partial);
+  for (let i = 0; i < ticks; i++) {
+    sim.step(command);
+    events.push(...sim.drainEvents());
   }
+  return events;
+}
 
-  set(partial: Partial<KeySample>): SimEvent[] {
-    this.keys = { ...this.keys, ...partial };
-    return this.step();
+/** Step with a per-tick command factory; tickIndex is 0-based within this call. */
+export function runWith(
+  sim: DuelSimulation,
+  ticks: number,
+  factory: (tickIndex: number, sim: DuelSimulation) => Partial<PlayerCommand>,
+): DuelEvent[] {
+  const events: DuelEvent[] = [];
+  for (let i = 0; i < ticks; i++) {
+    sim.step(cmd(factory(i, sim)));
+    events.push(...sim.drainEvents());
   }
+  return events;
+}
 
-  clear(): void {
-    this.keys = { ...EMPTY_KEYS };
-  }
+export function ofType(events: DuelEvent[], type: DuelEvent['type']): DuelEvent[] {
+  return events.filter((e) => e.type === type);
+}
 
-  step(): SimEvent[] {
-    const ev = this.sim.tick(this.ctrl.tick(this.keys));
-    this.log.push(...ev);
-    return ev;
-  }
+export function playerHits(events: DuelEvent[]): DuelEvent[] {
+  return events.filter((e) => e.type === 'hit' && e.who === 'boss');
+}
 
-  steps(n: number): SimEvent[] {
-    const out: SimEvent[] = [];
-    for (let i = 0; i < n; i++) out.push(...this.step());
-    return out;
-  }
+export function bossHits(events: DuelEvent[]): DuelEvent[] {
+  return events.filter((e) => e.type === 'hit' && e.who === 'player');
+}
 
-  /** Press keys for `hold` ticks, then release them and idle for `gap` ticks. */
-  press(partial: Partial<KeySample>, hold = 1, gap = 0): SimEvent[] {
-    const out: SimEvent[] = [];
-    out.push(...this.set(partial));
-    out.push(...this.steps(hold - 1));
-    if (gap > 0 || hold > 0) {
-      const release: Partial<KeySample> = {};
-      for (const k of Object.keys(partial) as (keyof KeySample)[]) release[k] = false;
-      out.push(...this.set(release));
-      out.push(...this.steps(Math.max(0, gap - 1)));
-    }
-    return out;
+/** Begin a boss move from a neutral state (test helper). */
+export function startBossMove(sim: DuelSimulation, move: BossMove): void {
+  const ok = sim.forceBossMove(move);
+  if (!ok) throw new Error(`Could not force boss move ${move} from state ${sim.boss.state}`);
+}
+
+/** Run with a held controller key against a live controller; returns events. */
+export function runTicks(sim: DuelSimulation, ticks: number, command: PlayerCommand): DuelEvent[] {
+  const events: DuelEvent[] = [];
+  for (let i = 0; i < ticks; i++) {
+    sim.step(command);
+    events.push(...sim.drainEvents());
   }
+  return events;
 }

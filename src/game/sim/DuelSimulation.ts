@@ -1,1245 +1,1785 @@
 import {
-  ARENA, START_POS, DT, GUANYU_MAX_HP, LUBU_MAX_HP, PHASE_2_HP, PHASE_3_HP,
-  GY_SPEED_X, GY_SPEED_Y, GY_DIAGONAL_FACTOR, GY_AIR_CONTROL, GY_KICK_CONTROL,
-  GRAVITY, JUMP_V0, LAND_TICKS, DASH_TICKS, DASH_SPEED,
-  RUSH_TOTAL, RUSH_STARTUP, RUSH_ACTIVE_END, RUSH_SPEED, RUSH_REACH_BACK, RUSH_REACH_FRONT,
-  RUSH_DEPTH, RUSH_DAMAGE, RUSH_HITSTUN, RUSH_PUSH,
-  JUMP_KICK_STARTUP, JUMP_KICK_END, JUMP_KICK_REACH, JUMP_KICK_DEPTH, JUMP_KICK_DAMAGE,
-  JUMP_KICK_HITSTUN, JUMP_KICK_PUSH, JUMP_KICK_MIN_Z, CHAIN_GRACE_TICKS,
-  BURST_TOTAL, BURST_HIT_TICK, BURST_PROTECT_TICKS, BURST_DAMAGE, BURST_COST,
-  BURST_RADIUS_X, BURST_RADIUS_Y, BURST_Z_MAX, BURST_LAUNCH_VX, BURST_LAUNCH_VZ,
-  GY_DOWN_TICKS, GY_GETUP_TICKS, WAKEUP_TICKS, COMBO_TIMEOUT_TICKS, SEPARATION_X, SEPARATION_Y,
-  LB_X_SPEED, LB_DEPTH_SPEED, LB_APPROACH_DISTANCE, LB_GAP_RANGES, LB_INITIAL_GAP,
-  LB_HITSTUN, LB_AFTER_HIT_GAP, LB_GUARD_TOTAL, LB_GUARD_RAISE, LB_GUARD_ACTIVE_END, LB_GUARD_COOLDOWN,
-  LB_BROAD_WINDUP, LB_BROAD_TOTAL, LB_BROAD_REACH, LB_BROAD_BACK, LB_BROAD_DEPTH, LB_BROAD_Z_MAX,
-  LB_BROAD_DAMAGE, LB_BROAD_HITSTUN, LB_BROAD_PUSH,
-  LB_RUSH_WINDUP, LB_RUSH_SPEED, LB_RUSH_MAX_TICKS, LB_RUSH_RECOVERY, LB_RUSH_DEPTH, LB_RUSH_Z_MAX,
-  LB_RUSH_CONTACT_BACK, LB_RUSH_CONTACT_FRONT, LB_RUSH_DAMAGE, LB_RUSH_HITSTUN, LB_RUSH_PUSH,
-  LB_GRAB_WINDUP, LB_GRAB_HOLD_END_T, LB_GRAB_MISS_TOTAL, LB_GRAB_SUCCESS_TOTAL, LB_GRAB_REACH_BACK,
-  LB_GRAB_REACH_FRONT, LB_GRAB_DEPTH, LB_GRAB_Z_MAX, LB_THROW_Z0, LB_THROW_VX, LB_THROW_VZ, LB_THROW_DAMAGE,
-  LB_SPIN_WINDUP, LB_SPIN_TOTAL, LB_SPIN_RADIUS_X, LB_SPIN_RADIUS_Y, LB_SPIN_Z_MAX, LB_SPIN_DAMAGE,
-  LB_SPIN_LAUNCH_VX, LB_SPIN_LAUNCH_VZ, LB_SPIN_COOLDOWN,
-  LB_DOWN_TICKS, LB_GETUP_TICKS, LB_PHASE_SHIFT_TICKS, LB_KD_LAUNCH_VZ, LB_KD_LAUNCH_VX, LB_STAGGER_PUSH,
-  LB_BASE_SEED,
+  ARENA,
+  BOSS,
+  MAX_HP,
+  PLAYER,
+  START_POS,
+  TICK_MS,
+  type AttackSpec,
 } from '../constants';
-import { GUANYU_ATTACKS, LB_TELEGRAPH_TICKS } from './moves';
-import { Rng } from './rng';
-import type {
-  ChainAttackDef, DuelPhase, GuanYuRuntime, GuanYuState, LuBuMoveId, LuBuRuntime, PlayerIntent,
-  SimEvent, Winner,
+import { Rng, hashSeed } from './rng';
+import {
+  NEUTRAL_COMMAND,
+  type BossMove,
+  type BossState,
+  type DuelEvent,
+  type DuelEventType,
+  type DuelResult,
+  type DuelView,
+  type FighterId,
+  type FighterView,
+  type PlayerCommand,
+  type PlayerState,
+  type TelegraphView,
 } from './types';
 
-type GyAttempt =
-  | { kind: 'chain'; step: number; def: ChainAttackDef }
-  | { kind: 'rush' }
-  | { kind: 'jumpKick' }
-  | { kind: 'burst' };
+type Facing = 1 | -1;
 
-type LbAttempt =
-  | { kind: 'broadSwing' }
-  | { kind: 'rushContact' }
-  | { kind: 'grab' }
-  | { kind: 'spin' };
+export interface PlayerFighter {
+  x: number;
+  y: number;
+  z: number;
+  vz: number;
+  facing: Facing;
+  hp: number;
+  state: PlayerState;
+  stateTick: number;
+  invulnTicks: number;
+  wakeProtected: boolean;
+  downedByThrow: boolean;
 
-type Outcome = 'hit' | 'block' | 'miss' | 'grab';
+  attackIndex: number;
+  hitApplied: boolean;
+  attackResolved: boolean;
+  queuedAttack: boolean;
+  chainConfirmed: boolean;
+  chainNext: number;
+  chainGrace: number;
 
-interface GyResult {
-  result: Outcome;
-  damage?: number;
-  hitstun?: number;
-  push?: number;
-  knockDown?: boolean;
-  heavy?: boolean;
-  dir?: 1 | -1;
-  launchVx?: number;
-  launchVz?: number;
+  dashDir: Facing;
+  dashCooldown: number;
+  kickMoveX: number;
+  kickMoveY: number;
+  kickHit: boolean;
+
+  knockVx: number;
+  throwVx: number;
 }
 
-interface LbResult {
-  result: Outcome;
-  damage?: number;
-  hitstun?: number;
-  push?: number;
-  knockDown?: boolean;
-  heavy?: boolean;
-  dir?: 1 | -1;
-  launchVx?: number;
-  launchVz?: number;
+export interface TelegraphState {
+  kind: BossMove | 'phaseShift';
+  total: number;
+  x: number;
+  y: number;
+  facing: Facing;
+  range?: number;
+  depth?: number;
+  rushTravel?: number;
+  radiusX?: number;
+  radiusY?: number;
 }
 
-const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v);
+export interface BossFighter {
+  x: number;
+  y: number;
+  facing: Facing;
+  hp: number;
+  state: BossState;
+  stateTick: number;
+  invulnTicks: number;
+  wakeProtected: boolean;
 
-/**
- * Pure, deterministic 60 Hz duel simulation.  No rendering, DOM or audio code
- * lives here: `tick(intent)` advances the fight by exactly one tick and returns
- * the events produced by that tick for presentation layers to consume.
- */
+  hitApplied: boolean;
+  guardActive: boolean;
+  grabLanded: boolean;
+  grabReleaseDone: boolean;
+  spinRecoverEmitted: boolean;
+
+  rushDir: Facing;
+  rushLaneY: number;
+  rushStartX: number;
+  rushTraveled: number;
+  rushStopAfter: number;
+  rushEndPending: boolean;
+  rushWallEmitted: boolean;
+
+  knockVx: number;
+
+  decisionTimer: number;
+  guardCooldown: number;
+  rushCooldown: number;
+  grabCooldown: number;
+  spinCooldown: number;
+  lastMoves: BossMove[];
+  pressureTicks: number;
+  pendingPhaseShifts: number;
+  telegraph: TelegraphState | null;
+  lockedMove: BossMove | null;
+}
+
+type PlayerStrikeKind = 'attack' | 'rush' | 'jumpKick' | 'burst';
+type BossStrikeKind = 'broadSwing' | 'rush' | 'spin' | 'grab';
+
+interface PlayerStrikeSpec {
+  range: number;
+  depth: number;
+  height: number;
+  damage: number;
+  heavy: boolean;
+  knockback: number;
+}
+
+// After a light stagger, Lü Bu needs a moment to reset his guard. This window
+// is long enough that a fully confirmed four-hit chain lands before he can
+// start a new move, which is what makes "confirmed hits" meaningful.
+const HITSTUN_NEUTRAL_GAP: readonly [number, number] = [40, 48];
+const SHORT_NEUTRAL_GAP: readonly [number, number] = [12, 22];
+
+function clamp(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+function signOr(v: number, fallback: Facing): Facing {
+  return v > 0 ? 1 : v < 0 ? -1 : fallback;
+}
+
+/** Pure 60 Hz duel simulation: no DOM, no Phaser, no timers. */
 export class DuelSimulation {
-  seed: number;
-  rng: Rng;
-  phase: DuelPhase = 'ready';
-  now = 0;
-  elapsedTicks = 0;
-  winner: Winner | null = null;
+  player!: PlayerFighter;
+  boss!: BossFighter;
+  result: DuelResult = null;
+  winner: FighterId | null = null;
+  tickCount = 0;
+  resultDelayTicks = 0;
   combo = 0;
   bestCombo = 0;
-  comboTimerUntil = -1;
-  gy!: GuanYuRuntime;
-  lb!: LuBuRuntime;
-  events: SimEvent[] = [];
+  comboTimer = 0;
+  phase: 1 | 2 | 3 = 1;
+  thresholdsHit: [boolean, boolean] = [false, false];
 
-  private gyAttempt: GyAttempt | null = null;
-  private lbAttempt: LbAttempt | null = null;
+  private rng!: Rng;
+  private events: DuelEvent[] = [];
+  private bossAiFrozen = false;
 
-  constructor(seed: number = LB_BASE_SEED) {
-    this.seed = seed >>> 0;
-    this.rng = new Rng(this.seed);
-    this.reset('ready');
+  private pendingPlayerStrike: PlayerStrikeKind | null = null;
+  private pendingBossStrike: BossStrikeKind | null = null;
+
+  constructor(seed = 20261216) {
+    this.reset(seed);
   }
 
-  /** Reset every piece of combat state. `ready` waits for start(); `fighting` starts immediately. */
-  reset(mode: 'ready' | 'fighting', seed?: number): void {
-    if (seed !== undefined) this.seed = seed >>> 0;
-    this.rng = new Rng(this.seed);
-    this.phase = mode;
-    this.now = 0;
-    this.elapsedTicks = 0;
+  /** Start a completely fresh duel with all combat state reset. */
+  reset(seed: number = 20261216): void {
+    this.rng = new Rng(seed);
+    this.events = [];
+    this.result = null;
     this.winner = null;
+    this.tickCount = 0;
+    this.resultDelayTicks = 0;
     this.combo = 0;
     this.bestCombo = 0;
-    this.comboTimerUntil = -1;
+    this.comboTimer = 0;
+    this.phase = 1;
+    this.thresholdsHit = [false, false];
+    this.pendingPlayerStrike = null;
+    this.pendingBossStrike = null;
+    this.bossAiFrozen = false;
+
+    this.player = {
+      x: START_POS.player.x,
+      y: START_POS.player.y,
+      z: 0,
+      vz: 0,
+      facing: 1,
+      hp: MAX_HP.player,
+      state: 'idle',
+      stateTick: 0,
+      invulnTicks: 0,
+      wakeProtected: false,
+      downedByThrow: false,
+      attackIndex: 0,
+      hitApplied: false,
+      attackResolved: false,
+      queuedAttack: false,
+      chainConfirmed: false,
+      chainNext: 0,
+      chainGrace: 0,
+      dashDir: 1,
+      dashCooldown: 0,
+      kickMoveX: 0,
+      kickMoveY: 0,
+      kickHit: false,
+      knockVx: 0,
+      throwVx: 0,
+    };
+
+    this.boss = {
+      x: START_POS.boss.x,
+      y: START_POS.boss.y,
+      facing: -1,
+      hp: MAX_HP.boss,
+      state: 'idle',
+      stateTick: 0,
+      invulnTicks: 0,
+      wakeProtected: false,
+      hitApplied: false,
+      guardActive: false,
+      grabLanded: false,
+      grabReleaseDone: false,
+      spinRecoverEmitted: false,
+      rushDir: -1,
+      rushLaneY: START_POS.boss.y,
+      rushStartX: START_POS.boss.x,
+      rushTraveled: 0,
+      rushStopAfter: -1,
+      rushEndPending: false,
+      rushWallEmitted: false,
+      knockVx: 0,
+      decisionTimer: 40,
+      guardCooldown: 0,
+      rushCooldown: 0,
+      grabCooldown: 0,
+      spinCooldown: 0,
+      lastMoves: [],
+      pressureTicks: 0,
+      pendingPhaseShifts: 0,
+      telegraph: null,
+      lockedMove: null,
+    };
+  }
+
+  resetWithSeedText(seedText: string): void {
+    this.reset(hashSeed(seedText));
+  }
+
+  /** Drain and return events emitted since the previous call. */
+  drainEvents(): DuelEvent[] {
+    const out = this.events;
     this.events = [];
-    this.gyAttempt = null;
-    this.lbAttempt = null;
-
-    this.gy = {
-      x: START_POS.guanYu.x, y: START_POS.guanYu.y, z: 0, vz: 0, facing: 1, hp: GUANYU_MAX_HP,
-      state: 'idle', ticks: 0,
-      attackStep: 0, attackResolved: false, attackHit: false, attackBlocked: false, queuedChain: false,
-      chainStep: 0, chainGrace: 0,
-      dashDir: 1, rushResolved: false, rushHit: false,
-      kickTicks: 0, kickResolved: false, kickStarted: false,
-      burstResolved: false, burstProtectUntil: 0,
-      wakeupUntil: 0, hitstunTotal: 0, kbVx: 0, throwDamage: 0,
-      walkTicks: 0, hitsLanded: 0, hitsTaken: 0,
-    };
-    this.lb = {
-      x: START_POS.luBu.x, y: START_POS.luBu.y, z: 0, facing: -1, hp: LUBU_MAX_HP,
-      state: 'idle', ticks: 0, move: null, moveTicks: 0, moveDir: -1,
-      rushTicks: 0, rushRecoverStart: 0, connectedHit: false, grabConnected: false,
-      hitstunTotal: 0, kbVx: 0, vz: 0, wakeupUntil: 0,
-      idleTicks: this.rng.range(LB_INITIAL_GAP[0], LB_INITIAL_GAP[1]),
-      phase: 1, thresholds: { 60: false, 30: false }, history: [],
-      guardReadyAt: 0, spinReadyAt: 0, guardActive: false,
-      closeTicks: 0, lastPlayerHitAt: -999, pendingPhaseShift: false,
-      walkTicks: 0, hitsLanded: 0, hitsTaken: 0,
-    };
+    return out;
   }
 
-  /** Begin the fight from the ready state (Enter on the title overlay). */
-  start(): boolean {
-    if (this.phase !== 'ready') return false;
-    this.phase = 'fighting';
+  get elapsedMs(): number {
+    return this.tickCount * TICK_MS;
+  }
+
+  get elapsedSeconds(): number {
+    return this.tickCount / 60;
+  }
+
+  /** Debug/E2E helper: set boss HP and recompute phase without queuing shifts. */
+  forceBossHp(hp: number): void {
+    this.boss.hp = clamp(Math.round(hp), 1, MAX_HP.boss);
+    const ratio = this.boss.hp / MAX_HP.boss;
+    this.phase = ratio > 0.6 ? 1 : ratio > 0.3 ? 2 : 3;
+    this.thresholdsHit = [ratio <= 0.6, ratio <= 0.3];
+    this.boss.pendingPhaseShifts = 0;
+  }
+
+  /** Debug/E2E helper: begin a specific Lü Bu move from a neutral state. */
+  forceBossMove(move: BossMove): boolean {
+    if (this.result) return false;
+    if (this.boss.state !== 'idle' && this.boss.state !== 'walk') return false;
+    this.startBossMove(move);
     return true;
   }
 
-  /**
-   * Testing / verification hook: force Lü Bu to begin a specific move from a
-   * neutral state, facing Guan Yu.  Returns false if he is not neutral.
-   */
-  debugStartLuBuMove(id: LuBuMoveId): boolean {
-    if (this.phase !== 'fighting') return false;
-    const b = this.lb;
-    if (b.state !== 'idle' && b.state !== 'walk') return false;
-    b.facing = this.gy.x >= b.x ? 1 : -1;
-    this.startLuBuMove(id);
+  /** Debug/E2E helper: silence the decision timer without changing move rules. */
+  holdBossDecisions(): void {
+    this.boss.decisionTimer = 999_999;
+  }
+
+  /** Debug/test helper: freeze boss movement and decisions (attacks still play). */
+  freezeBossAi(frozen = true): void {
+    this.bossAiFrozen = frozen;
+  }
+
+  /** Debug/test helper: list the moves eligible from the current state/range. */
+  debugBossCandidates(dist: number, dy: number): BossMove[] {
+    return this.eligibleBossMoves(dist, dy).map((c) => c.move);
+  }
+
+  view(): DuelView {
+    const p = this.player;
+    const b = this.boss;
+    const playerView: FighterView = {
+      id: 'player',
+      x: p.x,
+      y: p.y,
+      z: p.z,
+      facing: p.facing,
+      hp: p.hp,
+      maxHp: MAX_HP.player,
+      state: p.state,
+      stateTick: p.stateTick,
+      action: this.playerActionName(),
+      invulnerable: p.invulnTicks > 0,
+      guardActive: false,
+      airborne: p.z > 0.5 && (p.state === 'jump' || p.state === 'jumpKick' || p.state === 'thrown'),
+      downedByThrow: p.downedByThrow,
+    };
+    const bossView = {
+      id: 'boss' as const,
+      x: b.x,
+      y: b.y,
+      z: 0,
+      facing: b.facing,
+      hp: b.hp,
+      maxHp: MAX_HP.boss,
+      state: b.state,
+      stateTick: b.stateTick,
+      action: this.bossActionName(),
+      invulnerable: b.invulnTicks > 0,
+      guardActive: b.guardActive,
+      airborne: false,
+      rushDir: b.rushDir,
+      rushLaneY: b.rushLaneY,
+      rushStartX: b.rushStartX,
+      rushTraveled: b.rushTraveled,
+      lockedMove: b.lockedMove,
+      telegraph: this.telegraphView(),
+    };
+    return {
+      tick: this.tickCount,
+      elapsedMs: this.elapsedMs,
+      result: this.result,
+      resultDelayTicks: this.resultDelayTicks,
+      combo: this.combo,
+      bestCombo: this.bestCombo,
+      phase: this.phase,
+      thresholdsHit: [this.thresholdsHit[0], this.thresholdsHit[1]],
+      player: playerView,
+      boss: bossView,
+      canRetry: this.result !== null,
+    };
+  }
+
+  playerActionName(): string {
+    const p = this.player;
+    if (p.state === 'attack') return PLAYER.attacks[p.attackIndex].id;
+    return p.state;
+  }
+
+  bossActionName(): string {
+    const b = this.boss;
+    switch (b.state) {
+      case 'rushWindup':
+      case 'rushCharge':
+      case 'rushRecover':
+        return 'rush';
+      case 'grabWindup':
+      case 'grabHold':
+      case 'grabRecover':
+      case 'throw':
+        return 'grab';
+      default:
+        return b.state;
+    }
+  }
+
+  telegraphView(): TelegraphView | null {
+    const b = this.boss;
+    const t = b.telegraph;
+    if (!t) return null;
+    return {
+      kind: t.kind,
+      ticksLeft: Math.max(0, t.total - b.stateTick),
+      total: t.total,
+      x: t.x,
+      y: t.y,
+      facing: t.facing,
+      progress: clamp(b.stateTick / Math.max(1, t.total), 0, 1),
+      rushTravel: t.rushTravel,
+      radiusX: t.radiusX,
+      radiusY: t.radiusY,
+      range: t.range,
+      depth: t.depth,
+    };
+  }
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Main tick
+  // ──────────────────────────────────────────────────────────────────────
+
+  step(command: PlayerCommand = NEUTRAL_COMMAND): void {
+    if (this.result) {
+      this.endStep();
+      return;
+    }
+
+    this.pendingPlayerStrike = null;
+    this.pendingBossStrike = null;
+
+    // Timers that tick down once per simulation step.
+    this.decayProtection(this.player, 'player');
+    this.decayProtection(this.boss, 'boss');
+
+    if (this.combo > 0) {
+      this.comboTimer--;
+      if (this.comboTimer <= 0) {
+        this.combo = 0;
+        this.comboTimer = 0;
+        this.emit('comboExpire');
+      }
+    }
+    if (this.player.dashCooldown > 0) this.player.dashCooldown--;
+    if (this.player.chainGrace > 0) {
+      this.player.chainGrace--;
+      if (this.player.chainGrace === 0) this.player.chainNext = 0;
+    }
+    if (this.boss.guardCooldown > 0) this.boss.guardCooldown--;
+    if (this.boss.rushCooldown > 0) this.boss.rushCooldown--;
+    if (this.boss.grabCooldown > 0) this.boss.grabCooldown--;
+    if (this.boss.spinCooldown > 0) this.boss.spinCooldown--;
+    if (this.boss.pressureTicks > 0) this.boss.pressureTicks--;
+
+    this.advancePlayer(command);
+    this.advanceBoss();
+    this.resolveStrikes();
+
+    this.tickCount++;
+  }
+
+  /** After the duel ends, keep cosmetic animation clocks moving for the result. */
+  private endStep(): void {
+    this.resultDelayTicks++;
+    for (const f of [this.player, this.boss]) {
+      if (f.state === 'defeat' || f.state === 'victory') {
+        f.stateTick = Math.min(f.stateTick + 1, 100_000);
+      }
+    }
+    if (this.winner) {
+      const w = this.winner === 'player' ? this.player : this.boss;
+      if (this.resultDelayTicks === BOSS.victoryPoseDelay && w.state !== 'victory') {
+        w.state = 'victory';
+        w.stateTick = 0;
+        this.emit('victoryPose', { who: this.winner });
+      }
+    }
+  }
+
+  private decayProtection(f: { invulnTicks: number; wakeProtected: boolean }, who: FighterId): void {
+    if (f.invulnTicks > 0) {
+      f.invulnTicks--;
+      if (f.invulnTicks === 0 && f.wakeProtected) {
+        f.wakeProtected = false;
+        this.emit('wakeProtectionEnd', { who });
+      }
+    }
+  }
+
+  private emit(type: DuelEventType, extra: Omit<DuelEvent, 'tick' | 'type'> = {}): void {
+    this.events.push({ tick: this.tickCount, type, ...extra });
+  }
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Player
+  // ──────────────────────────────────────────────────────────────────────
+
+  private movePlayer(moveX: number, moveY: number, speedX: number, speedY: number): boolean {
+    const p = this.player;
+    if (moveX === 0 && moveY === 0) return false;
+    const norm = moveX !== 0 && moveY !== 0 ? Math.SQRT1_2 : 1;
+    if (moveX !== 0) {
+      p.facing = moveX > 0 ? 1 : -1;
+      p.x = clamp(p.x + moveX * (speedX / 60) * norm, ARENA.left, ARENA.right);
+    }
+    if (moveY !== 0) {
+      p.y = clamp(p.y + moveY * (speedY / 60) * norm, ARENA.depthMin, ARENA.depthMax);
+    }
     return true;
   }
 
-  /** Advance the duel by one 60 Hz tick. */
-  tick(intent: PlayerIntent): SimEvent[] {
-    const events: SimEvent[] = [];
-    this.events = events;
-    if (this.phase !== 'fighting') return events;
-    this.gyAttempt = null;
-    this.lbAttempt = null;
-
-    this.advanceGuanYu(intent);
-    this.advanceLuBu();
-    this.separateBodies();
-    this.resolveAttempts();
-    this.postTick();
-    this.gyAttempt = null;
-    this.lbAttempt = null;
-    return events;
+  private resetPlayerChain(): void {
+    const p = this.player;
+    p.queuedAttack = false;
+    p.chainConfirmed = false;
+    p.chainNext = 0;
+    p.chainGrace = 0;
   }
 
-  // -------------------------------------------------------------------------
-  // Events / combo helpers
-  // -------------------------------------------------------------------------
-
-  private emit(ev: SimEvent): void {
-    this.events.push(ev);
-  }
-
-  private registerComboHit(): void {
-    this.combo++;
-    if (this.combo > this.bestCombo) this.bestCombo = this.combo;
-    this.comboTimerUntil = this.now + COMBO_TIMEOUT_TICKS;
-  }
-
-  private breakCombo(): void {
+  private resetCombo(reason: string): void {
+    if (this.combo > 0) this.emit('comboBreak', { detail: reason, amount: this.combo });
     this.combo = 0;
-    this.comboTimerUntil = -1;
+    this.comboTimer = 0;
   }
 
-  private resetChain(): void {
-    this.gy.chainStep = 0;
-    this.gy.chainGrace = 0;
-    this.gy.queuedChain = false;
+  private notePlayerAggression(): void {
+    const dx = Math.abs(this.boss.x - this.player.x);
+    const dy = Math.abs(this.boss.y - this.player.y);
+    if (dx <= 200 && dy <= 110) {
+      this.boss.pressureTicks = Math.max(this.boss.pressureTicks, 70);
+    }
   }
 
-  // -------------------------------------------------------------------------
-  // Guan Yu
-  // -------------------------------------------------------------------------
+  private startAttack(index: number): void {
+    const p = this.player;
+    const idx = clamp(index, 0, PLAYER.attacks.length - 1);
+    p.state = 'attack';
+    p.stateTick = 0;
+    p.attackIndex = idx;
+    p.hitApplied = false;
+    p.attackResolved = false;
+    p.queuedAttack = false;
+    p.chainConfirmed = false;
+    p.chainNext = 0;
+    p.chainGrace = 0;
+    p.knockVx = 0;
+    this.emit('attackStart', { who: 'player', move: PLAYER.attacks[idx].id });
+    this.notePlayerAggression();
+  }
 
-  private advanceGuanYu(intent: PlayerIntent): void {
-    const g = this.gy;
-    switch (g.state) {
+  private startDash(dir: Facing): void {
+    const p = this.player;
+    p.state = 'dash';
+    p.stateTick = 0;
+    p.dashDir = dir;
+    p.facing = dir;
+    p.attackResolved = true;
+    p.queuedAttack = false;
+    p.chainGrace = 0;
+    p.chainNext = 0;
+    p.knockVx = 0;
+    this.emit('dashStart', { who: 'player', move: dir > 0 ? 'right' : 'left' });
+  }
+
+  private startRush(): void {
+    const p = this.player;
+    p.state = 'rush';
+    p.stateTick = 0;
+    p.hitApplied = false;
+    p.attackResolved = false;
+    p.queuedAttack = false;
+    p.chainConfirmed = false;
+    p.chainNext = 0;
+    p.chainGrace = 0;
+    this.emit('rushStart', { who: 'player' });
+    this.notePlayerAggression();
+  }
+
+  private startJump(): void {
+    const p = this.player;
+    p.state = 'jump';
+    p.stateTick = 0;
+    p.z = 0;
+    p.vz = PLAYER.jump.velocity;
+    p.hitApplied = false;
+    p.attackResolved = true;
+    p.queuedAttack = false;
+    p.chainConfirmed = false;
+    p.chainNext = 0;
+    p.chainGrace = 0;
+    p.knockVx = 0;
+    this.emit('jumpStart', { who: 'player' });
+  }
+
+  private startJumpKick(moveX: number, moveY: number): void {
+    const p = this.player;
+    p.state = 'jumpKick';
+    p.stateTick = 0;
+    p.kickMoveX = moveX !== 0 ? Math.sign(moveX) : 0;
+    p.kickMoveY = moveY !== 0 ? Math.sign(moveY) : 0;
+    if (moveX !== 0) p.facing = moveX > 0 ? 1 : -1;
+    p.kickHit = false;
+    p.hitApplied = false;
+    p.attackResolved = false;
+    p.queuedAttack = false;
+    p.chainConfirmed = false;
+    p.chainNext = 0;
+    p.chainGrace = 0;
+    this.emit('jumpKickStart', { who: 'player' });
+    this.notePlayerAggression();
+  }
+
+  private startBurst(): void {
+    const p = this.player;
+    p.state = 'burst';
+    p.stateTick = 0;
+    p.hitApplied = false;
+    p.attackResolved = false;
+    p.invulnTicks = PLAYER.burst.protectedTicks;
+    p.wakeProtected = false;
+    p.queuedAttack = false;
+    p.chainConfirmed = false;
+    p.chainNext = 0;
+    p.chainGrace = 0;
+    p.knockVx = 0;
+    this.emit('burstStart', { who: 'player' });
+    this.notePlayerAggression();
+  }
+
+  private playerStrikeSpec(kind: PlayerStrikeKind): PlayerStrikeSpec {
+    const p = this.player;
+    switch (kind) {
+      case 'attack': {
+        const a: AttackSpec = PLAYER.attacks[p.attackIndex];
+        return { range: a.range, depth: a.depth, height: a.height, damage: a.damage, heavy: a.heavy, knockback: a.knockback };
+      }
+      case 'rush':
+        return {
+          range: PLAYER.rush.range,
+          depth: PLAYER.rush.depth,
+          height: PLAYER.rush.height,
+          damage: PLAYER.rush.damage,
+          heavy: PLAYER.rush.heavy,
+          knockback: PLAYER.rush.knockback,
+        };
+      case 'jumpKick': {
+        const k = PLAYER.jump.kick;
+        return { range: k.range, depth: k.depth, height: k.height, damage: k.damage, heavy: false, knockback: k.knockback };
+      }
+      case 'burst':
+        return {
+          range: PLAYER.burst.range,
+          depth: PLAYER.burst.depth,
+          height: PLAYER.burst.height,
+          damage: PLAYER.burst.damage,
+          heavy: true,
+          knockback: PLAYER.burst.knockback,
+        };
+    }
+  }
+
+  private playerStrikeMoveName(kind: PlayerStrikeKind): string {
+    if (kind === 'attack') return PLAYER.attacks[this.player.attackIndex].id;
+    return kind;
+  }
+
+  private playerActiveAttackMove(p: PlayerFighter): { start: number; end: number } | null {
+    switch (p.state) {
+      case 'attack': {
+        const a = PLAYER.attacks[p.attackIndex];
+        return { start: a.activeStart, end: a.activeEnd };
+      }
+      case 'rush':
+        return { start: PLAYER.rush.activeStart, end: PLAYER.rush.activeEnd };
+      case 'jumpKick': {
+        const k = PLAYER.jump.kick;
+        return { start: k.activeStart, end: k.activeEnd };
+      }
+      case 'burst':
+        return { start: PLAYER.burst.activeStart, end: PLAYER.burst.activeEnd };
+      default:
+        return null;
+    }
+  }
+
+  private advancePlayer(cmd: PlayerCommand): void {
+    const p = this.player;
+    const j = PLAYER.jump;
+    const k = j.kick;
+
+    switch (p.state) {
       case 'idle':
       case 'walk': {
-        const canContinue = g.chainStep > 0 && g.chainGrace > 0;
-        if (intent.burst) { this.gyStartBurst(); break; }
-        if (intent.jump) { this.gyStartJump(); break; }
-        if (intent.dash !== 0) { this.gyStartDash(intent.dash); break; }
-        if (intent.attack) {
-          this.gyStartAttack(canContinue ? Math.min(g.chainStep + 1, 4) : 1);
+        if (p.chainGrace > 0 && (cmd.moveX !== 0 || cmd.moveY !== 0)) {
+          p.chainGrace = 0;
+          p.chainNext = 0;
+        }
+        if (cmd.burst) {
+          this.startBurst();
           break;
         }
-        if (g.chainGrace > 0) {
-          g.chainGrace--;
-          if (g.chainGrace === 0) g.chainStep = 0;
+        if (cmd.dashDir !== 0 && p.dashCooldown <= 0) {
+          this.startDash(cmd.dashDir > 0 ? 1 : -1);
+          break;
         }
-        this.gyMoveGrounded(intent);
+        if (cmd.jump) {
+          this.startJump();
+          break;
+        }
+        if (cmd.attack) {
+          this.startAttack(p.chainGrace > 0 ? p.chainNext : 0);
+          break;
+        }
+        const moving = this.movePlayer(cmd.moveX, cmd.moveY, PLAYER.walkSpeedX, PLAYER.walkSpeedY);
+        const next = moving ? 'walk' : 'idle';
+        if (next === p.state) p.stateTick++;
+        else {
+          p.state = next;
+          p.stateTick = 0;
+        }
+        if (p.state === 'walk' && p.stateTick > 0 && p.stateTick % 16 === 0) {
+          this.emit('step', { who: 'player', x: p.x, y: p.y });
+        }
         break;
       }
+
       case 'dash': {
-        if (intent.attack) { this.gyStartRush(); break; }
-        g.x = clamp(g.x + g.dashDir * DASH_SPEED * DT, ARENA.xMin, ARENA.xMax);
-        g.ticks++;
-        if (g.ticks >= DASH_TICKS) { g.state = 'idle'; g.ticks = 0; }
-        break;
-      }
-      case 'rush': {
-        const t = g.ticks;
-        if (t >= RUSH_STARTUP && t < RUSH_ACTIVE_END && !g.rushResolved) {
-          g.x = clamp(g.x + g.facing * RUSH_SPEED * DT, ARENA.xMin, ARENA.xMax);
-          this.gyAttempt = { kind: 'rush' };
-        }
-        if (t === RUSH_ACTIVE_END && !g.rushResolved) {
-          g.rushResolved = true;
-          this.breakCombo();
-          this.emit({ type: 'miss', fighter: 'guanYu', move: 'shoulderRush', x: g.x, y: g.y });
-        }
-        g.ticks++;
-        if (g.ticks >= RUSH_TOTAL) { g.state = 'idle'; g.ticks = 0; }
-        break;
-      }
-      case 'attack': {
-        this.gyUpdateAttack(intent);
-        break;
-      }
-      case 'jump': {
-        g.vz -= GRAVITY * DT;
-        g.z += g.vz * DT;
-        this.gyAirMove(intent, GY_AIR_CONTROL);
-        if (g.z <= 0) { g.z = 0; this.gyLand(); break; }
-        if (intent.attack) {
-          g.state = 'jumpKick';
-          g.kickTicks = 0;
-          g.kickResolved = false;
-          g.kickStarted = true;
-          g.ticks = 0;
+        if (cmd.burst) {
+          this.startBurst();
           break;
         }
-        g.ticks++;
-        break;
-      }
-      case 'jumpKick': {
-        this.gyUpdateJumpKick(intent);
-        break;
-      }
-      case 'land': {
-        g.ticks++;
-        if (g.ticks >= LAND_TICKS) { g.state = 'idle'; g.ticks = 0; }
-        break;
-      }
-      case 'burst': {
-        if (g.ticks === BURST_HIT_TICK && !g.burstResolved) this.gyAttempt = { kind: 'burst' };
-        g.ticks++;
-        if (g.ticks >= BURST_TOTAL) { g.state = 'idle'; g.ticks = 0; }
-        break;
-      }
-      case 'hit': {
-        g.x = clamp(g.x + g.kbVx * DT, ARENA.xMin, ARENA.xMax);
-        g.kbVx *= 0.94;
-        g.ticks++;
-        if (g.ticks >= g.hitstunTotal) { g.state = 'idle'; g.ticks = 0; g.kbVx = 0; }
-        break;
-      }
-      case 'launched': {
-        g.vz -= GRAVITY * DT;
-        g.z += g.vz * DT;
-        g.x = clamp(g.x + g.kbVx * DT, ARENA.xMin, ARENA.xMax);
-        if (g.z <= 0) {
-          g.z = 0; g.vz = 0; g.kbVx = 0;
-          g.state = 'down'; g.ticks = 0;
-          this.emit({ type: 'land', fighter: 'guanYu', heavy: true, x: g.x, y: g.y });
+        if (cmd.attack) {
+          this.startRush();
+          break;
+        }
+        p.stateTick++;
+        p.x = clamp(p.x + p.dashDir * (PLAYER.dash.speed / 60), ARENA.left, ARENA.right);
+        if (p.stateTick >= PLAYER.dash.ticks) {
+          p.state = 'idle';
+          p.stateTick = 0;
+          p.dashCooldown = PLAYER.dash.cooldownTicks;
         }
         break;
       }
-      case 'down': {
-        g.ticks++;
-        if (g.ticks >= GY_DOWN_TICKS) { g.state = 'getup'; g.ticks = 0; }
-        break;
-      }
-      case 'getup': {
-        g.ticks++;
-        if (g.ticks >= GY_GETUP_TICKS) {
-          g.state = 'idle'; g.ticks = 0;
-          g.wakeupUntil = this.now + WAKEUP_TICKS;
-          this.emit({ type: 'getup', fighter: 'guanYu', x: g.x, y: g.y });
+
+      case 'attack': {
+        if (cmd.attack) p.queuedAttack = true;
+        const spec = PLAYER.attacks[p.attackIndex];
+        if (p.queuedAttack && p.chainConfirmed && p.attackIndex < PLAYER.attacks.length - 1 && p.stateTick >= spec.chainAt) {
+          this.startAttack(p.attackIndex + 1);
+          break;
         }
-        break;
-      }
-      case 'grabbed': {
-        // Position is driven by Lü Bu's grab hold; inputs are ignored.
-        break;
-      }
-      case 'thrown': {
-        g.vz -= GRAVITY * DT;
-        g.z += g.vz * DT;
-        g.x = clamp(g.x + g.kbVx * DT, ARENA.xMin, ARENA.xMax);
-        if (g.z <= 0) {
-          g.z = 0; g.vz = 0; g.kbVx = 0;
-          const dmg = g.throwDamage;
-          g.throwDamage = 0;
-          g.state = 'down'; g.ticks = 0;
-          this.breakCombo();
-          if (dmg > 0) {
-            g.hp = Math.max(0, g.hp - dmg);
-            g.hitsTaken++;
-            this.emit({ type: 'throwLand', fighter: 'luBu', target: 'guanYu', amount: dmg, heavy: true, x: g.x, y: g.y });
+        p.stateTick++;
+        if (p.stateTick >= spec.activeStart && p.stateTick < spec.activeEnd && !p.hitApplied) {
+          this.pendingPlayerStrike = 'attack';
+        }
+        if (p.stateTick >= spec.total) {
+          p.state = 'idle';
+          p.stateTick = 0;
+          if (p.chainConfirmed && p.attackIndex < PLAYER.attacks.length - 1) {
+            p.chainGrace = PLAYER.chainGraceTicks;
+            p.chainNext = p.attackIndex + 1;
           } else {
-            this.emit({ type: 'land', fighter: 'guanYu', heavy: true, x: g.x, y: g.y });
+            p.chainGrace = 0;
+            p.chainNext = 0;
+          }
+          p.queuedAttack = false;
+          p.chainConfirmed = false;
+        }
+        break;
+      }
+
+      case 'rush': {
+        p.stateTick++;
+        const rs = PLAYER.rush;
+        if (p.stateTick >= rs.activeStart && p.stateTick < rs.activeEnd) {
+          p.x = clamp(p.x + p.facing * (rs.speed / 60), ARENA.left, ARENA.right);
+          if (!p.hitApplied) this.pendingPlayerStrike = 'rush';
+        }
+        if (p.stateTick >= rs.total) {
+          p.state = 'idle';
+          p.stateTick = 0;
+        }
+        break;
+      }
+
+      case 'jump': {
+        if (cmd.attack) {
+          this.startJumpKick(cmd.moveX, cmd.moveY);
+          break;
+        }
+        if (cmd.moveX !== 0 || cmd.moveY !== 0) {
+          const norm = cmd.moveX !== 0 && cmd.moveY !== 0 ? Math.SQRT1_2 : 1;
+          if (cmd.moveX !== 0) {
+            p.facing = cmd.moveX > 0 ? 1 : -1;
+            p.x = clamp(p.x + Math.sign(cmd.moveX) * (j.airSpeedX / 60) * norm, ARENA.left, ARENA.right);
+          }
+          if (cmd.moveY !== 0) {
+            p.y = clamp(p.y + Math.sign(cmd.moveY) * (j.airSpeedY / 60) * norm, ARENA.depthMin, ARENA.depthMax);
           }
         }
+        p.stateTick++;
+        const landed = this.applyPlayerAirPhysics();
+        if (landed) this.enterPlayerLand();
         break;
       }
-      case 'victory':
-      case 'defeat':
-        break;
-    }
-  }
 
-  private gyMoveGrounded(intent: PlayerIntent): void {
-    const g = this.gy;
-    const dx = intent.moveX;
-    const dy = intent.moveY;
-    const moving = dx !== 0 || dy !== 0;
-    if (dx !== 0) g.facing = dx > 0 ? 1 : -1;
-    let fx = dx * GY_SPEED_X;
-    let fy = dy * GY_SPEED_Y;
-    if (dx !== 0 && dy !== 0) { fx *= GY_DIAGONAL_FACTOR; fy *= GY_DIAGONAL_FACTOR; }
-    g.x = clamp(g.x + fx * DT, ARENA.xMin, ARENA.xMax);
-    g.y = clamp(g.y + fy * DT, ARENA.depthMin, ARENA.depthMax);
-    g.state = moving ? 'walk' : 'idle';
-    if (moving) {
-      g.walkTicks++;
-      if (g.walkTicks % 20 === 10) {
-        this.emit({ type: 'step', fighter: 'guanYu', x: g.x, y: g.y, side: Math.floor((g.walkTicks - 10) / 20) % 2 });
-      }
-    } else {
-      g.walkTicks = 0;
-    }
-  }
-
-  private gyAirMove(intent: PlayerIntent, control: number): void {
-    const g = this.gy;
-    const dx = intent.moveX;
-    const dy = intent.moveY;
-    if (dx === 0 && dy === 0) return;
-    if (dx !== 0) g.facing = dx > 0 ? 1 : -1;
-    let fx = dx * GY_SPEED_X * control;
-    let fy = dy * GY_SPEED_Y * control;
-    if (dx !== 0 && dy !== 0) { fx *= GY_DIAGONAL_FACTOR; fy *= GY_DIAGONAL_FACTOR; }
-    g.x = clamp(g.x + fx * DT, ARENA.xMin, ARENA.xMax);
-    g.y = clamp(g.y + fy * DT, ARENA.depthMin, ARENA.depthMax);
-  }
-
-  private gyStartAttack(step: number): void {
-    const g = this.gy;
-    g.state = 'attack';
-    g.ticks = 0;
-    g.attackStep = step;
-    g.attackResolved = false;
-    g.attackHit = false;
-    g.attackBlocked = false;
-    g.queuedChain = false;
-    g.chainGrace = 0;
-  }
-
-  private gyUpdateAttack(intent: PlayerIntent): void {
-    const g = this.gy;
-    const t = g.ticks;
-    const step = g.attackStep as 1 | 2 | 3 | 4;
-    const def = GUANYU_ATTACKS[step];
-    if (!def) { g.state = 'idle'; g.ticks = 0; g.attackStep = 0; return; }
-    if (intent.attack && step < 4) g.queuedChain = true;
-    if (t < def.hitTick) {
-      g.x = clamp(g.x + g.facing * def.lunge * DT, ARENA.xMin, ARENA.xMax);
-    }
-    if (t === def.hitTick && !g.attackResolved) {
-      g.attackResolved = true;
-      this.gyAttempt = { kind: 'chain', step, def };
-    }
-    g.ticks++;
-    if (g.ticks >= def.ticks) {
-      if (step < 4 && g.attackHit && g.queuedChain) {
-        g.attackStep = step + 1;
-        g.ticks = 0;
-        g.attackResolved = false;
-        g.attackHit = false;
-        g.attackBlocked = false;
-        g.queuedChain = false;
-      } else {
-        if (g.attackHit && step < 4) {
-          g.chainStep = step;
-          g.chainGrace = CHAIN_GRACE_TICKS;
-        } else {
-          g.chainStep = 0;
-          g.chainGrace = 0;
+      case 'jumpKick': {
+        p.stateTick++;
+        const lungeTicks = k.lungeTicks;
+        if (p.stateTick <= lungeTicks && (p.kickMoveX !== 0 || p.kickMoveY !== 0)) {
+          const norm = p.kickMoveX !== 0 && p.kickMoveY !== 0 ? Math.SQRT1_2 : 1;
+          if (p.kickMoveX !== 0) p.x = clamp(p.x + p.kickMoveX * (k.lungeSpeedX / 60) * norm, ARENA.left, ARENA.right);
+          if (p.kickMoveY !== 0) p.y = clamp(p.y + p.kickMoveY * (k.lungeSpeedY / 60) * norm, ARENA.depthMin, ARENA.depthMax);
         }
-        g.state = 'idle';
-        g.ticks = 0;
-        g.attackStep = 0;
-        g.queuedChain = false;
-      }
-    }
-  }
-
-  private gyStartDash(dir: 1 | -1): void {
-    const g = this.gy;
-    g.state = 'dash';
-    g.ticks = 0;
-    g.dashDir = dir;
-    g.facing = dir;
-    g.kbVx = 0;
-    this.resetChain();
-    g.attackStep = 0;
-    this.emit({ type: 'dash', fighter: 'guanYu', dir, x: g.x, y: g.y });
-  }
-
-  private gyStartRush(): void {
-    const g = this.gy;
-    g.state = 'rush';
-    g.ticks = 0;
-    g.rushResolved = false;
-    g.rushHit = false;
-    this.resetChain();
-    g.attackStep = 0;
-  }
-
-  private gyStartJump(): void {
-    const g = this.gy;
-    g.state = 'jump';
-    g.ticks = 0;
-    g.vz = JUMP_V0;
-    g.z = 0;
-    g.kickTicks = 0;
-    g.kickResolved = false;
-    g.kickStarted = false;
-    g.kbVx = 0;
-    this.resetChain();
-    g.attackStep = 0;
-    this.emit({ type: 'jump', fighter: 'guanYu', x: g.x, y: g.y });
-  }
-
-  private gyLand(): void {
-    const g = this.gy;
-    g.z = 0;
-    g.vz = 0;
-    g.state = 'land';
-    g.ticks = 0;
-    this.emit({ type: 'land', fighter: 'guanYu', x: g.x, y: g.y });
-  }
-
-  private gyUpdateJumpKick(intent: PlayerIntent): void {
-    const g = this.gy;
-    const t = g.kickTicks;
-    g.vz -= GRAVITY * DT;
-    g.z += g.vz * DT;
-    this.gyAirMove(intent, GY_KICK_CONTROL);
-    if (t >= JUMP_KICK_STARTUP && t < JUMP_KICK_END && !g.kickResolved && g.z >= JUMP_KICK_MIN_Z) {
-      this.gyAttempt = { kind: 'jumpKick' };
-    }
-    if (t === JUMP_KICK_END && !g.kickResolved) {
-      g.kickResolved = true;
-      this.breakCombo();
-      this.emit({ type: 'miss', fighter: 'guanYu', move: 'jumpKick', x: g.x, y: g.y });
-    }
-    g.kickTicks++;
-    g.ticks++;
-    if (g.z <= 0) {
-      g.z = 0;
-      if (!g.kickResolved) {
-        g.kickResolved = true;
-        this.breakCombo();
-        this.emit({ type: 'miss', fighter: 'guanYu', move: 'jumpKick', x: g.x, y: g.y });
-      }
-      this.gyLand();
-    }
-  }
-
-  private gyStartBurst(): void {
-    const g = this.gy;
-    g.state = 'burst';
-    g.ticks = 0;
-    g.burstResolved = false;
-    g.burstProtectUntil = this.now + BURST_PROTECT_TICKS;
-    g.kbVx = 0;
-    this.resetChain();
-    g.attackStep = 0;
-    this.emit({ type: 'burst', fighter: 'guanYu', x: g.x, y: g.y });
-  }
-
-  // -------------------------------------------------------------------------
-  // Lü Bu
-  // -------------------------------------------------------------------------
-
-  private advanceLuBu(): void {
-    const b = this.lb;
-    switch (b.state) {
-      case 'idle':
-      case 'walk':
-        this.lbNeutral();
-        break;
-      case 'guard': {
-        const t = b.ticks;
-        b.guardActive = t >= LB_GUARD_RAISE && t < LB_GUARD_ACTIVE_END;
-        b.moveTicks = t + 1;
-        b.ticks = t + 1;
-        if (b.ticks >= LB_GUARD_TOTAL) {
-          b.guardActive = false;
-          b.guardReadyAt = this.now + LB_GUARD_COOLDOWN;
-          this.emit({ type: 'guardEnd', fighter: 'luBu', x: b.x, y: b.y });
-          this.finishMove();
+        if (p.stateTick >= k.activeStart && p.stateTick < k.activeEnd && p.z > 4 && !p.hitApplied) {
+          this.pendingPlayerStrike = 'jumpKick';
+        }
+        const landed = this.applyPlayerAirPhysics();
+        if (landed) {
+          if (!p.hitApplied && !p.attackResolved) this.markPlayerMiss('jumpKick');
+          this.enterPlayerLand();
         }
         break;
       }
-      case 'attack':
-        this.updateLuBuMove();
+
+      case 'land': {
+        p.stateTick++;
+        if (p.stateTick >= j.landTicks) {
+          p.state = 'idle';
+          p.stateTick = 0;
+        }
         break;
+      }
+
+      case 'burst': {
+        p.stateTick++;
+        const b = PLAYER.burst;
+        if (p.stateTick >= b.activeStart && p.stateTick < b.activeEnd && !p.hitApplied) {
+          this.pendingPlayerStrike = 'burst';
+        }
+        if (p.stateTick >= b.total) {
+          p.state = 'idle';
+          p.stateTick = 0;
+        }
+        break;
+      }
+
       case 'hit': {
-        b.x = clamp(b.x + b.kbVx * DT, ARENA.xMin, ARENA.xMax);
-        b.kbVx *= 0.93;
-        b.ticks++;
-        if (b.ticks >= b.hitstunTotal) {
-          b.state = 'idle'; b.ticks = 0; b.kbVx = 0;
-          b.idleTicks = Math.max(b.idleTicks, LB_AFTER_HIT_GAP);
+        p.stateTick++;
+        p.x = clamp(p.x + p.knockVx, ARENA.left, ARENA.right);
+        p.knockVx *= 0.86;
+        if (Math.abs(p.knockVx) < 0.04) p.knockVx = 0;
+        if (p.stateTick >= PLAYER.hitTicks) {
+          p.state = 'idle';
+          p.stateTick = 0;
         }
         break;
       }
-      case 'launched': {
-        b.vz -= GRAVITY * DT;
-        b.z += b.vz * DT;
-        b.x = clamp(b.x + b.kbVx * DT, ARENA.xMin, ARENA.xMax);
-        if (b.z <= 0) {
-          b.z = 0; b.vz = 0; b.kbVx = 0;
-          b.state = 'down'; b.ticks = 0;
-          this.emit({ type: 'land', fighter: 'luBu', heavy: true, x: b.x, y: b.y });
+
+      case 'knockdown': {
+        p.stateTick++;
+        p.x = clamp(p.x + p.knockVx, ARENA.left, ARENA.right);
+        p.knockVx *= 0.84;
+        if (Math.abs(p.knockVx) < 0.04) p.knockVx = 0;
+        if (p.stateTick >= PLAYER.knockdownTicks) {
+          p.state = 'getup';
+          p.stateTick = 0;
+          p.downedByThrow = false;
+          this.emit('getup', { who: 'player' });
         }
         break;
       }
-      case 'down': {
-        b.ticks++;
-        if (b.ticks >= LB_DOWN_TICKS) { b.state = 'getup'; b.ticks = 0; }
-        break;
-      }
+
       case 'getup': {
-        b.ticks++;
-        if (b.ticks >= LB_GETUP_TICKS) {
-          b.state = 'idle'; b.ticks = 0;
-          b.wakeupUntil = this.now + WAKEUP_TICKS;
-          b.idleTicks = WAKEUP_TICKS;
-          this.emit({ type: 'getup', fighter: 'luBu', x: b.x, y: b.y });
+        p.stateTick++;
+        if (p.stateTick >= PLAYER.getupTicks) {
+          p.state = 'idle';
+          p.stateTick = 0;
         }
         break;
       }
-      case 'phaseShift': {
-        b.ticks++;
-        if (b.ticks >= LB_PHASE_SHIFT_TICKS) {
-          b.state = 'idle'; b.ticks = 0;
-          b.idleTicks = this.lbGap();
+
+      case 'grabbed': {
+        p.stateTick++;
+        // Position is held by Lü Bu in advanceBoss(); safety escape if the hold vanished.
+        if (this.boss.state !== 'grabHold' && !(this.boss.state === 'throw' && !this.boss.grabReleaseDone)) {
+          p.state = 'idle';
+          p.stateTick = 0;
         }
         break;
       }
+
+      case 'thrown': {
+        p.stateTick++;
+        p.x = clamp(p.x + p.throwVx, ARENA.left, ARENA.right);
+        const f = Math.min(1, p.stateTick / BOSS.grab.flightTicks);
+        p.z = 4 * BOSS.grab.arcHeight * f * (1 - f);
+        if (p.stateTick >= BOSS.grab.flightTicks) {
+          p.z = 0;
+          p.vz = 0;
+          p.throwVx = 0;
+          this.resetCombo('thrown');
+          this.resetPlayerChain();
+          this.emit('throwLand', { who: 'player', damage: BOSS.grab.landingDamage, x: p.x, y: p.y });
+          p.hp = Math.max(0, p.hp - BOSS.grab.landingDamage);
+          if (p.hp > 0) {
+            p.state = 'knockdown';
+            p.stateTick = 0;
+            p.downedByThrow = true;
+            p.invulnTicks = PLAYER.knockdownTicks + PLAYER.getupTicks + PLAYER.wakeExtraTicks;
+            p.wakeProtected = true;
+            p.knockVx = 0;
+            this.emit('knockdown', { who: 'player', move: 'throw' });
+          } else {
+            p.state = 'defeat';
+            p.stateTick = 0;
+          }
+        }
+        break;
+      }
+
       case 'victory':
       case 'defeat':
         break;
     }
-
-    // Pressure meter: how long Guan Yu has been in Lü Bu's personal space.
-    if (this.phase === 'fighting') {
-      const g = this.gy;
-      if (Math.abs(g.x - b.x) <= 175 && Math.abs(g.y - b.y) <= 66) b.closeTicks++;
-      else b.closeTicks = 0;
-    }
   }
 
-  private lbGap(): number {
-    const b = this.lb;
-    const range = LB_GAP_RANGES[b.phase];
-    return this.rng.range(range[0], range[1]);
-  }
-
-  private lbNeutral(): void {
-    const b = this.lb;
-    const g = this.gy;
-    const dx = g.x - b.x;
-    const adx = Math.abs(dx);
-    const dy = g.y - b.y;
-    const ady = Math.abs(dy);
-
-    if (Math.abs(dx) > 0.5) b.facing = dx > 0 ? 1 : -1;
-    if (b.pendingPhaseShift) {
-      b.pendingPhaseShift = false;
-      this.beginPhaseShift();
-      return;
+  /** Returns true when the player lands during this tick. */
+  private applyPlayerAirPhysics(): boolean {
+    const p = this.player;
+    p.z += p.vz;
+    p.vz -= PLAYER.jump.gravity;
+    if (p.z <= 0 && p.vz < 0) {
+      p.z = 0;
+      p.vz = 0;
+      return true;
     }
-
-    let moved = false;
-    if (ady > 3) {
-      const step = Math.min(ady - 3, LB_DEPTH_SPEED * DT);
-      b.y = clamp(b.y + Math.sign(dy) * step, ARENA.depthMin, ARENA.depthMax);
-      moved = true;
-    }
-    const want = LB_APPROACH_DISTANCE[b.phase] ?? 150;
-    if (adx > want + 0.5) {
-      const step = Math.min(adx - want, LB_X_SPEED * DT);
-      b.x = clamp(b.x + Math.sign(dx) * step, ARENA.xMin, ARENA.xMax);
-      moved = true;
-    }
-    b.state = moved ? 'walk' : 'idle';
-    if (moved) {
-      b.walkTicks++;
-      if (b.walkTicks % 28 === 14) {
-        this.emit({ type: 'step', fighter: 'luBu', x: b.x, y: b.y, side: Math.floor((b.walkTicks - 14) / 28) % 2 });
-      }
-    } else {
-      b.walkTicks = 0;
-    }
-
-    if (b.idleTicks > 0) b.idleTicks--;
-    if (b.idleTicks <= 0) this.chooseLuBuAction();
-  }
-
-  private isUnderPressure(): boolean {
-    const b = this.lb;
-    const g = this.gy;
-    if (Math.abs(g.x - b.x) > 175 || Math.abs(g.y - b.y) > 66) return false;
-    if (this.now - b.lastPlayerHitAt <= 45) return true;
-    if (g.state === 'attack' || g.state === 'rush' || g.state === 'jumpKick' || g.state === 'burst') return true;
-    return b.closeTicks >= 30;
-  }
-
-  private chooseLuBuAction(): boolean {
-    const b = this.lb;
-    const g = this.gy;
-    const now = this.now;
-    const dx = g.x - b.x;
-    const dy = g.y - b.y;
-    const adx = Math.abs(dx);
-    const ady = Math.abs(dy);
-    const face: 1 | -1 = dx >= 0 ? 1 : -1;
-    const repeatedTwice = (id: LuBuMoveId): boolean =>
-      b.history.length >= 2 && b.history[b.history.length - 1] === id && b.history[b.history.length - 2] === id;
-
-    const candidates: { id: LuBuMoveId; weight: number }[] = [];
-    if (adx <= 205 && ady <= 50 && !repeatedTwice('broadSwing')) {
-      candidates.push({ id: 'broadSwing', weight: 1.3 });
-    }
-    if (adx <= 235 && ady <= 80 && now >= b.guardReadyAt && !repeatedTwice('guard')) {
-      candidates.push({ id: 'guard', weight: b.phase === 1 ? 0.42 : b.phase === 2 ? 0.32 : 0.22 });
-    }
-    const rushDir: 1 | -1 = dx >= 0 ? 1 : -1;
-    const space = rushDir > 0 ? ARENA.xMax - b.x : b.x - ARENA.xMin;
-    if (adx >= 64 && adx <= 500 && ady <= 80 && space >= 90 && !repeatedTwice('rollingRush')) {
-      candidates.push({ id: 'rollingRush', weight: 0.9 });
-    }
-    if (b.phase >= 2 && adx <= 128 && ady <= 26 && g.z <= 4 && !repeatedTwice('grab')) {
-      candidates.push({ id: 'grab', weight: b.phase === 2 ? 0.95 : 0.65 });
-    }
-    if (b.phase === 3 && now >= b.spinReadyAt && this.isUnderPressure() && !repeatedTwice('spinningBreakaway')) {
-      candidates.push({ id: 'spinningBreakaway', weight: 2.0 });
-    }
-    if (candidates.length === 0) return false;
-    const id = this.rng.pickWeighted(candidates);
-    if (!id) return false;
-    b.facing = face;
-    this.startLuBuMove(id);
-    return true;
-  }
-
-  private startLuBuMove(id: LuBuMoveId): void {
-    const b = this.lb;
-    b.history.push(id);
-    if (b.history.length > 2) b.history.shift();
-    b.idleTicks = 0;
-    b.ticks = 0;
-    b.moveTicks = 0;
-    b.rushTicks = 0;
-    b.rushRecoverStart = 0;
-    b.connectedHit = false;
-    b.grabConnected = false;
-    b.moveDir = b.facing;
-    if (id === 'guard') {
-      b.state = 'guard';
-      b.move = 'guard';
-      b.guardActive = false;
-      this.emit({ type: 'guardStart', fighter: 'luBu', x: b.x, y: b.y });
-      return;
-    }
-    b.state = 'attack';
-    b.move = id;
-    if (id === 'rollingRush') {
-      // Lock the rush direction when the warning begins.
-      b.moveDir = this.gy.x >= b.x ? 1 : -1;
-      b.facing = b.moveDir;
-    }
-    this.emit({
-      type: 'telegraph', fighter: 'luBu', move: id, ticks: LB_TELEGRAPH_TICKS[id], dir: b.moveDir, x: b.x, y: b.y,
-    });
-  }
-
-  private finishMove(): void {
-    const b = this.lb;
-    b.move = null;
-    b.moveTicks = 0;
-    b.ticks = 0;
-    b.state = 'idle';
-    b.guardActive = false;
-    b.rushRecoverStart = 0;
-    b.rushTicks = 0;
-    b.grabConnected = false;
-    b.connectedHit = false;
-    b.idleTicks = this.lbGap();
-  }
-
-  private updateLuBuMove(): void {
-    const b = this.lb;
-    const g = this.gy;
-    const t = b.moveTicks;
-    switch (b.move) {
-      case 'broadSwing': {
-        if (t === LB_BROAD_WINDUP) this.lbAttempt = { kind: 'broadSwing' };
-        b.moveTicks = t + 1;
-        b.ticks = t + 1;
-        if (b.moveTicks >= LB_BROAD_TOTAL) this.finishMove();
-        break;
-      }
-      case 'rollingRush': {
-        if (t < LB_RUSH_WINDUP) {
-          // Telegraph; direction stays locked.
-          b.moveTicks = t + 1;
-          b.ticks = t + 1;
-        } else if (b.rushRecoverStart === 0) {
-          b.x = clamp(b.x + b.moveDir * LB_RUSH_SPEED * DT, ARENA.xMin, ARENA.xMax);
-          b.rushTicks++;
-          if (!b.connectedHit) this.lbAttempt = { kind: 'rushContact' };
-          const atWall = (b.moveDir > 0 && b.x >= ARENA.xMax - 1e-6) || (b.moveDir < 0 && b.x <= ARENA.xMin + 1e-6);
-          if (b.rushTicks >= LB_RUSH_MAX_TICKS || atWall) b.rushRecoverStart = t + 1;
-          b.moveTicks = t + 1;
-          b.ticks = t + 1;
-        } else {
-          if (t === b.rushRecoverStart && !b.connectedHit) {
-            b.connectedHit = true;
-            this.emit({ type: 'miss', fighter: 'luBu', move: 'rollingRush', x: b.x, y: b.y });
-          }
-          if (t + 1 >= b.rushRecoverStart + LB_RUSH_RECOVERY) { this.finishMove(); break; }
-          b.moveTicks = t + 1;
-          b.ticks = t + 1;
-        }
-        break;
-      }
-      case 'grab': {
-        if (t === LB_GRAB_WINDUP) this.lbAttempt = { kind: 'grab' };
-        if (b.grabConnected) {
-          if (t > LB_GRAB_WINDUP && t < LB_GRAB_HOLD_END_T) {
-            // Hold Guan Yu aloft in the free hand while the throw winds up.
-            g.x = clamp(b.x + b.facing * 44, ARENA.xMin, ARENA.xMax);
-            g.y = clamp(b.y, ARENA.depthMin, ARENA.depthMax);
-            g.z = LB_THROW_Z0;
-            g.ticks++;
-          } else if (t === LB_GRAB_HOLD_END_T) {
-            // Release: Guan Yu becomes an airborne projectile; damage applies only on landing.
-            g.state = 'thrown';
-            g.ticks = 0;
-            g.attackStep = 0;
-            g.attackResolved = true;
-            g.queuedChain = false;
-            g.kickResolved = true;
-            g.rushResolved = true;
-            g.burstResolved = true;
-            g.x = clamp(b.x + b.facing * 48, ARENA.xMin, ARENA.xMax);
-            g.y = clamp(b.y, ARENA.depthMin, ARENA.depthMax);
-            g.z = LB_THROW_Z0;
-            g.vz = LB_THROW_VZ;
-            g.kbVx = b.facing * LB_THROW_VX;
-            g.throwDamage = LB_THROW_DAMAGE;
-            g.facing = b.facing === 1 ? -1 : 1;
-            this.emit({
-              type: 'throwRelease', fighter: 'luBu', target: 'guanYu', x: g.x, y: g.y, z: g.z, dir: b.facing,
-            });
-          }
-        }
-        b.moveTicks = t + 1;
-        b.ticks = t + 1;
-        if (b.grabConnected) {
-          if (b.moveTicks >= LB_GRAB_SUCCESS_TOTAL) this.finishMove();
-        } else if (b.moveTicks >= LB_GRAB_MISS_TOTAL) {
-          this.finishMove();
-        }
-        break;
-      }
-      case 'spinningBreakaway': {
-        if (t === LB_SPIN_WINDUP) this.lbAttempt = { kind: 'spin' };
-        b.moveTicks = t + 1;
-        b.ticks = t + 1;
-        if (b.moveTicks >= LB_SPIN_TOTAL) {
-          b.spinReadyAt = this.now + LB_SPIN_COOLDOWN;
-          this.finishMove();
-        }
-        break;
-      }
-      default:
-        this.finishMove();
-        break;
-    }
-  }
-
-  private beginPhaseShift(): void {
-    const b = this.lb;
-    b.state = 'phaseShift';
-    b.ticks = 0;
-    b.move = null;
-    b.moveTicks = 0;
-    b.guardActive = false;
-    b.rushRecoverStart = 0;
-    b.rushTicks = 0;
-    b.grabConnected = false;
-    b.connectedHit = false;
-    b.pendingPhaseShift = false;
-    b.idleTicks = 0;
-    b.kbVx = 0;
-    b.vz = 0;
-    b.z = 0;
-  }
-
-  /** Called after damage resolution: fires each phase threshold exactly once. */
-  private handlePhaseThresholds(): void {
-    const b = this.lb;
-    if (b.hp <= 0) return;
-    let to: 1 | 2 | 3 = b.phase;
-    if (b.phase === 1 && b.hp <= PHASE_2_HP && !b.thresholds[60]) {
-      b.thresholds[60] = true;
-      to = 2;
-    }
-    if (b.phase < 3 && b.hp <= PHASE_3_HP && !b.thresholds[30]) {
-      b.thresholds[60] = true;
-      b.thresholds[30] = true;
-      to = 3;
-    }
-    if (to > b.phase) {
-      const from = b.phase;
-      b.phase = to;
-      this.emit({ type: 'phase', fighter: 'luBu', phase: to, amount: from, x: b.x, y: b.y });
-      const busy = b.state === 'launched' || b.state === 'down' || b.state === 'getup' || b.state === 'hit';
-      if (busy) b.pendingPhaseShift = true;
-      else if (b.state === 'phaseShift') b.ticks = 0;
-      else this.beginPhaseShift();
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // Collision & hit resolution
-  // -------------------------------------------------------------------------
-
-  private separateBodies(): void {
-    const g = this.gy;
-    const b = this.lb;
-    if (g.z > 4 || b.z > 4) return;
-    const ghost = (s: string): boolean => s === 'dash' || s === 'rush' || s === 'thrown' || s === 'grabbed' || s === 'launched' || s === 'victory' || s === 'defeat';
-    if (ghost(g.state) || ghost(b.state)) return;
-    if (b.state === 'attack' && b.move === 'rollingRush') return;
-    if (Math.abs(g.y - b.y) >= SEPARATION_Y) return;
-    const dx = b.x - g.x;
-    const adx = Math.abs(dx);
-    if (adx >= SEPARATION_X) return;
-    const overlap = SEPARATION_X - adx;
-    const dir: 1 | -1 = dx > 0 ? 1 : dx < 0 ? -1 : g.facing;
-    let nxg = clamp(g.x - dir * overlap * 0.5, ARENA.xMin, ARENA.xMax);
-    let nxb = clamp(b.x + dir * overlap * 0.5, ARENA.xMin, ARENA.xMax);
-    const remaining = SEPARATION_X - Math.abs(nxb - nxg);
-    if (remaining > 0.01) {
-      const bPinned = (dir > 0 && nxb >= ARENA.xMax - 1e-6) || (dir < 0 && nxb <= ARENA.xMin + 1e-6);
-      if (bPinned) nxg = clamp(nxg - dir * remaining, ARENA.xMin, ARENA.xMax);
-      else nxb = clamp(nxb + dir * remaining, ARENA.xMin, ARENA.xMax);
-    }
-    g.x = nxg;
-    b.x = nxb;
-  }
-
-  private guardBlocks(): boolean {
-    const b = this.lb;
-    const g = this.gy;
-    if (b.state !== 'guard' || !b.guardActive) return false;
-    // Guard only covers the front; attacking from behind bypasses it.
-    return (g.x - b.x) * b.facing >= -6;
-  }
-
-  private isGuanYuInvulnerable(): boolean {
-    const g = this.gy;
-    if (g.state === 'launched' || g.state === 'down' || g.state === 'getup' || g.state === 'grabbed'
-      || g.state === 'thrown' || g.state === 'victory' || g.state === 'defeat') return true;
-    if (this.now < g.wakeupUntil) return true;
-    if (g.state === 'burst' && this.now < g.burstProtectUntil) return true;
     return false;
   }
 
-  private isLuBuHittable(): boolean {
-    const b = this.lb;
-    if (b.state === 'launched' || b.state === 'down' || b.state === 'getup') return false;
-    if (this.now < b.wakeupUntil) return false;
-    return true;
+  private enterPlayerLand(): void {
+    const p = this.player;
+    p.z = 0;
+    p.vz = 0;
+    p.state = 'land';
+    p.stateTick = 0;
+    this.emit('land', { who: 'player', x: p.x, y: p.y });
   }
 
-  private resolveAttempts(): void {
-    const gyAttempt = this.gyAttempt;
-    const lbAttempt = this.lbAttempt;
-    const gyRes = gyAttempt ? this.evaluateGyAttempt(gyAttempt) : null;
-    const lbRes = lbAttempt ? this.evaluateLbAttempt(lbAttempt) : null;
-    if (gyAttempt && gyRes) this.applyGyResolution(gyAttempt, gyRes);
-    if (lbAttempt && lbRes) this.applyLbResolution(lbAttempt, lbRes);
-    this.handlePhaseThresholds();
+  private markPlayerMiss(kind: PlayerStrikeKind): void {
+    const p = this.player;
+    if (p.attackResolved) return;
+    p.attackResolved = true;
+    p.queuedAttack = false;
+    p.chainConfirmed = false;
+    p.chainNext = 0;
+    p.chainGrace = 0;
+    this.emit('attackMiss', { who: 'player', move: this.playerStrikeMoveName(kind) });
+    this.resetCombo('miss');
   }
 
-  private evaluateGyAttempt(attempt: GyAttempt): GyResult {
-    const g = this.gy;
-    const b = this.lb;
-    const block = this.guardBlocks();
-    if (attempt.kind === 'chain') {
-      const def = attempt.def;
-      const s = (b.x - g.x) * g.facing;
-      if (s < -14 || s > def.reach || Math.abs(b.y - g.y) > def.depth) return { result: 'miss' };
-      if (!this.isLuBuHittable()) return { result: 'miss' };
-      if (block) return { result: 'block' };
-      return {
-        result: 'hit', damage: def.damage, hitstun: def.hitstun, push: def.push,
-        knockDown: def.knockDown, heavy: def.knockDown, dir: g.facing,
-        launchVx: LB_KD_LAUNCH_VX, launchVz: LB_KD_LAUNCH_VZ,
-      };
-    }
-    if (attempt.kind === 'rush') {
-      const s = (b.x - g.x) * g.facing;
-      if (s < RUSH_REACH_BACK || s > RUSH_REACH_FRONT || Math.abs(b.y - g.y) > RUSH_DEPTH) return { result: 'miss' };
-      if (!this.isLuBuHittable()) return { result: 'miss' };
-      if (block) return { result: 'block' };
-      return { result: 'hit', damage: RUSH_DAMAGE, hitstun: RUSH_HITSTUN, push: RUSH_PUSH, heavy: false, dir: g.facing };
-    }
-    if (attempt.kind === 'jumpKick') {
-      const s = (b.x - g.x) * g.facing;
-      if (s < -12 || s > JUMP_KICK_REACH || Math.abs(b.y - g.y) > JUMP_KICK_DEPTH) return { result: 'miss' };
-      if (!this.isLuBuHittable()) return { result: 'miss' };
-      if (block) return { result: 'block' };
-      return {
-        result: 'hit', damage: JUMP_KICK_DAMAGE, hitstun: JUMP_KICK_HITSTUN, push: JUMP_KICK_PUSH,
-        heavy: false, dir: g.facing,
-      };
-    }
-    // Dragon Burst: radial spinning strike.
-    const dx = b.x - g.x;
-    const dy = b.y - g.y;
-    const within = (dx * dx) / (BURST_RADIUS_X * BURST_RADIUS_X) + (dy * dy) / (BURST_RADIUS_Y * BURST_RADIUS_Y) <= 1;
-    if (!within || b.z > BURST_Z_MAX) return { result: 'miss' };
-    if (!this.isLuBuHittable()) return { result: 'miss' };
-    if (block) return { result: 'block' };
-    const dir: 1 | -1 = dx > 0 ? 1 : dx < 0 ? -1 : g.facing;
-    return {
-      result: 'hit', damage: BURST_DAMAGE, knockDown: true, heavy: true, dir,
-      launchVx: BURST_LAUNCH_VX, launchVz: BURST_LAUNCH_VZ,
-    };
+  // ──────────────────────────────────────────────────────────────────────
+  // Lü Bu
+  // ──────────────────────────────────────────────────────────────────────
+
+  private enterBossNeutral(gap: readonly [number, number] = SHORT_NEUTRAL_GAP): void {
+    const b = this.boss;
+    b.state = 'idle';
+    b.stateTick = 0;
+    b.decisionTimer = this.rng.int(gap[0], gap[1]);
+    b.guardActive = false;
+    b.telegraph = null;
+    b.lockedMove = null;
+    b.hitApplied = false;
+    b.grabLanded = false;
+    b.grabReleaseDone = false;
+    b.rushStopAfter = -1;
+    b.rushEndPending = false;
+    b.spinRecoverEmitted = false;
   }
 
-  private applyGyResolution(attempt: GyAttempt, res: GyResult): void {
-    const g = this.gy;
-    const b = this.lb;
-    const moveName = attempt.kind === 'chain' ? `attack${attempt.step}`
-      : attempt.kind === 'jumpKick' ? 'jumpKick'
-        : attempt.kind === 'burst' ? 'dragonBurst' : 'shoulderRush';
-
-    if (attempt.kind === 'chain') {
-      if (res.result === 'hit') {
-        g.attackHit = true;
-        g.attackBlocked = false;
-      } else if (res.result === 'block') {
-        g.attackHit = false;
-        g.attackBlocked = true;
-        this.resetChain();
-      } else {
-        g.attackHit = false;
-        g.attackBlocked = false;
-        this.resetChain();
-      }
-    } else if (attempt.kind === 'rush') {
-      if (res.result !== 'miss') { g.rushResolved = true; g.rushHit = res.result === 'hit'; }
-    } else if (attempt.kind === 'jumpKick') {
-      if (res.result !== 'miss') g.kickResolved = true;
-    } else {
-      g.burstResolved = true;
+  private bossApproach(dx: number, dy: number): void {
+    const b = this.boss;
+    const speedMul = this.phase === 3 ? BOSS.phase3SpeedBonus : 1;
+    let moved = false;
+    const stopDist = 150;
+    if (Math.abs(dx) > stopDist) {
+      b.x = clamp(b.x + Math.sign(dx) * (BOSS.walkSpeedX * speedMul) / 60, ARENA.left, ARENA.right);
+      moved = true;
     }
+    if (Math.abs(dy) > 7) {
+      b.y = clamp(b.y + Math.sign(dy) * (BOSS.walkSpeedY * speedMul) / 60, ARENA.depthMin, ARENA.depthMax);
+      moved = true;
+    }
+    const next: BossState = moved ? 'walk' : 'idle';
+    if (next === b.state) b.stateTick++;
+    else {
+      b.state = next;
+      b.stateTick = 0;
+    }
+    if (b.state === 'walk' && b.stateTick > 0 && b.stateTick % 22 === 0) {
+      this.emit('bossStep', { who: 'boss', x: b.x, y: b.y });
+    }
+  }
 
-    if (res.result === 'miss') {
-      if (attempt.kind === 'chain' || attempt.kind === 'burst') {
-        this.breakCombo();
-        this.emit({ type: 'miss', fighter: 'guanYu', move: moveName, x: g.x, y: g.y });
-      }
+  private advanceBossNeutral(): void {
+    const b = this.boss;
+    const p = this.player;
+    if (b.pendingPhaseShifts > 0) {
+      this.startPhaseShift();
       return;
     }
-    if (res.result === 'block') {
-      this.breakCombo();
-      this.emit({ type: 'block', fighter: 'guanYu', target: 'luBu', move: moveName, x: b.x, y: b.y });
+    if (this.bossAiFrozen) {
+      b.stateTick++;
+      return;
+    }
+    const dx = p.x - b.x;
+    const dy = p.y - b.y;
+    const dist = Math.abs(dx);
+    if (dx !== 0) b.facing = dx > 0 ? 1 : -1;
+
+    if (b.decisionTimer > 0) {
+      b.decisionTimer--;
+      this.bossApproach(dx, dy);
       return;
     }
 
-    const damage = res.damage ?? 0;
-    const dir: 1 | -1 = res.dir ?? g.facing;
-    b.hp = Math.max(0, b.hp - damage);
-    b.hitsTaken++;
-    g.hitsLanded++;
-    b.lastPlayerHitAt = this.now;
-    this.registerComboHit();
-
-    if (res.knockDown) {
-      this.knockDownLuBu(dir, res.launchVx ?? LB_KD_LAUNCH_VX, res.launchVz ?? LB_KD_LAUNCH_VZ);
-    } else {
-      this.staggerLuBu(dir, res.hitstun ?? 16, res.push ?? LB_STAGGER_PUSH);
+    const move = this.chooseBossMove(dist, dy);
+    if (move) {
+      this.startBossMove(move);
+      return;
     }
-    this.emit({
-      type: 'hit', fighter: 'guanYu', target: 'luBu', move: moveName, amount: damage, blocked: false,
-      heavy: res.heavy === true || res.knockDown === true,
-      x: (g.x + b.x) / 2 + dir * 24, y: b.y - 62,
+    b.decisionTimer = 6;
+    this.bossApproach(dx, dy);
+  }
+
+  private playerIsThreateningBoss(dist: number): boolean {
+    const p = this.player;
+    if (p.state === 'attack' || p.state === 'rush' || p.state === 'jumpKick' || p.state === 'burst') {
+      return dist <= 260;
+    }
+    return false;
+  }
+
+  private playerCanBeGrabbed(): boolean {
+    const p = this.player;
+    if (p.z > 0.5 || p.invulnTicks > 0) return false;
+    return !['knockdown', 'getup', 'grabbed', 'thrown', 'defeat', 'victory'].includes(p.state);
+  }
+
+  private eligibleBossMoves(dist: number, dy: number): Array<{ move: BossMove; weight: number }> {
+    const b = this.boss;
+    const phase = this.phase;
+    const out: Array<{ move: BossMove; weight: number }> = [];
+
+    if (dist <= 238 && Math.abs(dy) <= 66) {
+      out.push({ move: 'broadSwing', weight: phase === 1 ? 46 : phase === 2 ? 39 : 38 });
+    }
+    if (b.guardCooldown <= 0 && dist <= 280) {
+      const reactive = this.playerIsThreateningBoss(dist) ? 22 : 0;
+      out.push({ move: 'guard', weight: (phase === 1 ? 16 : phase === 2 ? 12 : 8) + reactive });
+    }
+    if (b.rushCooldown <= 0 && dist >= 150 && dist <= 440) {
+      out.push({ move: 'rush', weight: phase === 1 ? 34 : phase === 2 ? 32 : 36 });
+    }
+    if (
+      phase >= 2 &&
+      b.grabCooldown <= 0 &&
+      dist <= BOSS.grab.range + 6 &&
+      Math.abs(dy) <= BOSS.grab.depth + 14 &&
+      this.playerCanBeGrabbed()
+    ) {
+      out.push({ move: 'grab', weight: phase === 2 ? 44 : 42 });
+    }
+    if (
+      phase >= 3 &&
+      b.spinCooldown <= 0 &&
+      b.pressureTicks > 0 &&
+      dist <= BOSS.spin.radiusX + 14 &&
+      Math.abs(dy) <= 76
+    ) {
+      out.push({ move: 'spin', weight: 58 });
+    }
+    return out;
+  }
+
+  private chooseBossMove(dist: number, dy: number): BossMove | null {
+    const b = this.boss;
+    const forbidden: BossMove | null =
+      b.lastMoves.length >= 2 && b.lastMoves[0] === b.lastMoves[1] ? b.lastMoves[0] : null;
+    const candidates = this.eligibleBossMoves(dist, dy).filter((c) => c.move !== forbidden);
+    if (candidates.length === 0) return null;
+    let total = 0;
+    for (const c of candidates) total += c.weight;
+    let roll = this.rng.next() * total;
+    let chosen = candidates[candidates.length - 1];
+    for (const c of candidates) {
+      roll -= c.weight;
+      if (roll <= 0) {
+        chosen = c;
+        break;
+      }
+    }
+    b.lastMoves.push(chosen.move);
+    if (b.lastMoves.length > 2) b.lastMoves.shift();
+    return chosen.move;
+  }
+
+  private startBossMove(move: BossMove): void {
+    const b = this.boss;
+    const p = this.player;
+    const lockedFacing: Facing = p.x >= b.x ? 1 : -1;
+    b.lockedMove = move;
+    b.hitApplied = false;
+    b.guardActive = false;
+    b.grabLanded = false;
+    b.grabReleaseDone = false;
+    b.knockVx = 0;
+    b.telegraph = null;
+    b.stateTick = 0;
+    b.facing = lockedFacing;
+    this.emit('aiMove', { who: 'boss', move });
+
+    switch (move) {
+      case 'broadSwing':
+        b.state = 'broadSwing';
+        b.telegraph = {
+          kind: 'broadSwing',
+          total: BOSS.broadSwing.windup,
+          x: b.x,
+          y: b.y,
+          facing: lockedFacing,
+          range: BOSS.broadSwing.range,
+          depth: BOSS.broadSwing.depth,
+        };
+        this.emit('broadSwingWindup', { who: 'boss', x: b.x, y: b.y });
+        break;
+      case 'guard':
+        b.state = 'guard';
+        b.guardActive = false;
+        b.guardCooldown = BOSS.guard.cooldown + BOSS.guard.total;
+        b.telegraph = { kind: 'guard', total: BOSS.guard.total, x: b.x, y: b.y, facing: lockedFacing };
+        this.emit('guardStart', { who: 'boss' });
+        break;
+      case 'rush':
+        b.state = 'rushWindup';
+        b.rushDir = lockedFacing;
+        b.rushLaneY = b.y;
+        b.rushStartX = b.x;
+        b.rushTraveled = 0;
+        b.rushEndPending = false;
+        b.rushStopAfter = -1;
+        b.rushWallEmitted = false;
+        b.telegraph = {
+          kind: 'rush',
+          total: BOSS.rush.windup,
+          x: b.x,
+          y: b.y,
+          facing: lockedFacing,
+          rushTravel: BOSS.rush.maxTravel,
+          depth: BOSS.rush.depth,
+          range: BOSS.rush.hitReachFront,
+        };
+        this.emit('rushWindup', { who: 'boss', x: b.x, y: b.y });
+        break;
+      case 'grab':
+        b.state = 'grabWindup';
+        b.telegraph = {
+          kind: 'grab',
+          total: BOSS.grab.windup,
+          x: b.x,
+          y: b.y,
+          facing: lockedFacing,
+          range: BOSS.grab.range,
+          depth: BOSS.grab.depth,
+        };
+        this.emit('grabWindup', { who: 'boss', x: b.x, y: b.y });
+        break;
+      case 'spin':
+        b.state = 'spinWindup';
+        b.spinRecoverEmitted = false;
+        b.telegraph = {
+          kind: 'spin',
+          total: BOSS.spin.windup,
+          x: b.x,
+          y: b.y,
+          facing: lockedFacing,
+          radiusX: BOSS.spin.radiusX,
+          radiusY: BOSS.spin.radiusY,
+        };
+        this.emit('spinWindup', { who: 'boss', x: b.x, y: b.y });
+        break;
+    }
+  }
+
+  private startPhaseShift(): void {
+    const b = this.boss;
+    b.pendingPhaseShifts = Math.max(0, b.pendingPhaseShifts - 1);
+    b.state = 'phaseShift';
+    b.stateTick = 0;
+    b.guardActive = false;
+    b.telegraph = null;
+    b.lockedMove = null;
+    b.hitApplied = false;
+    b.knockVx = 0;
+    this.emit('phaseShiftStart', { who: 'boss', phase: this.phase });
+  }
+
+  private enterBossRushRecover(): void {
+    const b = this.boss;
+    b.state = 'rushRecover';
+    b.stateTick = 0;
+    b.telegraph = null;
+    b.rushEndPending = false;
+    b.rushStopAfter = -1;
+    b.rushCooldown = 24;
+    this.emit('rushRecover', { who: 'boss' });
+  }
+
+  private advanceBoss(): void {
+    const b = this.boss;
+    const p = this.player;
+
+    switch (b.state) {
+      case 'idle':
+      case 'walk': {
+        this.advanceBossNeutral();
+        break;
+      }
+
+      case 'broadSwing': {
+        b.stateTick++;
+        const spec = BOSS.broadSwing;
+        if (b.stateTick === spec.windup) {
+          this.pendingBossStrike = 'broadSwing';
+          this.emit('attackSwing', { who: 'boss', move: 'broadSwing' });
+        }
+        if (b.stateTick >= spec.activeEnd && b.telegraph) {
+          b.telegraph = null;
+        }
+        if (b.stateTick >= spec.total) {
+          this.enterBossNeutral(BOSS.idleGapTicks[this.phase]);
+        }
+        break;
+      }
+
+      case 'guard': {
+        b.stateTick++;
+        const g = BOSS.guard;
+        if (b.stateTick === g.raise) {
+          b.guardActive = true;
+        }
+        if (b.stateTick === g.lowerAt) {
+          b.guardActive = false;
+          this.emit('guardEnd', { who: 'boss' });
+        }
+        if (b.stateTick >= g.total) {
+          b.guardActive = false;
+          this.enterBossNeutral(SHORT_NEUTRAL_GAP);
+        }
+        break;
+      }
+
+      case 'rushWindup': {
+        b.stateTick++;
+        if (b.stateTick >= BOSS.rush.windup) {
+          b.state = 'rushCharge';
+          b.stateTick = 0;
+          b.telegraph = null;
+          b.hitApplied = false;
+          b.rushTraveled = 0;
+          b.rushStartX = b.x;
+          b.rushEndPending = false;
+          b.rushStopAfter = -1;
+          b.rushWallEmitted = false;
+          this.emit('rushCharge', { who: 'boss', x: b.x, y: b.y });
+        }
+        break;
+      }
+
+      case 'rushCharge': {
+        if (b.hitApplied) {
+          b.rushStopAfter--;
+          if (b.rushStopAfter <= 0) this.enterBossRushRecover();
+          break;
+        }
+        if (b.rushEndPending) {
+          this.enterBossRushRecover();
+          break;
+        }
+        b.stateTick++;
+        const stepDist = BOSS.rush.speed / 60;
+        const remaining = BOSS.rush.maxTravel - b.rushTraveled;
+        const desired = Math.min(stepDist, remaining);
+        const oldX = b.x;
+        const targetX = clamp(b.x + b.rushDir * desired, ARENA.left, ARENA.right);
+        const actual = Math.abs(targetX - oldX);
+        b.x = targetX;
+        b.rushTraveled += actual;
+        const hitWall = actual < desired - 0.001;
+        if (hitWall && !b.rushWallEmitted) {
+          b.rushWallEmitted = true;
+          this.emit('rushWall', { who: 'boss', x: b.x, y: b.y });
+        }
+        this.pendingBossStrike = 'rush';
+        if (b.rushTraveled >= BOSS.rush.maxTravel - 0.001 || hitWall) {
+          b.rushEndPending = true;
+        }
+        break;
+      }
+
+      case 'rushRecover': {
+        b.stateTick++;
+        if (b.stateTick >= BOSS.rush.recover) {
+          this.enterBossNeutral(BOSS.idleGapTicks[this.phase]);
+        }
+        break;
+      }
+
+      case 'grabWindup': {
+        b.stateTick++;
+        if (b.stateTick === BOSS.grab.windup) {
+          this.pendingBossStrike = 'grab';
+        }
+        break;
+      }
+
+      case 'grabHold': {
+        b.stateTick++;
+        if (p.state === 'grabbed') {
+          p.x = clamp(b.x + b.facing * 68, ARENA.left, ARENA.right);
+          p.y = b.y;
+        }
+        if (b.stateTick >= BOSS.grab.hold) {
+          b.state = 'throw';
+          b.stateTick = 0;
+          b.grabReleaseDone = false;
+        }
+        break;
+      }
+
+      case 'throw': {
+        b.stateTick++;
+        if (!b.grabReleaseDone) {
+          if (p.state === 'grabbed') {
+            p.x = clamp(b.x + b.facing * 68, ARENA.left, ARENA.right);
+            p.y = b.y;
+          }
+          if (b.stateTick >= BOSS.grab.releaseTick) {
+            this.releaseThrownPlayer();
+          }
+        }
+        if (b.stateTick >= BOSS.grab.throwTotal) {
+          b.grabCooldown = Math.max(b.grabCooldown, 70);
+          this.enterBossNeutral(BOSS.idleGapTicks[this.phase]);
+        }
+        break;
+      }
+
+      case 'grabRecover': {
+        b.stateTick++;
+        if (b.stateTick >= BOSS.grab.missRecover) {
+          this.enterBossNeutral(BOSS.idleGapTicks[this.phase]);
+        }
+        break;
+      }
+
+      case 'spinWindup': {
+        b.stateTick++;
+        if (b.stateTick >= BOSS.spin.windup) {
+          b.state = 'spin';
+          b.stateTick = 0;
+          b.hitApplied = false;
+          b.spinRecoverEmitted = false;
+          b.telegraph = null;
+          this.emit('spinActive', { who: 'boss', x: b.x, y: b.y });
+        }
+        break;
+      }
+
+      case 'spin': {
+        b.stateTick++;
+        const s = BOSS.spin;
+        if (b.stateTick >= s.activeStart && b.stateTick < s.activeEnd && !b.hitApplied) {
+          this.pendingBossStrike = 'spin';
+        }
+        if (b.stateTick >= s.activeEnd && !b.spinRecoverEmitted) {
+          b.spinRecoverEmitted = true;
+          this.emit('spinRecover', { who: 'boss' });
+        }
+        if (b.stateTick >= s.total) {
+          b.spinCooldown = s.cooldown;
+          this.enterBossNeutral(BOSS.idleGapTicks[this.phase]);
+        }
+        break;
+      }
+
+      case 'phaseShift': {
+        b.stateTick++;
+        if (b.stateTick >= BOSS.phaseShiftTicks) {
+          this.emit('phaseShiftEnd', { who: 'boss', phase: this.phase });
+          this.enterBossNeutral([14, 24]);
+        }
+        break;
+      }
+
+      case 'hit': {
+        b.stateTick++;
+        b.x = clamp(b.x + b.knockVx, ARENA.left, ARENA.right);
+        b.knockVx *= 0.84;
+        if (Math.abs(b.knockVx) < 0.04) b.knockVx = 0;
+        if (b.stateTick >= BOSS.hitTicks) {
+          this.enterBossNeutral(HITSTUN_NEUTRAL_GAP);
+        }
+        break;
+      }
+
+      case 'knockdown': {
+        b.stateTick++;
+        b.x = clamp(b.x + b.knockVx, ARENA.left, ARENA.right);
+        b.knockVx *= 0.84;
+        if (Math.abs(b.knockVx) < 0.04) b.knockVx = 0;
+        if (b.stateTick >= BOSS.knockdownTicks) {
+          b.state = 'getup';
+          b.stateTick = 0;
+          this.emit('getup', { who: 'boss' });
+        }
+        break;
+      }
+
+      case 'getup': {
+        b.stateTick++;
+        if (b.stateTick >= BOSS.getupTicks) {
+          this.enterBossNeutral(HITSTUN_NEUTRAL_GAP);
+        }
+        break;
+      }
+
+      case 'victory':
+      case 'defeat':
+        break;
+    }
+  }
+
+  private releaseThrownPlayer(): void {
+    const b = this.boss;
+    const p = this.player;
+    b.grabReleaseDone = true;
+    p.state = 'thrown';
+    p.stateTick = 0;
+    p.z = 0;
+    p.vz = 0;
+    p.knockVx = 0;
+    p.throwVx = b.facing * (BOSS.grab.knockbackSpeed / 60);
+    p.facing = b.facing === 1 ? -1 : 1;
+    p.attackResolved = true;
+    this.resetPlayerChain();
+    this.emit('grabRelease', { who: 'boss', x: b.x, y: b.y });
+  }
+
+  // ──────────────────────────────────────────────────────────────────────
+  // Strike resolution
+  // ──────────────────────────────────────────────────────────────────────
+
+  private resolveStrikes(): void {
+    const p = this.player;
+    const b = this.boss;
+
+    // A player attack whose active window has passed without a hit is a miss.
+    const active = this.playerActiveAttackMove(p);
+    if (active && !p.hitApplied && !p.attackResolved && p.stateTick >= active.end) {
+      const kind: PlayerStrikeKind =
+        p.state === 'attack' ? 'attack' : (p.state as PlayerStrikeKind);
+      this.markPlayerMiss(kind);
+    }
+
+    if (this.pendingPlayerStrike) {
+      this.resolvePlayerStrike(this.pendingPlayerStrike);
+    }
+
+    if (this.pendingBossStrike) {
+      const kind = this.pendingBossStrike;
+      const stillValid =
+        (kind === 'broadSwing' && b.state === 'broadSwing') ||
+        (kind === 'rush' && b.state === 'rushCharge') ||
+        (kind === 'spin' && b.state === 'spin') ||
+        (kind === 'grab' && b.state === 'grabWindup');
+      if (stillValid) {
+        switch (kind) {
+          case 'broadSwing':
+            this.resolveBroadSwing();
+            break;
+          case 'rush':
+            this.resolveRush();
+            break;
+          case 'spin':
+            this.resolveSpin();
+            break;
+          case 'grab':
+            this.resolveGrab();
+            break;
+        }
+      }
+    }
+
+    const playerDead = p.hp <= 0;
+    const bossDead = b.hp <= 0;
+    if (playerDead || bossDead) {
+      const outcome: DuelResult = playerDead && bossDead ? 'draw' : bossDead ? 'victory' : 'defeat';
+      this.finishDuel(outcome);
+    }
+  }
+
+  private resolvePlayerStrike(kind: PlayerStrikeKind): void {
+    const p = this.player;
+    const b = this.boss;
+    const spec = this.playerStrikeSpec(kind);
+
+    const forward = (b.x - p.x) * p.facing;
+    const dy = Math.abs(b.y - p.y);
+    if (forward < -18 || forward > spec.range || dy > spec.depth) return;
+    if (b.invulnTicks > 0) return;
+
+    const move = this.playerStrikeMoveName(kind);
+
+    // Guard blocks frontal attacks only. Dragon Burst is radial, so it is
+    // blocked only when Guan Yu is on Lü Bu's guarded side.
+    const inFrontOfGuard = (p.x - b.x) * b.facing >= -12;
+    if (b.state === 'guard' && b.guardActive && inFrontOfGuard) {
+      p.hitApplied = true;
+      p.attackResolved = true;
+      p.queuedAttack = false;
+      p.chainConfirmed = false;
+      p.chainNext = 0;
+      p.chainGrace = 0;
+      this.emit('attackBlocked', { who: 'player', move, x: b.x, y: b.y });
+      this.resetCombo('block');
+      return;
+    }
+
+    p.hitApplied = true;
+    p.kickHit = true;
+
+    const damage = Math.min(spec.damage, b.hp);
+    b.hp = Math.max(0, b.hp - spec.damage);
+    this.boss.pressureTicks = 140;
+
+    if (kind === 'attack') {
+      p.chainConfirmed = true;
+      p.chainNext = p.attackIndex < PLAYER.attacks.length - 1 ? p.attackIndex + 1 : 0;
+      if (p.chainNext === 0) p.queuedAttack = false;
+    }
+
+    this.combo++;
+    if (this.combo > this.bestCombo) this.bestCombo = this.combo;
+    this.comboTimer = PLAYER.comboIdleTicks;
+
+    if (kind === 'burst') {
+      const cost = Math.min(PLAYER.burst.selfCost, Math.max(0, p.hp - 1));
+      if (cost > 0) {
+        p.hp -= cost;
+        this.emit('burstCost', { who: 'player', amount: cost });
+      }
+    }
+
+    this.emit('hit', {
+      who: 'boss',
+      move,
+      damage,
+      heavy: spec.heavy,
+      amount: this.combo,
+      x: b.x,
+      y: b.y - 120,
     });
 
-    if (attempt.kind === 'burst' && g.hp > 0) {
-      // Dragon Burst: a landed hit costs 5 HP once and can never drop Guan Yu below 1 HP.
-      const before = g.hp;
-      g.hp = Math.max(1, g.hp - BURST_COST);
-      this.emit({ type: 'burstCost', fighter: 'guanYu', amount: before - g.hp, x: g.x, y: g.y });
-    }
-  }
+    if (b.hp > 0) this.afterBossDamage();
 
-  private knockDownLuBu(dir: 1 | -1, launchVx: number, launchVz: number): void {
-    const b = this.lb;
-    b.state = 'launched';
-    b.ticks = 0;
-    b.vz = launchVz;
-    b.kbVx = dir * launchVx;
-    b.z = 0;
-    b.move = null;
-    b.moveTicks = 0;
-    b.guardActive = false;
-    b.rushRecoverStart = 0;
-    b.rushTicks = 0;
-    b.grabConnected = false;
-    b.connectedHit = false;
-    b.idleTicks = 0;
-    this.emit({ type: 'knockdown', fighter: 'luBu', x: b.x, y: b.y });
-  }
-
-  private staggerLuBu(dir: 1 | -1, hitstun: number, push: number): void {
-    const b = this.lb;
-    // Attacks and the phase-shift stance have super armor against light hits.
-    if (b.state === 'attack' || b.state === 'phaseShift') return;
-    // Guard hit from behind or outside the active window also breaks into stagger.
-    b.state = 'hit';
-    b.ticks = 0;
-    b.hitstunTotal = Math.max(hitstun, LB_HITSTUN);
-    b.kbVx = dir * push;
-    b.guardActive = false;
-    b.move = null;
-  }
-
-  private evaluateLbAttempt(attempt: LbAttempt): LbResult {
-    const g = this.gy;
-    const b = this.lb;
-    const invuln = this.isGuanYuInvulnerable();
-    if (attempt.kind === 'broadSwing') {
-      const s = (g.x - b.x) * b.facing;
-      const inRange = s >= LB_BROAD_BACK && s <= LB_BROAD_REACH && Math.abs(g.y - b.y) <= LB_BROAD_DEPTH && g.z <= LB_BROAD_Z_MAX;
-      if (invuln || !inRange) return { result: 'miss' };
-      return {
-        result: 'hit', damage: LB_BROAD_DAMAGE, hitstun: LB_BROAD_HITSTUN, push: LB_BROAD_PUSH, heavy: true, dir: b.facing,
-      };
-    }
-    if (attempt.kind === 'rushContact') {
-      const s = (g.x - b.x) * b.moveDir;
-      const inRange = s >= LB_RUSH_CONTACT_BACK && s <= LB_RUSH_CONTACT_FRONT
-        && Math.abs(g.y - b.y) <= LB_RUSH_DEPTH && g.z <= LB_RUSH_Z_MAX;
-      if (invuln || !inRange) return { result: 'miss' };
-      return {
-        result: 'hit', damage: LB_RUSH_DAMAGE, hitstun: LB_RUSH_HITSTUN, push: LB_RUSH_PUSH, heavy: false, dir: b.moveDir,
-      };
-    }
-    if (attempt.kind === 'grab') {
-      const s = (g.x - b.x) * b.facing;
-      const inRange = s >= LB_GRAB_REACH_BACK && s <= LB_GRAB_REACH_FRONT
-        && Math.abs(g.y - b.y) <= LB_GRAB_DEPTH && g.z <= LB_GRAB_Z_MAX;
-      const grounded = g.state !== 'launched' && g.state !== 'down' && g.state !== 'getup';
-      if (invuln || !inRange || !grounded) return { result: 'miss' };
-      return { result: 'grab' };
-    }
-    // Spinning Breakaway
-    const dx = g.x - b.x;
-    const dy = g.y - b.y;
-    const within = (dx * dx) / (LB_SPIN_RADIUS_X * LB_SPIN_RADIUS_X) + (dy * dy) / (LB_SPIN_RADIUS_Y * LB_SPIN_RADIUS_Y) <= 1;
-    if (invuln || !within || g.z > LB_SPIN_Z_MAX) return { result: 'miss' };
-    const dir: 1 | -1 = dx > 0 ? 1 : dx < 0 ? -1 : b.facing;
-    return {
-      result: 'hit', damage: LB_SPIN_DAMAGE, knockDown: true, heavy: true, dir,
-      launchVx: LB_SPIN_LAUNCH_VX, launchVz: LB_SPIN_LAUNCH_VZ,
-    };
-  }
-
-  private applyLbResolution(attempt: LbAttempt, res: LbResult): void {
-    const g = this.gy;
-    const b = this.lb;
-    const moveName = attempt.kind === 'spin' ? 'spinningBreakaway'
-      : attempt.kind === 'rushContact' ? 'rollingRush'
-        : attempt.kind === 'grab' ? 'grab' : 'broadSwing';
-
-    if (attempt.kind === 'grab') {
-      const bCanHold = res.result === 'grab' && b.state !== 'launched' && b.state !== 'down'
-        && b.state !== 'getup' && b.hp > 0 && g.hp > 0;
-      if (bCanHold) {
-        g.state = 'grabbed';
-        g.ticks = 0;
-        g.z = 0;
-        g.vz = 0;
-        g.kbVx = 0;
-        g.throwDamage = 0;
-        g.attackStep = 0;
-        g.attackResolved = true;
-        g.queuedChain = false;
-        g.kickResolved = true;
-        g.rushResolved = true;
-        g.burstResolved = true;
-        g.wakeupUntil = 0;
-        g.burstProtectUntil = 0;
-        this.resetChain();
-        this.breakCombo();
-        b.grabConnected = true;
-        this.emit({ type: 'grabConnect', fighter: 'luBu', target: 'guanYu', x: g.x, y: g.y });
-      } else {
-        this.emit({ type: 'grabMiss', fighter: 'luBu', x: b.x, y: b.y });
-      }
-      return;
-    }
-
-    if (res.result === 'miss') {
-      if (attempt.kind === 'rushContact') return; // contact is tested every active tick until it lands
-      this.emit({ type: 'miss', fighter: 'luBu', move: moveName, x: b.x, y: b.y });
-      return;
-    }
-
-    const dir: 1 | -1 = res.dir ?? b.facing;
-    const damage = res.damage ?? 0;
-    if (attempt.kind === 'rushContact') b.connectedHit = true;
-    g.hp = Math.max(0, g.hp - damage);
-    g.hitsTaken++;
-    b.hitsLanded++;
-    this.breakCombo();
-    this.resetChain();
-    g.attackStep = 0;
-    g.attackResolved = true;
-    g.queuedChain = false;
-    g.kickResolved = true;
-    g.rushResolved = true;
-    g.burstResolved = true;
-    g.throwDamage = 0;
-
-    if (res.knockDown) {
-      g.state = 'launched';
-      g.ticks = 0;
-      g.vz = res.launchVz ?? 200;
-      g.kbVx = dir * (res.launchVx ?? 250);
-      this.emit({
-        type: 'hit', fighter: 'luBu', target: 'guanYu', move: moveName, amount: damage, blocked: false, heavy: true,
-        x: g.x + dir * 14, y: g.y - 58,
-      });
-      this.emit({ type: 'knockdown', fighter: 'guanYu', x: g.x, y: g.y });
-    } else {
-      g.state = 'hit';
-      g.ticks = 0;
-      g.hitstunTotal = res.hitstun ?? 16;
-      g.kbVx = dir * (res.push ?? 120);
-      g.z = 0;
-      g.vz = 0;
-      this.emit({
-        type: 'hit', fighter: 'luBu', target: 'guanYu', move: moveName, amount: damage, blocked: false,
-        heavy: res.heavy === true, x: g.x + dir * 14, y: g.y - 58,
-      });
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // End of tick
-  // -------------------------------------------------------------------------
-
-  private postTick(): void {
-    const g = this.gy;
-    const b = this.lb;
-    if (g.hp <= 0 || b.hp <= 0) {
-      const gyDead = g.hp <= 0;
-      const lbDead = b.hp <= 0;
-      const winner: Winner = gyDead && lbDead ? 'draw' : lbDead ? 'guanYu' : 'luBu';
-      this.winner = winner;
-      this.phase = 'ended';
-      b.move = null;
-      b.moveTicks = 0;
+    if (b.hp > 0 && spec.heavy) {
+      this.knockdownBoss(p.facing, spec.knockback);
+    } else if (b.hp > 0 && (b.state === 'idle' || b.state === 'walk' || b.state === 'hit')) {
+      b.state = 'hit';
+      b.stateTick = 0;
+      b.telegraph = null;
+      b.lockedMove = null;
       b.guardActive = false;
-      b.pendingPhaseShift = false;
-      b.kbVx = 0;
-      b.vz = 0;
-      this.gyAttempt = null;
-      this.lbAttempt = null;
-      if (winner === 'guanYu') { g.state = 'victory'; b.state = 'defeat'; }
-      else if (winner === 'luBu') { g.state = 'defeat'; b.state = 'victory'; }
-      else { g.state = 'defeat'; b.state = 'defeat'; }
-      this.now++;
-      this.elapsedTicks = this.now;
-      this.emit({
-        type: 'ko', winner, x: (g.x + b.x) / 2, y: Math.min(g.y, b.y),
-      });
-      return;
+      b.knockVx = p.facing * (spec.knockback / 60) * 0.55;
+      b.hitApplied = false;
+      b.grabLanded = false;
     }
-    this.now++;
-    this.elapsedTicks = this.now;
-    if (this.combo > 0 && this.now > this.comboTimerUntil) this.combo = 0;
   }
-}
 
-/** Convenience helper for tests and UI: list of states that can be interrupted by a new input. */
-export function isGuanYuActionable(state: GuanYuState): boolean {
-  return state === 'idle' || state === 'walk';
+  private afterBossDamage(): void {
+    const b = this.boss;
+    if (b.hp <= 0) return;
+    const ratio = b.hp / MAX_HP.boss;
+    const newPhase: 1 | 2 | 3 = ratio > 0.6 ? 1 : ratio > 0.3 ? 2 : 3;
+    if (newPhase <= this.phase) return;
+    for (let next = this.phase + 1; next <= newPhase; next++) {
+      this.thresholdsHit[next - 2] = true;
+      b.pendingPhaseShifts++;
+      this.emit('phaseChange', { who: 'boss', phase: next, amount: ratio });
+    }
+    this.phase = newPhase;
+  }
+
+  private knockdownBoss(direction: Facing, knockback: number): void {
+    const b = this.boss;
+    b.state = 'knockdown';
+    b.stateTick = 0;
+    b.invulnTicks = BOSS.knockdownTicks + BOSS.getupTicks + BOSS.wakeExtraTicks;
+    b.wakeProtected = true;
+    b.guardActive = false;
+    b.telegraph = null;
+    b.lockedMove = null;
+    b.hitApplied = false;
+    b.grabLanded = false;
+    b.rushEndPending = false;
+    b.knockVx = direction * (knockback / 60) * 0.72;
+    this.emit('knockdown', { who: 'boss', x: b.x, y: b.y });
+  }
+
+  private damagePlayer(
+    amount: number,
+    direction: Facing,
+    knockback: number,
+    knockdown: boolean,
+    move: string,
+  ): void {
+    const p = this.player;
+    this.resetCombo('player-hit');
+    this.resetPlayerChain();
+    p.attackResolved = true;
+    p.queuedAttack = false;
+    p.hitApplied = false;
+    p.kickHit = false;
+
+    const dealt = Math.min(amount, p.hp);
+    p.hp = Math.max(0, p.hp - amount);
+    this.emit('hit', {
+      who: 'player',
+      move,
+      damage: dealt,
+      heavy: knockdown,
+      x: p.x,
+      y: p.y - 110,
+    });
+
+    p.z = 0;
+    p.vz = 0;
+    p.knockVx = direction * (knockback / 60);
+
+    if (knockdown) {
+      p.state = 'knockdown';
+      p.stateTick = 0;
+      p.downedByThrow = false;
+      p.invulnTicks = PLAYER.knockdownTicks + PLAYER.getupTicks + PLAYER.wakeExtraTicks;
+      p.wakeProtected = true;
+      p.knockVx *= 0.8;
+      this.emit('knockdown', { who: 'player', move });
+    } else {
+      p.state = 'hit';
+      p.stateTick = 0;
+    }
+  }
+
+  private resolveBroadSwing(): void {
+    const b = this.boss;
+    const p = this.player;
+    const spec = BOSS.broadSwing;
+    if (p.invulnTicks > 0 || this.playerUnhittable()) return;
+    const forward = (p.x - b.x) * b.facing;
+    const dy = Math.abs(p.y - b.y);
+    if (forward < -10 || forward > spec.range || dy > spec.depth || p.z > spec.height) return;
+    b.hitApplied = true;
+    this.damagePlayer(spec.damage, b.facing, spec.knockback, false, 'broadSwing');
+  }
+
+  private resolveRush(): void {
+    const b = this.boss;
+    const p = this.player;
+    const spec = BOSS.rush;
+    if (b.hitApplied) return;
+    if (p.invulnTicks > 0 || this.playerUnhittable()) return;
+    const rel = (p.x - b.x) * b.rushDir;
+    const dy = Math.abs(p.y - b.rushLaneY);
+    if (rel < -spec.hitReachBack || rel > spec.hitReachFront || dy > spec.depth || p.z > spec.height) return;
+    b.hitApplied = true;
+    b.rushStopAfter = spec.stopAfterHitTicks;
+    this.damagePlayer(spec.damage, b.rushDir, spec.knockback, false, 'rush');
+  }
+
+  private resolveSpin(): void {
+    const b = this.boss;
+    const p = this.player;
+    const spec = BOSS.spin;
+    if (b.hitApplied) return;
+    if (p.invulnTicks > 0 || this.playerUnhittable()) return;
+    const dx = p.x - b.x;
+    const dy = p.y - b.y;
+    const inside = (dx * dx) / (spec.radiusX * spec.radiusX) + (dy * dy) / (spec.radiusY * spec.radiusY) <= 1;
+    if (!inside || p.z > spec.height) return;
+    b.hitApplied = true;
+    this.damagePlayer(spec.damage, signOr(dx, b.facing), spec.knockback, true, 'spin');
+  }
+
+  private resolveGrab(): void {
+    const b = this.boss;
+    const p = this.player;
+    const spec = BOSS.grab;
+    const valid = this.playerCanBeGrabbed();
+    const forward = (p.x - b.x) * b.facing;
+    const dy = Math.abs(p.y - b.y);
+    if (valid && forward >= -4 && forward <= spec.range && dy <= spec.depth) {
+      b.grabLanded = true;
+      b.state = 'grabHold';
+      b.stateTick = 0;
+      b.telegraph = null;
+      b.lockedMove = 'grab';
+      b.hitApplied = false;
+      b.grabCooldown = Math.max(b.grabCooldown, 50);
+
+      this.resetCombo('grabbed');
+      this.resetPlayerChain();
+      p.state = 'grabbed';
+      p.stateTick = 0;
+      p.z = 0;
+      p.vz = 0;
+      p.knockVx = 0;
+      p.throwVx = 0;
+      p.invulnTicks = 0;
+      p.wakeProtected = false;
+      p.attackResolved = true;
+      p.hitApplied = false;
+      p.x = clamp(b.x + b.facing * 68, ARENA.left, ARENA.right);
+      p.y = b.y;
+      this.emit('grabConnect', { who: 'boss', x: b.x, y: b.y });
+    } else {
+      if (b.state === 'grabWindup') {
+        b.state = 'grabRecover';
+        b.stateTick = 0;
+        b.telegraph = null;
+        b.lockedMove = null;
+        b.grabCooldown = Math.max(b.grabCooldown, 55);
+        this.emit('grabMiss', { who: 'boss', x: b.x, y: b.y });
+      }
+    }
+  }
+
+  private playerUnhittable(): boolean {
+    const s = this.player.state;
+    return s === 'knockdown' || s === 'getup' || s === 'grabbed' || s === 'thrown' || s === 'defeat' || s === 'victory';
+  }
+
+  // ──────────────────────────────────────────────────────────────────────
+  // End of duel
+  // ──────────────────────────────────────────────────────────────────────
+
+  private finishDuel(outcome: Exclude<DuelResult, null>): void {
+    if (this.result) return;
+    const p = this.player;
+    const b = this.boss;
+    this.result = outcome;
+    this.winner = outcome === 'victory' ? 'player' : outcome === 'defeat' ? 'boss' : null;
+    this.resultDelayTicks = 0;
+    this.pendingPlayerStrike = null;
+    this.pendingBossStrike = null;
+    this.comboTimer = 0;
+
+    const playerDead = p.hp <= 0;
+    const bossDead = b.hp <= 0;
+
+    // Freeze every attack and clear combat flags.
+    this.resetPlayerChain();
+    p.knockVx = 0;
+    p.throwVx = 0;
+    p.z = 0;
+    p.vz = 0;
+    p.invulnTicks = 0;
+    p.wakeProtected = false;
+    p.downedByThrow = false;
+    if (playerDead) {
+      p.state = 'defeat';
+      p.stateTick = 0;
+    } else {
+      p.state = 'idle';
+      p.stateTick = 0;
+      if (b.x !== p.x) p.facing = b.x > p.x ? 1 : -1;
+    }
+
+    b.guardActive = false;
+    b.telegraph = null;
+    b.lockedMove = null;
+    b.pendingPhaseShifts = 0;
+    b.knockVx = 0;
+    b.rushEndPending = false;
+    b.hitApplied = false;
+    b.grabLanded = false;
+    b.invulnTicks = 0;
+    b.wakeProtected = false;
+    if (bossDead) {
+      b.state = 'defeat';
+      b.stateTick = 0;
+    } else {
+      b.state = 'idle';
+      b.stateTick = 0;
+      if (p.x !== b.x) b.facing = p.x > b.x ? 1 : -1;
+    }
+
+    if (playerDead) this.emit('ko', { who: 'player' });
+    if (bossDead) this.emit('ko', { who: 'boss' });
+    this.emit('result', { detail: outcome, phase: this.phase });
+  }
 }

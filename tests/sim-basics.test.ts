@@ -1,226 +1,243 @@
 import { describe, expect, it } from 'vitest';
-import { DuelSimulation } from '../src/game/sim/DuelSimulation';
 import {
-  ARENA, BURST_TOTAL, CHAIN_GRACE_TICKS, GUANYU_MAX_HP, LUBU_MAX_HP, START_POS, WAKEUP_TICKS,
+  ARENA,
+  BOSS,
+  MAX_HP,
+  PLAYER,
+  START_POS,
+  TICK_MS,
 } from '../src/game/constants';
-import { GUANYU_ATTACKS } from '../src/game/sim/moves';
-import { Harness, intent } from './helpers';
+import { cmd, makeSim, ofType, place, playerHits, run, startBossMove } from './helpers';
 
-describe('duel opening state', () => {
-  it('opens ready with Guan Yu on the left, Lü Bu on the right, just outside attack range', () => {
-    const sim = new DuelSimulation(1);
-    expect(sim.phase).toBe('ready');
-    expect(sim.gy.state).toBe('idle');
-    expect(sim.lb.state).toBe('idle');
-    expect(sim.gy.x).toBeLessThan(sim.lb.x);
-    expect(sim.gy.y).toBe(sim.lb.y);
-    expect(sim.gy.hp).toBe(GUANYU_MAX_HP);
-    expect(sim.lb.hp).toBe(LUBU_MAX_HP);
-    expect(sim.lb.phase).toBe(1);
-    expect(sim.elapsedTicks).toBe(0);
-    expect(sim.combo).toBe(0);
-    const gap = sim.lb.x - sim.gy.x;
-    // outside both Guan Yu's longest chain reach and Lü Bu's Broad Swing reach
-    expect(gap).toBeGreaterThan(GUANYU_ATTACKS[4].reach + 20);
-    expect(gap).toBeGreaterThan(190 + 20);
-    expect(sim.gy.x).toBe(START_POS.guanYu.x);
-    expect(sim.lb.x).toBe(START_POS.luBu.x);
+describe('opening state and reset', () => {
+  it('opens with Guan Yu left, Lü Bu right, just outside attack range, at full health', () => {
+    const sim = makeSim(11);
+    expect(sim.player.x).toBe(START_POS.player.x);
+    expect(sim.boss.x).toBe(START_POS.boss.x);
+    expect(sim.player.x).toBeLessThan(sim.boss.x);
+    expect(sim.player.facing).toBe(1);
+    expect(sim.boss.facing).toBe(-1);
+    const gap = sim.boss.x - sim.player.x;
+    expect(gap).toBeGreaterThan(PLAYER.attacks[3].range);
+    expect(gap).toBeGreaterThan(BOSS.broadSwing.range);
+    expect(sim.player.hp).toBe(MAX_HP.player);
+    expect(sim.boss.hp).toBe(MAX_HP.boss);
+    expect(sim.result).toBeNull();
+    expect(sim.tickCount).toBe(0);
+    expect(sim.elapsedMs).toBe(0);
+    expect(sim.phase).toBe(1);
+    const view = sim.view();
+    expect(view.player.state).toBe('idle');
+    expect(view.boss.state).toBe('idle');
+    expect(view.combo).toBe(0);
+    expect(view.bestCombo).toBe(0);
   });
 
-  it('does not advance while ready and begins on start()', () => {
-    const sim = new DuelSimulation(1);
-    const events = sim.tick(intent({ moveX: 1 }));
-    expect(events).toEqual([]);
-    expect(sim.gy.x).toBe(START_POS.guanYu.x);
-    expect(sim.elapsedTicks).toBe(0);
-    expect(sim.start()).toBe(true);
-    expect(sim.start()).toBe(false);
-    sim.tick(intent());
-    expect(sim.elapsedTicks).toBe(1);
-    expect(sim.phase).toBe('fighting');
-  });
-
-  it('resets every piece of combat state on reset()', () => {
-    const sim = new DuelSimulation(99);
-    sim.start();
-    sim.gy.x = 300; sim.gy.y = 620; sim.gy.hp = 12; sim.gy.facing = -1; sim.gy.state = 'hit'; sim.gy.ticks = 5;
-    sim.lb.x = 500; sim.lb.hp = 20; sim.lb.phase = 3; sim.lb.thresholds[60] = true; sim.lb.thresholds[30] = true;
-    sim.lb.history = ['grab', 'grab']; sim.lb.state = 'down'; sim.combo = 7; sim.bestCombo = 9; sim.now = 500;
-    sim.elapsedTicks = 500; sim.winner = 'draw';
-    sim.combo = 4;
-    sim.reset('fighting', 99);
-    expect(sim.phase).toBe('fighting');
-    expect(sim.now).toBe(0);
-    expect(sim.elapsedTicks).toBe(0);
-    expect(sim.winner).toBeNull();
+  it('reset() restores a completely fresh duel', () => {
+    const sim = makeSim(11);
+    sim.freezeBossAi(true);
+    place(sim, 500, 600, 660, 600);
+    sim.boss.hp = 50;
+    sim.combo = 7;
+    sim.bestCombo = 7;
+    run(sim, 120, { attack: true });
+    sim.reset(99);
+    expect(sim.tickCount).toBe(0);
+    expect(sim.elapsedMs).toBe(0);
+    expect(sim.player.hp).toBe(MAX_HP.player);
+    expect(sim.boss.hp).toBe(MAX_HP.boss);
+    expect(sim.player.x).toBe(START_POS.player.x);
+    expect(sim.boss.x).toBe(START_POS.boss.x);
+    expect(sim.player.state).toBe('idle');
+    expect(sim.boss.state).toBe('idle');
     expect(sim.combo).toBe(0);
     expect(sim.bestCombo).toBe(0);
-    expect(sim.gy.hp).toBe(GUANYU_MAX_HP);
-    expect(sim.gy.x).toBe(START_POS.guanYu.x);
-    expect(sim.gy.y).toBe(START_POS.guanYu.y);
-    expect(sim.gy.facing).toBe(1);
-    expect(sim.gy.state).toBe('idle');
-    expect(sim.gy.ticks).toBe(0);
-    expect(sim.gy.z).toBe(0);
-    expect(sim.lb.hp).toBe(LUBU_MAX_HP);
-    expect(sim.lb.x).toBe(START_POS.luBu.x);
-    expect(sim.lb.facing).toBe(-1);
-    expect(sim.lb.phase).toBe(1);
-    expect(sim.lb.thresholds).toEqual({ 60: false, 30: false });
-    expect(sim.lb.history).toEqual([]);
-    expect(sim.lb.state).toBe('idle');
+    expect(sim.phase).toBe(1);
+    expect(sim.thresholdsHit).toEqual([false, false]);
+    expect(sim.result).toBeNull();
+    expect(sim.drainEvents()).toEqual([]);
+  });
+
+  it('elapsed time advances at exactly 60 Hz', () => {
+    const sim = makeSim(2);
+    sim.freezeBossAi(true);
+    run(sim, 60);
+    expect(sim.tickCount).toBe(60);
+    expect(sim.elapsedMs).toBeCloseTo(1000, 5);
+    expect(60 * TICK_MS).toBeCloseTo(1000, 5);
   });
 });
 
-describe('Guan Yu movement', () => {
-  it('moves horizontally and in depth, with horizontal movement setting facing', () => {
-    const sim = new DuelSimulation(5);
-    sim.start();
-    sim.lb.x = 1000; sim.lb.y = 515; sim.lb.idleTicks = 1_000_000;
-    const x0 = sim.gy.x, y0 = sim.gy.y;
-    for (let i = 0; i < 30; i++) sim.tick(intent({ moveX: 1 }));
-    expect(sim.gy.x).toBeGreaterThan(x0 + 90);
-    expect(sim.gy.facing).toBe(1);
-    expect(sim.gy.state).toBe('walk');
-    for (let i = 0; i < 30; i++) sim.tick(intent({ moveX: -1, moveY: -1 }));
-    expect(sim.gy.facing).toBe(-1);
-    expect(sim.gy.y).toBeLessThan(y0 - 45);
-    expect(sim.gy.state).toBe('walk');
-    sim.tick(intent());
-    expect(sim.gy.state).toBe('idle');
+describe('movement, facing and ground depth', () => {
+  it('moves horizontally and in depth and horizontal movement sets facing', () => {
+    const sim = makeSim(3);
+    sim.freezeBossAi(true);
+    place(sim, 400, 590, 1000, 590);
+    run(sim, 30, { moveX: 1 });
+    expect(sim.player.x).toBeCloseTo(400 + (PLAYER.walkSpeedX * 30) / 60, 5);
+    expect(sim.player.facing).toBe(1);
+    expect(sim.player.state).toBe('walk');
+
+    const xBefore = sim.player.x;
+    run(sim, 20, { moveX: -1 });
+    expect(sim.player.x).toBeCloseTo(xBefore - (PLAYER.walkSpeedX * 20) / 60, 5);
+    expect(sim.player.facing).toBe(-1);
+
+    const yBefore = sim.player.y;
+    run(sim, 20, { moveY: -1 });
+    expect(sim.player.y).toBeCloseTo(yBefore - (PLAYER.walkSpeedY * 20) / 60, 5);
+    expect(sim.player.facing).toBe(-1); // depth movement does not change facing
+    run(sim, 20, { moveY: 1 });
+    expect(sim.player.y).toBeCloseTo(yBefore, 5);
   });
 
-  it('clamps movement to the arena rectangle', () => {
-    const h = new Harness(5);
-    h.place(466, 558, 1000, 502);
-    for (let i = 0; i < 400; i++) h.step({ moveX: 1, moveY: 1 });
-    expect(h.gy.x).toBe(ARENA.xMax);
-    expect(h.gy.y).toBe(ARENA.depthMax);
-    for (let i = 0; i < 800; i++) h.step({ moveX: -1, moveY: -1 });
-    expect(h.gy.x).toBe(ARENA.xMin);
-    expect(h.gy.y).toBe(ARENA.depthMin);
+  it('clamps both fighters inside the arena bounds', () => {
+    const sim = makeSim(4);
+    sim.freezeBossAi(true);
+    place(sim, 200, 560, 1000, 600);
+    run(sim, 200, { moveX: -1, moveY: -1 });
+    expect(sim.player.x).toBe(ARENA.left);
+    expect(sim.player.y).toBe(ARENA.depthMin);
+    run(sim, 400, { moveX: 1 });
+    run(sim, 200, { moveY: 1 });
+    expect(sim.player.x).toBe(ARENA.right);
+    expect(sim.player.y).toBe(ARENA.depthMax);
   });
 
-  it('keeps ground depth and jump height separate', () => {
-    const h = new Harness(5);
-    h.place(700, 510, 1000, 560);
-    h.step({ jump: true });
-    let maxZ = 0;
-    let maxDepthMove = 0;
-    const y0 = h.gy.y;
-    for (let i = 0; i < 22; i++) {
-      h.step({ moveY: 1 });
-      maxZ = Math.max(maxZ, h.gy.z);
-      maxDepthMove = Math.max(maxDepthMove, Math.abs(h.gy.y - y0));
+  it('checks ground depth separately from horizontal range', () => {
+    const sim = makeSim(5);
+    sim.freezeBossAi(true);
+    // 160 px horizontally (inside attack 1 reach) but 70 px apart in depth.
+    place(sim, 400, 540, 560, 610);
+    let events = run(sim, 26, { attack: true });
+    expect(playerHits(events)).toHaveLength(0);
+    expect(sim.boss.hp).toBe(MAX_HP.boss);
+
+    sim.reset(5);
+    sim.freezeBossAi(true);
+    place(sim, 400, 560, 560, 600);
+    events = run(sim, 26, { attack: true });
+    expect(playerHits(events)).toHaveLength(1);
+    expect(sim.boss.hp).toBe(MAX_HP.boss - 6);
+  });
+
+  it('checks jump height separately from horizontal range', () => {
+    const sim = makeSim(6);
+    sim.freezeBossAi(true);
+    place(sim, 400, 590, 620, 590); // 220 px away: out of reach even at ground level
+    run(sim, 2, { jump: true });
+    // Move right in the air toward Lü Bu while jumping; attack reach is 184 max on attack 1.
+    let events: ReturnType<typeof run> = [];
+    for (let i = 0; i < 12; i++) {
+      events = events.concat(run(sim, 1, { moveX: 1 }));
     }
-    expect(h.gy.z).toBeGreaterThan(40);
-    for (let i = 0; i < 60; i++) {
-      h.step({});
-      maxZ = Math.max(maxZ, h.gy.z);
-    }
-    expect(maxZ).toBeGreaterThan(80);
-    expect(maxZ).toBeLessThan(110);
-    expect(maxDepthMove).toBeGreaterThan(40);
-    expect(h.gy.z).toBe(0);
-    expect(h.gy.state).toBe('idle');
+    expect(sim.player.z).toBeGreaterThan(40);
+    const zBeforeAttack = sim.player.z;
+    events = events.concat(run(sim, 30, { attack: true }));
+    expect(zBeforeAttack).toBeGreaterThan(40);
+    // No ground attack should have been started while airborne: J triggers a jump kick only.
+    expect(ofType(events, 'attackStart')).toHaveLength(0);
+    expect(ofType(events, 'jumpKickStart')).toHaveLength(1);
   });
 });
 
-describe('duel end conditions', () => {
-  it('ends in victory when Lü Bu reaches 0 HP and stops all attacks', () => {
-    const h = new Harness(11);
-    h.place(560, 560, 690, 560);
-    h.lb.hp = 5;
-    h.step({ attack: true });
-    const events = h.stepN(10);
-    expect(h.sim.phase).toBe('ended');
-    expect(h.sim.winner).toBe('guanYu');
-    expect(h.lb.hp).toBe(0);
-    expect(h.gy.state).toBe('victory');
-    expect(h.lb.state).toBe('defeat');
-    const ko = events.find((e) => e.type === 'ko');
-    expect(ko?.winner).toBe('guanYu');
-    expect(h.gy.state).toBe('victory');
-    // further ticks are inert
-    const elapsed = h.sim.elapsedTicks;
-    expect(h.stepN(20)).toEqual([]);
-    expect(h.sim.elapsedTicks).toBe(elapsed);
+describe('duel end states', () => {
+  it('ends in victory when Lü Bu reaches 0 HP and ignores further attacks', () => {
+    const sim = makeSim(7);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 660, 590);
+    sim.boss.hp = 6;
+    const events = run(sim, 26, { attack: true });
+    const hit = playerHits(events)[0];
+    expect(hit).toBeDefined();
+    expect(hit.tick).toBe(20);
+    expect(hit.damage).toBe(6);
+    expect(sim.boss.hp).toBe(0);
+    expect(sim.result).toBe('victory');
+    expect(sim.winner).toBe('player');
+    expect(sim.boss.state).toBe('defeat');
+    expect(sim.tickCount).toBe(21); // the KO tick is counted, then time freezes
+    const elapsedAtEnd = sim.elapsedMs;
+
+    const after = run(sim, 120, { attack: true, burst: true, moveX: 1 });
+    expect(sim.elapsedMs).toBe(elapsedAtEnd);
+    expect(sim.tickCount).toBe(21);
+    expect(sim.result).toBe('victory');
+    expect(playerHits(after)).toHaveLength(0);
+    expect(events.concat(after).some((e) => e.type === 'result' && e.detail === 'victory')).toBe(true);
+    expect(after.concat(events).filter((e) => e.type === 'victoryPose')).toHaveLength(1);
+    expect(sim.player.state).toBe('victory');
+    expect(sim.player.hp).toBe(MAX_HP.player);
   });
 
-  it('ends in defeat when Guan Yu reaches 0 HP', () => {
-    const h = new Harness(12);
-    h.place(560, 560, 700, 560, false);
-    h.gy.hp = 1;
-    h.lb.x = 700; h.lb.y = 560; h.lb.state = 'idle'; h.lb.idleTicks = 0;
-    h.stepN(1); // Lü Bu selects and starts a move immediately
-    // force a broad swing in range
-    h.lb.state = 'idle'; h.lb.move = null; h.lb.history = []; h.lb.idleTicks = 1_000_000;
-    h.sim.debugStartLuBuMove('broadSwing');
-    h.stepN(45);
-    expect(h.sim.phase).toBe('ended');
-    expect(h.sim.winner).toBe('luBu');
-    expect(h.gy.hp).toBe(0);
-    expect(h.gy.state).toBe('defeat');
-    expect(h.lb.state).toBe('victory');
+  it('ends in defeat when Guan Yu reaches 0 HP; Lü Bu stops attacking', () => {
+    const sim = makeSim(8);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 640, 590);
+    sim.player.hp = 10;
+    startBossMove(sim, 'broadSwing');
+    const events = run(sim, 50);
+    const hits = events.filter((e) => e.type === 'hit' && e.who === 'player');
+    expect(hits).toHaveLength(1);
+    expect(hits[0].damage).toBe(10);
+    expect(hits[0].tick).toBe(39); // 40th step after the warning began
+    expect(sim.player.hp).toBe(0);
+    expect(sim.result).toBe('defeat');
+    expect(sim.winner).toBe('boss');
+    expect(sim.player.state).toBe('defeat');
+    const after = run(sim, 90);
+    expect(playerHits(after)).toHaveLength(0);
+    expect(sim.boss.state).toBe('victory');
+    expect(sim.player.state).toBe('defeat');
   });
 
-  it('ends in a draw on a simultaneous knockout', () => {
-    const h = new Harness(13);
-    h.place(560, 560, 700, 560, false);
-    h.gy.hp = 10;
-    h.lb.hp = 5;
-    // Place Lü Bu directly in phase 3 (thresholds already crossed) so the low HP
-    // does not trigger a phase-shift stance on the first tick.
-    h.lb.phase = 3;
-    h.lb.thresholds[60] = true;
-    h.lb.thresholds[30] = true;
-    // Lü Bu starts Broad Swing; schedule Guan Yu's attack so attack1 (hit tick 6)
-    // lands on the exact tick Broad Swing connects (move tick 42).
-    h.sim.debugStartLuBuMove('broadSwing');
-    // Broad Swing started on move tick 0 before the first tick; its hit lands on the 43rd tick from now.
-    // Attack1 hits 8 ticks after it is pressed (start tick + 7).
-    const moveTicksBefore = h.lb.moveTicks;
-    expect(moveTicksBefore).toBe(0);
-    const stepsBeforeSwingHit = 42 - moveTicksBefore + 1; // tick on which LB moveTicks === 42
-    const attackPressAt = stepsBeforeSwingHit - 7; // pressing attack1 on step N hits on step N+7
-    let hpDrops: string[] = [];
-    for (let step = 1; step <= stepsBeforeSwingHit + 2; step++) {
-      const press = step === attackPressAt ? { attack: true } : {};
-      h.step(press);
-      if (h.gy.hp <= 0 || h.lb.hp <= 0) hpDrops.push(`step ${step}: gy=${h.gy.hp} lb=${h.lb.hp}`);
-    }
-    expect(hpDrops.length).toBeGreaterThan(0);
-    expect(h.sim.phase).toBe('ended');
-    expect(h.sim.winner).toBe('draw');
-    expect(h.gy.hp).toBe(0);
-    expect(h.lb.hp).toBe(0);
-    expect(h.gy.state).toBe('defeat');
-    expect(h.lb.state).toBe('defeat');
-    expect(h.log.filter((e) => e.type === 'ko').at(-1)?.winner).toBe('draw');
+  it('a same-tick double knockout is a draw', () => {
+    const sim = makeSim(9);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590); // 150 px apart, inside both reach windows
+    sim.boss.hp = 6;
+    sim.player.hp = 5;
+    startBossMove(sim, 'broadSwing');
+    // Broad Swing contact is boss stateTick 40. Attack 1 contact is stateTick 20.
+    run(sim, 19);
+    expect(sim.boss.state).toBe('broadSwing');
+    expect(sim.boss.stateTick).toBe(19);
+    let events = run(sim, 1, { attack: true });
+    expect(sim.player.state).toBe('attack');
+    expect(sim.player.stateTick).toBe(0);
+    events = events.concat(run(sim, 20));
+    const hits = events.filter((e) => e.type === 'hit');
+    expect(hits.some((h) => h.who === 'boss')).toBe(true);
+    expect(hits.some((h) => h.who === 'player')).toBe(true);
+    expect(hits.find((h) => h.who === 'boss')!.tick).toBe(hits.find((h) => h.who === 'player')!.tick);
+    expect(sim.player.hp).toBe(0);
+    expect(sim.boss.hp).toBe(0);
+    expect(sim.result).toBe('draw');
+    expect(sim.winner).toBeNull();
+    expect(sim.player.state).toBe('defeat');
+    expect(sim.boss.state).toBe('defeat');
+    const after = run(sim, 60);
+    expect(after.filter((e) => e.type === 'victoryPose')).toHaveLength(0);
+    expect(sim.player.state).toBe('defeat');
+    expect(sim.boss.state).toBe('defeat');
+  });
+
+  it('combo expires after three seconds without a hit', () => {
+    const sim = makeSim(10);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 660, 590);
+    // One J press only (no queued follow-up).
+    let events = run(sim, 1, { attack: true });
+    events = events.concat(run(sim, 21));
+    expect(playerHits(events)).toHaveLength(1);
+    expect(sim.combo).toBe(1);
+    expect(sim.bestCombo).toBe(1);
+    events = run(sim, PLAYER.comboIdleTicks + 5);
+    expect(sim.combo).toBe(0);
+    expect(sim.bestCombo).toBe(1);
+    expect(ofType(events, 'comboExpire').length).toBeGreaterThanOrEqual(1);
   });
 });
 
-describe('combo counter', () => {
-  it('counts confirmed hits, resets after a miss and expires after the timeout', () => {
-    const h = new Harness(21);
-    h.place(580, 560, 700, 560);
-    h.step({ attack: true });
-    h.stepN(8);
-    expect(h.sim.combo).toBe(1);
-    expect(h.sim.bestCombo).toBe(1);
-    // let combo expire (hit landed on step 8 -> 180 tick timeout)
-    h.stepN(185);
-    expect(h.sim.combo).toBe(0);
-    expect(h.sim.bestCombo).toBe(1);
-  });
-});
-
-// keep constant referenced so changing BURST_TOTAL / WAKEUP_TICKS shows up in failures
-describe('constant sanity', () => {
-  it('documents core timings', () => {
-    expect(BURST_TOTAL).toBe(46);
-    expect(WAKEUP_TICKS).toBe(36);
-    expect(CHAIN_GRACE_TICKS).toBe(12);
-    expect(GUANYU_ATTACKS[4].knockDown).toBe(true);
-  });
-});
+// Keep helper imports referenced for future additions.
+void cmd;

@@ -1,506 +1,903 @@
-/**
- * DuelScene — Phaser rendering layer: arena background, grounded fighters,
- * depth sorting, combat telegraphs, dust/sparks/floating numbers and camera
- * feedback.  It advances the app's fixed-step loop once per rendered frame.
- */
 import Phaser from 'phaser';
-import type { DuelApp } from '../app';
-import { ARENA, MS_PER_TICK, VIEW_H, VIEW_W } from '../constants';
-import { ANIM_DATA, lookupFrame, selectAnim, type FighterAnimData } from '../render/animTypes';
-import type { SimEvent } from '../sim/types';
+import manifestJson from '../generated/animations.json';
+import {
+  frameIndexAt,
+  type AnimationManifest,
+  type FighterManifest,
+  type ManifestClip,
+} from '../animTypes';
+import type { GameApp } from '../app';
+import { BOSS } from '../constants';
+import type { DuelEvent, DuelView, FighterView } from '../sim/types';
 
-const DEPTH_SCALE_MIN = 0.82;
-const DEPTH_SCALE_MAX = 0.94;
-const SERIF = '"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif';
-
-interface FighterView {
-  who: 'guanYu' | 'luBu';
-  data: FighterAnimData;
-  nativeFacing: 1 | -1;
-  sprite: Phaser.GameObjects.Image;
-  shadow: Phaser.GameObjects.Image;
-  frameKey: string;
-  animKey: string;
-  frameIndex: number;
-  flashUntil: number;
-}
+const MANIFEST = manifestJson as unknown as AnimationManifest;
+const CANVAS_W = 1280;
 
 interface Mote {
   img: Phaser.GameObjects.Image;
-  baseX: number;
-  baseY: number;
-  ampX: number;
-  ampY: number;
-  speed: number;
+  x: number;
+  y: number;
   phase: number;
+  speed: number;
+  baseAlpha: number;
 }
 
-const assetUrl = (rel: string): string => new URL(rel, document.baseURI).toString();
-const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+interface Puff {
+  img: Phaser.GameObjects.Image;
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  fromScale: number;
+  toScale: number;
+  alpha: number;
+}
 
+interface Spark {
+  img: Phaser.GameObjects.Image;
+  vx: number;
+  vy: number;
+  gravity: number;
+  age: number;
+  life: number;
+  scale: number;
+}
+
+interface RingFx {
+  img: Phaser.GameObjects.Image;
+  age: number;
+  life: number;
+  fromScale: number;
+  toScale: number;
+  alpha: number;
+}
+
+interface FloatingText {
+  obj: Phaser.GameObjects.Text;
+  age: number;
+  life: number;
+  vy: number;
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+function rand(lo: number, hi: number): number {
+  return lo + Math.random() * (hi - lo);
+}
+
+/**
+ * Phaser scene: draws the arena actors on the transparent canvas, pressure
+ * telegraphs, shadows, dust/spark effects and drifting motes. Everything is
+ * driven by the simulation tick state, not by Phaser's own animation clocks,
+ * so contact poses align with combat ticks even when rendering is slow.
+ */
 export class DuelScene extends Phaser.Scene {
-  private readonly app: DuelApp;
-  private views!: { guanYu: FighterView; luBu: FighterView };
-  private clockTicks = 0;
-  private teleGfx!: Phaser.GameObjects.Graphics;
-  private teleLabel!: Phaser.GameObjects.Text;
-  private motes: Mote[] = [];
-  private created = false;
-  private lastWallMs = 0;
+  private readonly host: GameApp;
 
-  constructor(app: DuelApp) {
+  private playerSprite!: Phaser.GameObjects.Sprite;
+  private bossSprite!: Phaser.GameObjects.Sprite;
+  private playerShadow!: Phaser.GameObjects.Image;
+  private bossShadow!: Phaser.GameObjects.Image;
+  private telegraphGfx!: Phaser.GameObjects.Graphics;
+  private warnText!: Phaser.GameObjects.Text;
+
+  private motes: Mote[] = [];
+  private puffs: Puff[] = [];
+  private sparks: Spark[] = [];
+  private rings: RingFx[] = [];
+  private floaters: FloatingText[] = [];
+
+  private attractMs = 0;
+  private sceneTimeMs = 0;
+  private playerTex = '';
+  private bossTex = '';
+
+  constructor(host: GameApp) {
     super({ key: 'DuelScene' });
-    this.app = app;
+    this.host = host;
   }
 
   preload(): void {
-    this.load.image('arena', assetUrl('assets/arena/clearing.webp'));
-    (['guanYu', 'luBu'] as const).forEach((who) => {
-      for (const atlas of ANIM_DATA[who].atlases) {
-        this.load.atlas(atlas.key, assetUrl(atlas.image), assetUrl(atlas.json));
-      }
+    this.load.on('loaderror', (file: { key?: string; url?: string }) => {
+      // Surfaced in the console (and caught by browser tests) if a page fails.
+      console.error('[assets] failed to load', file?.key, file?.url);
     });
+    for (const side of ['player', 'boss'] as const) {
+      const fm = MANIFEST.fighters[side];
+      for (const page of fm.pages) {
+        this.load.atlas(page.key, page.image, page.json);
+      }
+    }
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor('#0a0b0d');
-    this.makeRuntimeTextures();
-    const bg = this.add.image(0, 0, 'arena').setOrigin(0, 0).setDepth(-100);
-    bg.setDisplaySize(VIEW_W, VIEW_H);
-
-    // warm sunlight wash near the upper-left canopy gap (very subtle)
-    const wash = this.add.graphics().setDepth(-90);
-    wash.fillGradientStyle(0xffe2a8, 0xffe2a8, 0xffe2a8, 0xffe2a8, 0.10, 0.0, 0.0, 0.0);
-    wash.fillRect(0, 0, 760, 420);
-
+    this.makeFxTextures();
     this.createMotes();
 
-    this.views = {
-      guanYu: this.createFighter('guanYu', 1),
-      luBu: this.createFighter('luBu', -1),
-    };
+    this.telegraphGfx = this.add.graphics().setDepth(9);
 
-    this.teleGfx = this.add.graphics().setDepth(2700);
-    this.teleLabel = this.add.text(0, 0, '', {
-      fontFamily: SERIF, fontSize: '25px', fontStyle: 'bold', color: '#ffd9a8',
-      stroke: '#140d08', strokeThickness: 5,
-    }).setOrigin(0.5, 1).setDepth(2701).setVisible(false);
+    this.playerShadow = this.add.image(0, 0, 'fx-shadow').setAlpha(0.5).setDepth(12);
+    this.bossShadow = this.add.image(0, 0, 'fx-shadow').setAlpha(0.55).setDepth(12).setScale(1.15, 1.05);
 
-    this.created = true;
-    this.app.updateHud();
+    const pFm = MANIFEST.fighters.player;
+    const bFm = MANIFEST.fighters.boss;
+    const pFrame = this.firstFrame(pFm);
+    const bFrame = this.firstFrame(bFm);
+    this.playerSprite = this.add.sprite(0, 0, pFrame.page, pFrame.frame).setVisible(true).setDepth(20);
+    this.bossSprite = this.add.sprite(0, 0, bFrame.page, bFrame.frame).setVisible(true).setDepth(20);
+    this.applyOrigin(this.playerSprite, pFm);
+    this.applyOrigin(this.bossSprite, bFm);
+
+    this.warnText = this.add
+      .text(0, 0, '', {
+        fontFamily: '"Bahnschrift", "Segoe UI", "Trebuchet MS", sans-serif',
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color: '#ffe2b3',
+        backgroundColor: 'rgba(9, 8, 6, 0.74)',
+        padding: { left: 9, right: 9, top: 4, bottom: 4 },
+        align: 'center',
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(85)
+      .setVisible(false)
+      .setLetterSpacing(1.6)
+      .setShadow(0, 1, 'rgba(0,0,0,0.9)', 3);
+
+    this.host.onSceneReady(this);
   }
 
-  private makeRuntimeTextures(): void {
-    if (!this.textures.exists('fx-shadow')) {
-      const c = this.textures.createCanvas('fx-shadow', 160, 56)!;
-      const ctx = c.getContext();
+  /** Called by the app when a new duel starts; clears transient effects. */
+  resetForNewDuel(_sim: unknown): void {
+    for (const p of this.puffs) p.img.destroy();
+    for (const s of this.sparks) s.img.destroy();
+    for (const r of this.rings) r.img.destroy();
+    for (const f of this.floaters) f.obj.destroy();
+    this.puffs = [];
+    this.sparks = [];
+    this.rings = [];
+    this.floaters = [];
+    this.warnText?.setVisible(false);
+    this.telegraphGfx?.clear();
+    this.playerTex = '';
+    this.bossTex = '';
+  }
+
+  // ── Textures ──────────────────────────────────────────────────────────
+
+  private makeFxTextures(): void {
+    const makeCanvas = (key: string, w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void): void => {
+      if (this.textures.exists(key)) return;
+      const tex = this.textures.createCanvas(key, w, h);
+      if (!tex) return;
+      const ctx = tex.getContext();
+      draw(ctx);
+      tex.refresh();
+    };
+
+    makeCanvas('fx-shadow', 160, 80, (ctx) => {
       ctx.save();
-      ctx.translate(80, 28);
-      ctx.scale(1, 0.35);
-      ctx.translate(-80, -28);
-      const g = ctx.createRadialGradient(80, 28, 4, 80, 28, 76);
-      g.addColorStop(0, 'rgba(0,0,0,0.72)');
-      g.addColorStop(0.55, 'rgba(0,0,0,0.4)');
+      ctx.translate(80, 40);
+      ctx.scale(1, 0.44);
+      const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 78);
+      g.addColorStop(0, 'rgba(0,0,0,0.9)');
+      g.addColorStop(0.5, 'rgba(0,0,0,0.55)');
+      g.addColorStop(0.82, 'rgba(0,0,0,0.16)');
       g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(80, 28, 76, 0, Math.PI * 2);
+      ctx.arc(0, 0, 78, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      c.refresh();
-    }
-    if (!this.textures.exists('fx-dust')) {
-      const c = this.textures.createCanvas('fx-dust', 64, 64)!;
-      const ctx = c.getContext();
-      const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
-      g.addColorStop(0, 'rgba(226,206,170,0.62)');
-      g.addColorStop(0.6, 'rgba(206,184,148,0.26)');
-      g.addColorStop(1, 'rgba(200,180,150,0)');
+    });
+
+    makeCanvas('fx-dust', 64, 64, (ctx) => {
+      const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 31);
+      g.addColorStop(0, 'rgba(255,255,255,0.82)');
+      g.addColorStop(0.45, 'rgba(255,255,255,0.36)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 64, 64);
-      c.refresh();
-    }
-    if (!this.textures.exists('fx-spark')) {
-      const c = this.textures.createCanvas('fx-spark', 24, 24)!;
-      const ctx = c.getContext();
-      const g = ctx.createRadialGradient(12, 12, 1, 12, 12, 11);
+    });
+
+    makeCanvas('fx-spark', 32, 32, (ctx) => {
+      const g = ctx.createRadialGradient(16, 16, 0, 16, 16, 15);
       g.addColorStop(0, 'rgba(255,255,255,1)');
-      g.addColorStop(0.4, 'rgba(255,236,200,0.85)');
-      g.addColorStop(1, 'rgba(255,220,170,0)');
+      g.addColorStop(0.32, 'rgba(255,255,255,0.85)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 24, 24);
-      c.refresh();
-    }
+      ctx.fillRect(0, 0, 32, 32);
+    });
+
+    makeCanvas('fx-ring', 128, 128, (ctx) => {
+      const g = ctx.createRadialGradient(64, 64, 30, 64, 64, 62);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(0.5, 'rgba(255,255,255,0.14)');
+      g.addColorStop(0.72, 'rgba(255,255,255,0.88)');
+      g.addColorStop(0.86, 'rgba(255,255,255,0.25)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+    });
+
+    makeCanvas('fx-mote', 16, 16, (ctx) => {
+      const g = ctx.createRadialGradient(8, 8, 0, 8, 8, 7.5);
+      g.addColorStop(0, 'rgba(255,255,255,0.95)');
+      g.addColorStop(0.5, 'rgba(255,255,255,0.42)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 16, 16);
+    });
   }
 
   private createMotes(): void {
-    let seed = 20261214;
-    const rnd = (): number => {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
     for (let i = 0; i < 26; i++) {
-      const baseX = 80 + rnd() * 1120;
-      const baseY = 60 + rnd() * 470;
-      const img = this.add.image(baseX, baseY, 'fx-dust')
-        .setDepth(40)
-        .setScale(0.1 + rnd() * 0.22)
-        .setAlpha(0.12 + rnd() * 0.25)
-        .setTint(0xfff0d0);
+      const x = rand(30, CANVAS_W - 30);
+      const y = rand(110, 640);
+      const img = this.add
+        .image(x, y, 'fx-mote')
+        .setTint(0xffe2ae)
+        .setAlpha(rand(0.1, 0.4))
+        .setScale(rand(0.28, 0.9))
+        .setDepth(2.5)
+        .setBlendMode(Phaser.BlendModes.ADD);
       this.motes.push({
-        img, baseX, baseY,
-        ampX: 14 + rnd() * 30, ampY: 8 + rnd() * 16,
-        speed: 0.00016 + rnd() * 0.00028, phase: rnd() * Math.PI * 2,
+        img,
+        x,
+        y,
+        phase: rand(0, Math.PI * 2),
+        speed: rand(4, 15),
+        baseAlpha: img.alpha,
       });
     }
   }
 
-  private createFighter(who: 'guanYu' | 'luBu', nativeFacing: 1 | -1): FighterView {
-    const data = ANIM_DATA[who];
-    const first = data.animations.idle.frames[0].key;
-    const atlasKey = data.frameAtlas[first];
-    const sprite = this.add.image(0, 0, atlasKey, first)
-      .setOrigin(data.anchor[0] / data.frame[0], data.anchor[1] / data.frame[1]);
-    const shadow = this.add.image(0, 0, 'fx-shadow').setOrigin(0.5, 0.5);
-    return { who, data, nativeFacing, sprite, shadow, frameKey: first, animKey: 'idle', frameIndex: 0, flashUntil: 0 };
+  private firstFrame(fm: FighterManifest): { page: string; frame: string } {
+    const anim = fm.animations.idle ?? Object.values(fm.animations)[0];
+    const frame = anim?.frames?.[0];
+    if (!frame) throw new Error('Animation manifest has no frames');
+    return { page: frame.page, frame: frame.frame };
   }
 
-  override update(time: number, delta: number): void {
-    if (!this.created) return;
-    // Phaser smooths its update delta, which makes the 60 Hz simulation drift behind
-    // wall-clock time under heavy frame drops.  Measure real elapsed time instead so a
-    // 60 Hz fight stays 60 Hz regardless of the render frame rate.
-    const wall = typeof performance !== 'undefined' ? performance.now() : time;
-    let realDelta = this.lastWallMs > 0 ? wall - this.lastWallMs : delta;
-    this.lastWallMs = wall;
-    if (!Number.isFinite(realDelta) || realDelta < 0) realDelta = 0;
-    if (realDelta > 1000) realDelta = 100; // returned from a suspended tab: do not fast-forward
-    const dt = Math.max(0, Math.min(realDelta, 100));
-    if (this.app.mode !== 'paused') this.clockTicks += dt / MS_PER_TICK;
-
-    // advance the fixed-step simulation and render everything produced by this frame
-    const events = this.app.advance(dt);
-    if (events.length > 0) this.handleEvents(events);
-
-    this.renderFighter(this.views.guanYu, time);
-    this.renderFighter(this.views.luBu, time);
-    this.updateTelegraphs(time);
-    this.updateMotes(time);
+  private applyOrigin(sprite: Phaser.GameObjects.Sprite, fm: FighterManifest): void {
+    const [cw, ch] = fm.canvas;
+    const [px, py] = fm.pivot;
+    sprite.setOrigin(px / cw, py / ch);
   }
 
-  private renderFighter(v: FighterView, time: number): void {
-    const sim = this.app.sim;
-    const mode = this.app.mode;
-    const isGy = v.who === 'guanYu';
-    const f = isGy ? sim.gy : sim.lb;
-    const z = isGy ? sim.gy.z : sim.lb.z;
-    const sel = selectAnim(v.who, sim, mode, this.clockTicks);
-    const meta = v.data.animations[sel.anim] ?? v.data.animations.idle;
-    const look = lookupFrame(meta, sel.tick);
-    if (look.frameKey !== v.frameKey || sel.anim !== v.animKey) {
-      const atlasKey = v.data.frameAtlas[look.frameKey];
-      if (atlasKey) v.sprite.setTexture(atlasKey, look.frameKey);
-      v.frameKey = look.frameKey;
-      v.animKey = sel.anim;
-      v.frameIndex = look.frameIndex;
-    }
-    const depthT = clamp01((f.y - ARENA.depthMin) / (ARENA.depthMax - ARENA.depthMin));
-    const scale = DEPTH_SCALE_MIN + (DEPTH_SCALE_MAX - DEPTH_SCALE_MIN) * depthT;
-    v.sprite.setScale(scale);
-    v.sprite.setFlipX(f.facing !== v.nativeFacing);
-    v.sprite.setPosition(f.x, f.y - z);
+  // ── Frame loop ────────────────────────────────────────────────────────
 
-    let depth = f.y;
-    if (isGy && (sim.gy.state === 'grabbed' || sim.gy.state === 'thrown')) depth = 1500 + f.y;
-    if (!isGy && sim.lb.state === 'attack' && sim.lb.move === 'grab' && sim.lb.grabConnected) depth = 1400 + f.y;
-    v.sprite.setDepth(depth);
+  update(_time: number, delta: number): void {
+    const deltaClamped = Math.min(Math.max(0, delta), 60);
+    this.host.tick(deltaClamped);
+    this.attractMs += deltaClamped;
+    this.sceneTimeMs += this.host.mode === 'paused' ? 0 : deltaClamped;
 
-    const zFactor = Math.max(0.3, 1 - z / 180);
-    v.shadow.setPosition(f.x, f.y + 3);
-    v.shadow.setScale(scale * 0.86 * (0.72 + 0.28 * zFactor), scale * 0.86);
-    v.shadow.setAlpha(0.72 * zFactor);
-    v.shadow.setDepth(depth - 0.5);
+    const view = this.host.sim.view();
+    const mode = this.host.mode;
+    const fxDt = mode === 'paused' ? 0 : deltaClamped;
+    const attractTick = Math.floor(this.attractMs / (1000 / 60));
 
-    if (v.flashUntil > 0) {
-      if (time < v.flashUntil) v.sprite.setTint(0xffd2c2);
-      else { v.sprite.clearTint(); v.flashUntil = 0; }
+    this.renderFighters(view, mode, attractTick);
+    this.drawTelegraph(this.telegraphGfx, view, this.sceneTimeMs / 1000);
+    this.updateMotes(fxDt, this.sceneTimeMs / 1000);
+    this.updateFx(fxDt);
+  }
+
+  private playerAnimFor(view: DuelView): string {
+    const p = view.player;
+    switch (p.state) {
+      case 'attack':
+        return p.action;
+      case 'knockdown':
+        return p.downedByThrow ? 'downedThrow' : 'knockdown';
+      default:
+        return p.state;
     }
   }
 
-  private updateMotes(time: number): void {
-    for (const m of this.motes) {
-      const p = time * m.speed + m.phase;
-      m.img.setPosition(m.baseX + Math.sin(p) * m.ampX + Math.sin(p * 0.37) * 18, m.baseY + Math.cos(p * 0.8) * m.ampY);
-      m.img.setAlpha(0.14 + 0.16 * (0.5 + 0.5 * Math.sin(p * 1.7)));
+  private bossAnimFor(view: DuelView): string {
+    return view.boss.state;
+  }
+
+  private clipOf(fm: FighterManifest, key: string): { clip: ManifestClip; key: string } {
+    const direct = fm.animations[key];
+    if (direct) return { clip: direct, key };
+    const idle = fm.animations.idle ?? Object.values(fm.animations)[0];
+    return { clip: idle, key: 'idle' };
+  }
+
+  private renderFighters(view: DuelView, mode: string, attractTick: number): void {
+    const pFm = MANIFEST.fighters.player;
+    const bFm = MANIFEST.fighters.boss;
+    const preview = mode === 'title' || mode === 'loading';
+
+    const pAnim = preview ? 'idle' : this.playerAnimFor(view);
+    const bAnim = preview ? 'idle' : this.bossAnimFor(view);
+    const pClip = this.clipOf(pFm, pAnim);
+    const bClip = this.clipOf(bFm, bAnim);
+
+    const pTick = preview ? attractTick : view.player.stateTick;
+    const bTick = preview ? attractTick + 30 : view.boss.stateTick;
+
+    const pFrame = pClip.clip.frames[frameIndexAt(pClip.clip, pTick)];
+    const bFrame = bClip.clip.frames[frameIndexAt(bClip.clip, bTick)];
+
+    const pKey = `${pFrame.page}/${pFrame.frame}`;
+    if (pKey !== this.playerTex) {
+      this.playerTex = pKey;
+      this.playerSprite.setTexture(pFrame.page, pFrame.frame);
+    }
+    const bKey = `${bFrame.page}/${bFrame.frame}`;
+    if (bKey !== this.bossTex) {
+      this.bossTex = bKey;
+      this.bossSprite.setTexture(bFrame.page, bFrame.frame);
+    }
+
+    this.drawFighter(this.playerSprite, this.playerShadow, view.player, pFm, pClip.clip, true);
+    this.drawFighter(this.bossSprite, this.bossShadow, view.boss, bFm, bClip.clip, false);
+  }
+
+  private drawFighter(
+    sprite: Phaser.GameObjects.Sprite,
+    shadow: Phaser.GameObjects.Image,
+    f: FighterView,
+    fm: FighterManifest,
+    clip: ManifestClip,
+    isPlayer: boolean,
+  ): void {
+    const off = clip.offset ?? [0, 0];
+    const x = f.x + off[0] * f.facing;
+    const y = f.y + off[1];
+    sprite.setPosition(x, y);
+    sprite.setFlipX(f.facing !== fm.baseFacing);
+    sprite.setDepth(20 + f.y / 100 + (isPlayer ? 0.02 : 0.03));
+
+    // Ground shadow: shrinks and fades with height; a seized victim casts no
+    // separate ground shadow (they are held off the ground).
+    const airborne = f.state === 'jump' || f.state === 'jumpKick' || f.state === 'thrown';
+    const z = airborne ? f.z : 0;
+    const shrink = clamp(1 - z / 260, 0.42, 1);
+    const hidden = f.state === 'grabbed';
+    const widthScale = isPlayer ? 0.86 : 1.06;
+    shadow.setPosition(f.x, f.y + 7);
+    shadow.setScale(widthScale * shrink, widthScale * 0.92 * shrink);
+    shadow.setAlpha(hidden ? 0 : (isPlayer ? 0.48 : 0.56) * shrink);
+    shadow.setDepth(12 + f.y / 100);
+
+    // Brief invulnerability ring at the feet for wake-up protection / burst.
+    if (!hidden && f.invulnerable && (f.state === 'getup' || f.state === 'idle' || f.state === 'walk' || f.state === 'burst' || f.state === 'knockdown')) {
+      // Drawn in telegraph layer via drawProtection below (keeps this method light).
     }
   }
 
-  // -------------------------------------------------------------------------
-  // Telegraphs, guards and protection cues
-  // -------------------------------------------------------------------------
+  // ── Ground telegraphs ─────────────────────────────────────────────────
 
-  private updateTelegraphs(time: number): void {
-    const g = this.teleGfx;
-    g.clear();
-    const sim = this.app.sim;
-    const lb = sim.lb;
-    const gy = sim.gy;
+  private drawTelegraph(gfx: Phaser.GameObjects.Graphics, view: DuelView, t: number): void {
+    gfx.clear();
+    const b = view.boss;
+    const simBoss = this.host.sim.boss;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 11);
+    const tv = b.telegraph;
     let label = '';
-    let labelColor = '#ffd9a8';
-    const inDuel = this.app.mode === 'fighting' || this.app.mode === 'paused';
+    let labelColor = '#ffe2b3';
+    let labelX = clamp(b.x, 130, CANVAS_W - 130);
+    let labelY = Math.max(104, b.y - 452);
 
-    if (inDuel) {
-      const fx = lb.facing;
-      const pulse = 0.5 + 0.5 * Math.sin(time / 110);
-      if (lb.state === 'guard') {
-        const raise = clamp01((lb.ticks - 1) / 5) * clamp01((62 - lb.ticks) / 10);
-        if (raise > 0.05) {
-          g.lineStyle(3, 0xa9cdea, 0.5 * raise + 0.15 * pulse);
-          g.strokeEllipse(lb.x + fx * 44, lb.y - 92, 54, 176);
-          label = 'Guard';
-          labelColor = '#b9d7f2';
-        }
-      } else if (lb.state === 'attack' && lb.move) {
-        const t = lb.moveTicks;
-        if (lb.move === 'broadSwing' && t < 42) {
-          const p = t / 42;
-          const cx = lb.x + fx * 95;
-          const cy = lb.y - 4;
-          g.fillStyle(0xff7a3c, 0.09 + 0.10 * p);
-          g.fillEllipse(cx, cy, 196, 86);
-          g.lineStyle(2 + 2 * p, 0xff9a55, 0.45 + 0.4 * p);
-          g.strokeEllipse(cx, cy, 198 + 10 * pulse, 86 + 6 * pulse);
-          // sweep direction chevrons
-          for (let i = 0; i < 3; i++) {
-            const ax = lb.x + fx * (70 + i * 46);
-            g.fillStyle(0xffb37a, 0.22 + 0.3 * p + 0.1 * i);
-            g.fillTriangle(ax - 9, cy - 7, ax - 9, cy + 7, ax + 7 * fx, cy);
-          }
-          label = 'Broad Swing';
-          labelColor = '#ffb784';
-        } else if (lb.move === 'rollingRush' && t < 40) {
-          const p = t / 40;
-          const dir = lb.moveDir;
-          const wall = dir > 0 ? ARENA.xMax - lb.x : lb.x - ARENA.xMin;
-          const len = Math.min(376, wall);
-          const x0 = Math.min(lb.x, lb.x + dir * len);
-          g.fillStyle(0xffc857, 0.07 + 0.09 * p);
-          g.fillRect(x0, lb.y - 42, len, 84);
-          g.lineStyle(2, 0xffd166, 0.4 + 0.35 * p);
-          g.strokeRect(x0, lb.y - 42, len, 84);
-          for (let i = 0; i < 5; i++) {
-            const ph = (time / 520 + i / 5) % 1;
-            const ax = lb.x + dir * (30 + ph * Math.max(40, len - 40));
-            g.fillStyle(0xffd166, 0.22 + 0.45 * (1 - Math.abs(ph - 0.5) * 2) * (0.4 + 0.6 * p));
-            g.fillTriangle(ax - 9 * dir, lb.y - 15, ax - 9 * dir, lb.y + 15, ax + 11 * dir, lb.y);
-          }
-          label = 'Rolling Rush';
-          labelColor = '#ffd980';
-        } else if (lb.move === 'grab' && t < 36) {
-          const p = t / 36;
-          const cx = lb.x + fx * 54;
-          const cy = lb.y - 6;
-          g.fillStyle(0xff5f8a, 0.06 + 0.08 * p);
-          g.fillEllipse(cx, cy, 150, 58);
-          g.lineStyle(2 + 1.5 * p, 0xff7da0, 0.45 + 0.35 * p);
-          g.strokeEllipse(cx, cy, 152 + 14 * pulse * p, 58 + 8 * pulse * p);
-          g.lineStyle(2, 0xffb3c6, 0.5 + 0.3 * pulse);
-          g.strokeEllipse(cx, cy - 86, 44, 140);
-          label = 'Grab';
-          labelColor = '#ff9db5';
-        } else if (lb.move === 'spinningBreakaway' && t < 34) {
-          const p = t / 34;
-          const cx = lb.x;
-          const cy = lb.y - 4;
-          g.fillStyle(0xe6a84a, 0.06 + 0.06 * p);
-          g.fillEllipse(cx, cy, 300, 124);
-          g.lineStyle(2, 0xf0b85e, 0.35 + 0.2 * p);
-          g.strokeEllipse(cx, cy, 300, 124);
-          g.lineStyle(3, 0xffd27a, 0.55 + 0.35 * p);
-          g.strokeEllipse(cx, cy, 300 * (0.25 + 0.75 * p), 124 * (0.25 + 0.75 * p));
-          g.lineStyle(2, 0xffe6b0, 0.3 + 0.4 * (1 - p));
-          g.strokeEllipse(cx, cy, 300 * ((p * 0.6) % 1 + 0.08), 124 * ((p * 0.6) % 1 + 0.08));
-          label = 'Spinning Breakaway';
-          labelColor = '#ffd27a';
-        }
-      }
-      if (label) {
-        const scale = DEPTH_SCALE_MIN + (DEPTH_SCALE_MAX - DEPTH_SCALE_MIN) * clamp01((lb.y - ARENA.depthMin) / (ARENA.depthMax - ARENA.depthMin));
-        this.teleLabel.setPosition(Phaser.Math.Clamp(lb.x, 150, 1130), lb.y - 392 * scale - 8);
-        if (this.teleLabel.text !== label) this.teleLabel.setText(label);
-        this.teleLabel.setColor(labelColor);
-        this.teleLabel.setVisible(this.app.mode === 'fighting');
-      } else {
-        this.teleLabel.setVisible(false);
-      }
+    // Wake-up / burst protection rings (subtle pale ring under the fighter).
+    this.drawProtectionRing(gfx, view.player, true, t);
+    this.drawProtectionRing(gfx, view.boss, false, t);
 
-      // protection rings (only while actively fighting)
-      if (this.app.mode === 'fighting') {
-        const now = sim.now;
-        if (now < gy.wakeupUntil) {
-          g.lineStyle(2.5, 0xbfe8ff, 0.35 + 0.2 * pulse);
-          g.strokeEllipse(gy.x, gy.y + 2, 112, 40);
+    if (tv) {
+      switch (tv.kind) {
+        case 'broadSwing': {
+          const f = tv.facing;
+          const range = BOSS.broadSwing.range;
+          const halfDepth = tv.depth ?? BOSS.broadSwing.depth;
+          const pts: Phaser.Types.Math.Vector2Like[] = [{ x: tv.x, y: tv.y }];
+          const steps = 16;
+          for (let i = 0; i <= steps; i++) {
+            const a = -1.12 + (2.24 * i) / steps;
+            pts.push({ x: tv.x + f * Math.cos(a) * range * 0.94, y: tv.y + Math.sin(a) * halfDepth });
+          }
+          gfx.fillStyle(0xff9a3d, 0.11 + 0.035 * pulse);
+          gfx.fillPoints(pts, true);
+          gfx.lineStyle(2, 0xffc06e, 0.55 + 0.18 * pulse);
+          gfx.strokePoints(pts, true);
+          // Sweeping indicator along the arc.
+          const sweep = -1.12 + 2.24 * tv.progress;
+          gfx.lineStyle(2.5, 0xffe0a2, 0.75);
+          gfx.lineBetween(
+            tv.x,
+            tv.y,
+            tv.x + f * Math.cos(sweep) * range * 0.92,
+            tv.y + Math.sin(sweep) * halfDepth,
+          );
+          label = 'BROAD SWING';
+          labelColor = '#ffd08a';
+          labelX = clamp(tv.x + f * 36, 130, CANVAS_W - 130);
+          break;
         }
-        if (gy.state === 'burst' && now < gy.burstProtectUntil) {
-          g.lineStyle(3, 0xffe08a, 0.5 + 0.25 * pulse);
-          g.strokeEllipse(gy.x, gy.y + 2, 132, 48);
+        case 'rush': {
+          const f = tv.facing;
+          const travel = tv.rushTravel ?? BOSS.rush.maxTravel;
+          const depth = tv.depth ?? BOSS.rush.depth;
+          const x0 = tv.x;
+          const x1 = clamp(tv.x + f * travel, 20, CANVAS_W - 20);
+          const left = Math.min(x0, x1);
+          const width = Math.abs(x1 - x0);
+          gfx.fillStyle(0xff6a45, 0.09 + 0.03 * pulse);
+          gfx.fillRect(left, tv.y - depth, width, depth * 2);
+          gfx.lineStyle(2, 0xff9568, 0.56 + 0.18 * pulse);
+          gfx.strokeRect(left, tv.y - depth, width, depth * 2);
+          // Leading edge bar.
+          gfx.lineStyle(3, 0xffc09c, 0.55);
+          gfx.lineBetween(x1, tv.y - depth, x1, tv.y + depth);
+          // Animated chevrons flowing in the rush direction.
+          const spacing = 64;
+          const offset = ((t * 140) % spacing) * (f > 0 ? 1 : -1);
+          for (let d = 18 + offset; d < travel - 14; d += spacing) {
+            const cx = tv.x + f * d;
+            if (cx < 24 || cx > CANVAS_W - 24) continue;
+            gfx.lineStyle(2, 0xffc892, 0.46);
+            gfx.lineBetween(cx - f * 9, tv.y - 9, cx + f * 3, tv.y);
+            gfx.lineBetween(cx - f * 9, tv.y + 9, cx + f * 3, tv.y);
+          }
+          label = 'ROLLING RUSH';
+          labelColor = '#ffad87';
+          labelX = clamp(tv.x + f * Math.min(travel * 0.35, 150), 140, CANVAS_W - 140);
+          break;
         }
-        if (now < lb.wakeupUntil) {
-          g.lineStyle(2.5, 0xbfe8ff, 0.35 + 0.2 * pulse);
-          g.strokeEllipse(lb.x, lb.y + 2, 132, 48);
+        case 'grab': {
+          const f = tv.facing;
+          const range = tv.range ?? BOSS.grab.range;
+          const halfDepth = tv.depth ?? BOSS.grab.depth;
+          const pts: Phaser.Types.Math.Vector2Like[] = [{ x: tv.x, y: tv.y }];
+          const steps = 12;
+          for (let i = 0; i <= steps; i++) {
+            const a = -1.1 + (2.2 * i) / steps;
+            pts.push({ x: tv.x + f * Math.cos(a) * range * 0.95, y: tv.y + Math.sin(a) * halfDepth * 1.06 });
+          }
+          gfx.fillStyle(0xdd85d6, 0.13 + 0.04 * pulse);
+          gfx.fillPoints(pts, true);
+          gfx.lineStyle(2, 0xf0a8e8, 0.58 + 0.18 * pulse);
+          gfx.strokePoints(pts, true);
+          // Small grip marks at the tip of the reach.
+          const tipX = tv.x + f * range * 0.86;
+          gfx.lineStyle(2, 0xffd1f8, 0.6 + 0.2 * pulse);
+          gfx.lineBetween(tipX - 8, tv.y - 7, tipX + 8, tv.y + 7);
+          gfx.lineBetween(tipX - 8, tv.y + 7, tipX + 8, tv.y - 7);
+          label = 'GRAB';
+          labelColor = '#f2b6e8';
+          labelX = clamp(tv.x + f * 24, 130, CANVAS_W - 130);
+          break;
+        }
+        case 'spin': {
+          const rx = tv.radiusX ?? BOSS.spin.radiusX;
+          const ry = tv.radiusY ?? BOSS.spin.radiusY;
+          gfx.fillStyle(0xdf4e3d, 0.1 + 0.045 * pulse);
+          gfx.fillEllipse(tv.x, tv.y, rx * 2, ry * 2);
+          gfx.lineStyle(2, 0xff8a6a, 0.56 + 0.2 * pulse);
+          gfx.strokeEllipse(tv.x, tv.y, rx * 2, ry * 2);
+          // Rotating dashed inner ring to distinguish the sweep.
+          const spinRot = t * 3.2;
+          for (let k = 0; k < 6; k++) {
+            const a0 = spinRot + (k * Math.PI * 2) / 6;
+            const a1 = a0 + 0.55;
+            const p0 = { x: tv.x + Math.cos(a0) * rx * 0.66, y: tv.y + Math.sin(a0) * ry * 0.66 };
+            const p1 = { x: tv.x + Math.cos(a1) * rx * 0.66, y: tv.y + Math.sin(a1) * ry * 0.66 };
+            gfx.lineStyle(2, 0xffc3a6, 0.5);
+            gfx.lineBetween(p0.x, p0.y, p1.x, p1.y);
+          }
+          label = 'SPINNING BREAKAWAY';
+          labelColor = '#ff9d83';
+          labelX = clamp(tv.x, 160, CANVAS_W - 160);
+          break;
+        }
+        case 'guard': {
+          const f = tv.facing;
+          const pts: Phaser.Types.Math.Vector2Like[] = [{ x: tv.x, y: tv.y }];
+          for (let i = 0; i <= 12; i++) {
+            const a = -1.05 + (2.1 * i) / 12;
+            pts.push({ x: tv.x + f * Math.cos(a) * 82, y: tv.y + Math.sin(a) * 34 });
+          }
+          gfx.fillStyle(0xf1c467, 0.07 + 0.03 * pulse);
+          gfx.fillPoints(pts, true);
+          gfx.lineStyle(2, 0xf6d892, b.guardActive ? 0.55 + 0.2 * pulse : 0.3);
+          gfx.strokePoints(pts, true);
+          label = 'GUARD';
+          labelColor = '#f5d48e';
+          labelX = clamp(tv.x + f * 12, 130, CANVAS_W - 130);
+          break;
+        }
+        case 'phaseShift': {
+          const rx = 118 + 6 * pulse;
+          gfx.lineStyle(2.5, 0xffb46b, 0.42 + 0.25 * pulse);
+          gfx.strokeEllipse(tv.x, tv.y, rx * 2, 78 + 8 * pulse);
+          break;
         }
       }
+    } else if (b.state === 'spin') {
+      // Active spin frames after the warning ellipse disappears.
+      const rx = BOSS.spin.radiusX;
+      const ry = BOSS.spin.radiusY;
+      const activeEnd = BOSS.spin.activeEnd;
+      const alpha = b.stateTick < activeEnd ? 0.5 : Math.max(0.08, 0.3 - (b.stateTick - activeEnd) * 0.02);
+      gfx.fillStyle(0xdf4e3d, 0.08 * alpha * 2);
+      gfx.fillEllipse(b.x, b.y, rx * 2, ry * 2);
+      gfx.lineStyle(2, 0xff8a6a, alpha);
+      gfx.strokeEllipse(b.x, b.y, rx * 2, ry * 2);
+      // Sweeping blade streak for the active frames.
+      const sweepAngle = t * 14;
+      for (let k = 0; k < 2; k++) {
+        const a = sweepAngle + k * Math.PI;
+        const p0 = { x: b.x + Math.cos(a) * rx * 0.72, y: b.y + Math.sin(a) * ry * 0.72 };
+        const p1 = { x: b.x + Math.cos(a + 0.9) * rx * 0.98, y: b.y + Math.sin(a + 0.9) * ry * 0.98 };
+        gfx.lineStyle(2, 0xffd1b5, b.stateTick < activeEnd ? 0.65 : 0.25);
+        gfx.lineBetween(p0.x, p0.y, p1.x, p1.y);
+      }
+      if (b.stateTick < activeEnd) {
+        label = 'SPINNING BREAKAWAY';
+        labelColor = '#ff9d83';
+        labelX = clamp(b.x, 160, CANVAS_W - 160);
+      }
+    } else if (b.state === 'rushCharge') {
+      // Active rush lane so the locked direction stays readable.
+      const f = simBoss.rushDir;
+      const laneY = simBoss.rushLaneY;
+      const depth = BOSS.rush.depth;
+      const x0 = simBoss.rushStartX;
+      const x1 = clamp(simBoss.x + f * BOSS.rush.hitReachFront, 20, CANVAS_W - 20);
+      const left = Math.min(x0, x1);
+      const width = Math.max(4, Math.abs(x1 - x0));
+      gfx.fillStyle(0xff6a45, 0.08);
+      gfx.fillRect(left, laneY - depth, width, depth * 2);
+      gfx.lineStyle(2, 0xffa27a, 0.42 + 0.18 * pulse);
+      gfx.lineBetween(clamp(simBoss.x, 12, CANVAS_W - 12), laneY - depth, clamp(simBoss.x, 12, CANVAS_W - 12), laneY + depth);
+      // Speed streaks behind the charging Lü Bu.
+      for (let k = 0; k < 4; k++) {
+        const yy = laneY - depth * 0.6 + (k * depth * 1.2) / 3;
+        const len = 46 + ((t * 240 + k * 37) % 60);
+        gfx.lineStyle(1.5, 0xffc7a4, 0.26);
+        gfx.lineBetween(clamp(simBoss.x + f * 20, 4, CANVAS_W - 4), yy, clamp(simBoss.x + f * (20 + len), 4, CANVAS_W - 4), yy);
+      }
+      label = 'ROLLING RUSH';
+      labelColor = '#ffad87';
+      labelX = clamp(simBoss.x, 140, CANVAS_W - 140);
+    } else if (b.state === 'broadSwing' && b.stateTick >= BOSS.broadSwing.activeEnd - 4 && b.stateTick < BOSS.broadSwing.activeEnd) {
+      // (Telegraph covers this window; kept for completeness if data clears early.)
+      gfx.lineStyle(2, 0xffd08a, 0.4);
+    }
+
+    if (label) {
+      this.warnText.setVisible(true).setText(label).setColor(labelColor).setPosition(labelX, labelY);
     } else {
-      this.teleLabel.setVisible(false);
+      this.warnText.setVisible(false);
     }
   }
 
-  // -------------------------------------------------------------------------
-  // Event-driven feedback
-  // -------------------------------------------------------------------------
-
-  private floatText(x: number, y: number, text: string, color: string, size = 22, rise = 42, duration = 750): void {
-    const t = this.add.text(x, y, text, {
-      fontFamily: SERIF, fontSize: `${size}px`, fontStyle: 'bold', color,
-      stroke: '#120d08', strokeThickness: Math.max(3, Math.round(size / 6)),
-    }).setOrigin(0.5, 1).setDepth(4000);
-    this.tweens.add({
-      targets: t, y: y - rise, alpha: { from: 1, to: 0 }, duration, ease: 'Cubic.easeOut',
-      onComplete: () => t.destroy(),
-    });
+  private drawProtectionRing(
+    gfx: Phaser.GameObjects.Graphics,
+    f: FighterView,
+    isPlayer: boolean,
+    t: number,
+  ): void {
+    if (!f.invulnerable) return;
+    if (f.state === 'knockdown' || f.state === 'grabbed' || f.state === 'thrown' || f.state === 'defeat') return;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 8);
+    const alpha = f.state === 'burst' ? 0.5 + 0.2 * pulse : 0.28 + 0.16 * pulse;
+    const rx = isPlayer ? 46 : 56;
+    const ry = isPlayer ? 17 : 20;
+    gfx.lineStyle(2, 0xf7e6b8, alpha);
+    gfx.strokeEllipse(f.x, f.y + 3, rx * 2, ry * 2);
+    gfx.lineStyle(1, 0xfff5da, alpha * 0.55);
+    gfx.strokeEllipse(f.x, f.y + 3, rx * 1.45, ry * 1.45);
   }
 
-  private burstParticles(x: number, y: number, count: number, texture: string, tint: number, speed: number, size: number, life: number): void {
-    for (let i = 0; i < count; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const dist = speed * (0.35 + Math.random() * 0.8);
-      const img = this.add.image(x, y, texture).setDepth(3500).setTint(tint)
-        .setScale(size * (0.55 + Math.random() * 0.7)).setAlpha(0.95);
-      this.tweens.add({
-        targets: img,
-        x: x + Math.cos(ang) * dist,
-        y: y + Math.sin(ang) * dist * 0.7 - 10,
-        alpha: 0,
-        scale: img.scale * 0.3,
-        duration: life * (0.7 + Math.random() * 0.6),
-        ease: 'Cubic.easeOut',
-        onComplete: () => img.destroy(),
-      });
-    }
-  }
+  // ── Ambient motes ─────────────────────────────────────────────────────
 
-  private dustPuff(x: number, y: number, count = 4, spread = 26, heavy = false): void {
-    for (let i = 0; i < count; i++) {
-      const dx = (Math.random() * 2 - 1) * spread;
-      const img = this.add.image(x + dx * 0.3, y - 2, 'fx-dust').setDepth(2600 + y)
-        .setScale((heavy ? 0.7 : 0.45) * (0.7 + Math.random() * 0.6)).setAlpha(heavy ? 0.6 : 0.42);
-      this.tweens.add({
-        targets: img,
-        x: x + dx,
-        y: y - 6 - Math.random() * 10,
-        scale: img.scale * (heavy ? 2.1 : 1.7),
-        alpha: 0,
-        duration: (heavy ? 620 : 460) * (0.75 + Math.random() * 0.5),
-        ease: 'Cubic.easeOut',
-        onComplete: () => img.destroy(),
-      });
-    }
-  }
-
-  private ringPulse(x: number, y: number, width: number, color: number): void {
-    const baseW = 60;
-    const baseH = 24;
-    const ring = this.add.ellipse(x, y, baseW, baseH).setStrokeStyle(3, color, 0.9).setDepth(2650);
-    this.tweens.add({
-      targets: ring,
-      scaleX: width / baseW,
-      scaleY: (width * 0.42) / baseH,
-      alpha: 0,
-      duration: 480,
-      ease: 'Cubic.easeOut',
-      onComplete: () => ring.destroy(),
-    });
-  }
-
-  private handleEvents(events: SimEvent[]): void {
-    for (const ev of events) {
-      const ex = ev.x ?? VIEW_W / 2;
-      const ey = ev.y ?? VIEW_H / 2;
-      switch (ev.type) {
-        case 'step':
-          this.dustPuff(ex, ey + 2, 1, 10, false);
-          break;
-        case 'dash':
-          this.dustPuff(ex, ey + 2, 4, 32, false);
-          break;
-        case 'jump':
-          this.dustPuff(ex, ey + 2, 3, 22, false);
-          break;
-        case 'land':
-          this.dustPuff(ex, ey + 2, ev.heavy ? 8 : 4, ev.heavy ? 46 : 26, ev.heavy === true);
-          break;
-        case 'burst':
-          this.ringPulse(ex, ey - 20, 176, 0xf4d58a);
-          break;
-        case 'knockdown':
-          this.dustPuff(ex, ey + 4, 5, 38, true);
-          break;
-        case 'hit': {
-          const onGy = ev.target === 'guanYu';
-          const color = onGy ? '#ff9a8a' : '#ffe1a1';
-          const heavy = ev.heavy === true;
-          this.floatText(ex + (Math.random() * 16 - 8), ey + 4, `-${ev.amount ?? 0}`, color, heavy ? 30 : 22);
-          this.burstParticles(ex, ey + 22, heavy ? 13 : 6, 'fx-spark', onGy ? 0xff8d6e : 0xffe0a0, heavy ? 78 : 46, 0.95, 300);
-          if (heavy) {
-            this.cameras.main.shake(130, 0.0048);
-            this.dustPuff(ex, ey + 62, 4, 34, true);
-          } else {
-            this.cameras.main.shake(60, 0.0018);
-          }
-          const victim = onGy ? this.views.guanYu : this.views.luBu;
-          victim.flashUntil = this.time.now + 70;
-          break;
-        }
-        case 'block':
-          this.floatText(ex, ey - 22, 'Blocked', '#cfe4f5', 20, 34, 620);
-          this.burstParticles(ex - 16, ey + 20, 8, 'fx-spark', 0xcfe4f5, 42, 0.85, 260);
-          this.cameras.main.shake(50, 0.0012);
-          break;
-        case 'burstCost':
-          this.floatText(ex + (ex > 640 ? 24 : -24), ey - 236, `-${ev.amount ?? 0} HP`, '#ff8f7a', 21, 30, 820);
-          this.views.guanYu.flashUntil = this.time.now + 110;
-          break;
-        case 'phase': {
-          const roman = ev.phase === 3 ? 'III' : 'II';
-          this.floatText(ex, ey - 344, `PHASE ${roman}`, '#ffe2a0', 34, 26, 1250);
-          this.ringPulse(ex, ey - 4, 244, 0xf2c878);
-          this.cameras.main.flash(240, 255, 224, 170);
-          break;
-        }
-        case 'grabConnect':
-          this.floatText(ex + (ex > 640 ? 30 : -30), ey - 150, 'Seized', '#ffd0d8', 20, 24, 600);
-          break;
-        case 'throwRelease':
-          this.dustPuff(ex, ey + 2, 3, 24, false);
-          break;
-        case 'throwLand':
-          this.floatText(ex, ey - 46, `-${ev.amount ?? 0}`, '#ff9a8a', 28);
-          this.dustPuff(ex, ey + 2, 9, 52, true);
-          this.burstParticles(ex, ey - 20, 8, 'fx-spark', 0xffb08a, 58, 0.9, 320);
-          this.cameras.main.shake(140, 0.005);
-          this.views.guanYu.flashUntil = this.time.now + 80;
-          break;
-        case 'getup':
-          this.dustPuff(ex, ey + 2, 3, 20, false);
-          break;
-        case 'ko':
-          this.cameras.main.flash(320, 255, 245, 225);
-          this.cameras.main.shake(220, 0.006);
-          this.floatText(ex, ey - 230, 'K.O.', '#fff3d6', 52, 18, 1400);
-          break;
-        default:
-          break;
+  private updateMotes(dtMs: number, t: number): void {
+    const dt = dtMs / 1000;
+    for (const m of this.motes) {
+      if (dt > 0) {
+        m.x += (m.speed + Math.sin(t * 0.4 + m.phase) * 6) * dt;
+        if (m.x > CANVAS_W + 20) m.x = -20;
       }
+      const y = m.y + Math.sin(t * 0.35 + m.phase) * 12;
+      m.img.setPosition(m.x, y);
+      m.img.setAlpha(m.baseAlpha * (0.72 + 0.28 * Math.sin(t * 0.7 + m.phase * 2)));
+    }
+  }
+
+  // ── Combat VFX ────────────────────────────────────────────────────────
+
+  handleSimEvent(e: DuelEvent): void {
+    if (!this.scene.isActive()) return;
+    const sim = this.host.sim;
+    switch (e.type) {
+      case 'hit': {
+        const x = e.x ?? (e.who === 'player' ? sim.player.x : sim.boss.x);
+        const y = e.y ?? (e.who === 'player' ? sim.player.y - 110 : sim.boss.y - 120);
+        const heavy = !!e.heavy || (e.damage ?? 0) >= 14;
+        const targetPlayer = e.who === 'player';
+        if (targetPlayer) {
+          this.spawnSparks(x, y, heavy ? 12 : 6, heavy ? [0xffb07a, 0xff6b52, 0xffe0b8] : [0xffc79b, 0xff8d70, 0xffe6cc], heavy ? 1.25 : 0.9);
+          this.spawnRing(x, y, heavy ? 0.9 : 0.55, heavy ? 0xff9a72 : 0xffc9a2, 300, 0.55);
+          this.spawnPuffs(x, sim.player.y + 2, heavy ? 6 : 3, 0.85);
+          this.cameras.main.shake(heavy ? 150 : 85, heavy ? 0.0042 : 0.0022);
+          if ((e.damage ?? 0) > 0) this.spawnFloater(x, y - 26, `−${e.damage}`, heavy ? '#ffb59b' : '#ffd0b8', heavy ? 28 : 22);
+        } else {
+          this.spawnSparks(x, y, heavy ? 13 : 6, heavy ? [0xffe3a1, 0xffbf63, 0xfff3d2] : [0xffe9bb, 0xffc879, 0xfff6e2], heavy ? 1.2 : 0.85);
+          this.spawnRing(x, y, heavy ? 0.95 : 0.52, heavy ? 0xffd286 : 0xffe7bb, 320, 0.52);
+          if (heavy) {
+            this.spawnPuffs(x, sim.boss.y + 2, 5, 0.95);
+            this.cameras.main.shake(130, 0.0032);
+          } else {
+            this.cameras.main.shake(60, 0.0012);
+          }
+          if ((e.damage ?? 0) > 0) {
+            this.spawnFloater(x, y - 30, `−${e.damage}`, heavy ? '#ffe19a' : '#f8ecd2', heavy ? 30 : 22);
+          }
+        }
+        break;
+      }
+      case 'attackBlocked': {
+        const x = e.x ?? sim.boss.x;
+        const y = (e.y ?? sim.boss.y) - 130;
+        this.spawnSparks(x, y, 7, [0xd9efff, 0xfff4cf, 0xa9d7ff], 0.85);
+        this.spawnRing(x, y, 0.5, 0xcfe7ff, 240, 0.5);
+        this.spawnFloater(x, y - 34, 'BLOCKED', '#e8f1ff', 15, true);
+        this.cameras.main.shake(55, 0.0014);
+        break;
+      }
+      case 'burstStart': {
+        this.spawnRing(sim.player.x, sim.player.y - 70, 0.7, 0xffe1a6, 380, 0.55);
+        break;
+      }
+      case 'burstCost': {
+        this.spawnFloater(sim.player.x, sim.player.y - 250, '−5 HP', '#f6b394', 19);
+        break;
+      }
+      case 'burstHit': {
+        this.cameras.main.shake(160, 0.0042);
+        break;
+      }
+      case 'dashStart': {
+        this.spawnPuffs(sim.player.x, sim.player.y + 3, 4, 0.7, -sim.player.facing * 30);
+        break;
+      }
+      case 'rushStart': {
+        this.spawnPuffs(sim.player.x, sim.player.y + 3, 3, 0.8, -sim.player.facing * 35);
+        break;
+      }
+      case 'jumpStart': {
+        this.spawnPuffs(sim.player.x, sim.player.y + 3, 4, 0.65);
+        break;
+      }
+      case 'land': {
+        const x = e.x ?? sim.player.x;
+        const y = e.y ?? sim.player.y;
+        this.spawnPuffs(x, y + 2, 6, 0.85);
+        this.spawnRing(x, y + 2, 0.45, 0xd9c39f, 220, 0.32, 0.42);
+        break;
+      }
+      case 'step': {
+        const x = e.x ?? sim.player.x;
+        const y = e.y ?? sim.player.y;
+        this.spawnPuffs(x - sim.player.facing * 12, y + 4, 2, 0.42);
+        break;
+      }
+      case 'bossStep': {
+        const x = e.x ?? sim.boss.x;
+        const y = e.y ?? sim.boss.y;
+        this.spawnPuffs(x, y + 4, 3, 0.62);
+        break;
+      }
+      case 'grabConnect': {
+        const x = e.x ?? sim.boss.x;
+        const y = (e.y ?? sim.boss.y) - 120;
+        this.spawnRing(x - sim.boss.facing * 40, y, 0.55, 0xf0b8ea, 300, 0.5);
+        break;
+      }
+      case 'grabRelease': {
+        this.spawnPuffs(sim.player.x, sim.player.y + 4, 4, 0.7, sim.boss.facing * 40);
+        break;
+      }
+      case 'throwLand': {
+        const x = e.x ?? sim.player.x;
+        const y = e.y ?? sim.player.y;
+        this.spawnPuffs(x, y + 3, 10, 1.15);
+        this.spawnRing(x, y - 6, 0.9, 0xe3c79f, 440, 0.5, 0.36);
+        this.cameras.main.shake(170, 0.0042);
+        this.spawnFloater(x, y - 100, `−${e.damage ?? BOSS.grab.landingDamage}`, '#ffd0b8', 28);
+        break;
+      }
+      case 'phaseShiftStart': {
+        this.spawnRing(sim.boss.x, sim.boss.y + 2, 1.0, 0xffb16b, 420, 0.62, 0.34);
+        this.spawnPuffs(sim.boss.x, sim.boss.y + 3, 6, 0.9);
+        break;
+      }
+      case 'knockdown': {
+        if (e.who === 'boss') {
+          this.spawnPuffs(sim.boss.x, sim.boss.y + 3, 6, 0.9);
+        }
+        break;
+      }
+      case 'result': {
+        // Gently widen the camera's breath on the final moment, no flashy effects.
+        this.cameras.main.flash(260, 255, 240, 210, false);
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  private spawnPuffs(x: number, y: number, count: number, size = 0.8, biasX = 0): void {
+    for (let i = 0; i < count; i++) {
+      const img = this.add
+        .image(x + rand(-18, 18), y + rand(-4, 4), 'fx-dust')
+        .setTint(0xd2b387)
+        .setAlpha(rand(0.22, 0.42))
+        .setScale(rand(0.35, 0.7) * size)
+        .setDepth(60 + y / 1000)
+        .setBlendMode(Phaser.BlendModes.NORMAL);
+      this.puffs.push({
+        img,
+        vx: rand(-24, 24) + biasX * 0.6,
+        vy: rand(-26, -8),
+        age: 0,
+        life: rand(420, 760),
+        fromScale: img.scale,
+        toScale: img.scale * rand(1.9, 2.9),
+        alpha: img.alpha,
+      });
+    }
+  }
+
+  private spawnSparks(x: number, y: number, count: number, colors: number[], power = 1): void {
+    for (let i = 0; i < count; i++) {
+      const angle = rand(-Math.PI, Math.PI);
+      const speed = rand(55, 240) * power;
+      const img = this.add
+        .image(x + rand(-6, 6), y + rand(-8, 8), 'fx-spark')
+        .setTint(colors[i % colors.length])
+        .setAlpha(rand(0.7, 1))
+        .setScale(rand(0.28, 0.62) * power)
+        .setDepth(72)
+        .setBlendMode(Phaser.BlendModes.ADD);
+      this.sparks.push({
+        img,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 40,
+        gravity: 330,
+        age: 0,
+        life: rand(220, 420),
+        scale: img.scale,
+      });
+    }
+  }
+
+  private spawnRing(
+    x: number,
+    y: number,
+    scale: number,
+    tint: number,
+    spreadPx: number,
+    alpha: number,
+    yScale = 0.62,
+  ): void {
+    const img = this.add
+      .image(x, y, 'fx-ring')
+      .setTint(tint)
+      .setAlpha(alpha)
+      .setScale(scale * 0.5, scale * 0.5 * yScale)
+      .setDepth(68)
+      .setBlendMode(Phaser.BlendModes.ADD);
+    this.rings.push({
+      img,
+      age: 0,
+      life: 300,
+      fromScale: scale * 0.55,
+      toScale: scale + spreadPx / 260,
+      alpha,
+    });
+  }
+
+  private spawnFloater(
+    x: number,
+    y: number,
+    text: string,
+    color: string,
+    size = 22,
+    small = false,
+  ): void {
+    const obj = this.add
+      .text(x, y, text, {
+        fontFamily: small
+          ? '"Bahnschrift", "Segoe UI", "Trebuchet MS", sans-serif'
+          : '"Palatino Linotype", "Book Antiqua", Georgia, serif',
+        fontSize: `${size}px`,
+        fontStyle: 'bold',
+        color,
+        stroke: '#17110a',
+        strokeThickness: small ? 3 : 4,
+      })
+      .setOrigin(0.5)
+      .setDepth(90)
+      .setResolution(2);
+    if (small) obj.setLetterSpacing(1.6);
+    this.floaters.push({ obj, age: 0, life: small ? 760 : 840, vy: small ? 26 : 40 });
+  }
+
+  private updateFx(dtMs: number): void {
+    if (dtMs <= 0) return;
+    const dt = dtMs / 1000;
+
+    for (let i = this.puffs.length - 1; i >= 0; i--) {
+      const p = this.puffs[i];
+      p.age += dtMs;
+      const k = p.age / p.life;
+      if (k >= 1) {
+        p.img.destroy();
+        this.puffs.splice(i, 1);
+        continue;
+      }
+      p.img.x += p.vx * dt;
+      p.img.y += p.vy * dt;
+      p.vx *= 1 - 1.4 * dt;
+      p.vy *= 1 - 1.1 * dt;
+      p.img.setScale(Phaser.Math.Linear(p.fromScale, p.toScale, Math.sqrt(k)));
+      p.img.setAlpha(p.alpha * (1 - k) * (1 - k));
+    }
+
+    for (let i = this.sparks.length - 1; i >= 0; i--) {
+      const s = this.sparks[i];
+      s.age += dtMs;
+      const k = s.age / s.life;
+      if (k >= 1) {
+        s.img.destroy();
+        this.sparks.splice(i, 1);
+        continue;
+      }
+      s.vy += s.gravity * dt;
+      s.vx *= 1 - 1.6 * dt;
+      s.img.x += s.vx * dt;
+      s.img.y += s.vy * dt;
+      s.img.setAlpha((1 - k) * 0.95);
+      s.img.setScale(s.scale * (1 - k * 0.55));
+    }
+
+    for (let i = this.rings.length - 1; i >= 0; i--) {
+      const r = this.rings[i];
+      r.age += dtMs;
+      const k = r.age / r.life;
+      if (k >= 1) {
+        r.img.destroy();
+        this.rings.splice(i, 1);
+        continue;
+      }
+      const ease = 1 - (1 - k) * (1 - k);
+      const s = Phaser.Math.Linear(r.fromScale, r.toScale, ease);
+      r.img.setScale(s, s * 0.62);
+      r.img.setAlpha(r.alpha * (1 - k) * (1 - k * 0.5));
+    }
+
+    for (let i = this.floaters.length - 1; i >= 0; i--) {
+      const f = this.floaters[i];
+      f.age += dtMs;
+      const k = f.age / f.life;
+      if (k >= 1) {
+        f.obj.destroy();
+        this.floaters.splice(i, 1);
+        continue;
+      }
+      const rise = f.vy * dt * (1 - k * 0.7);
+      f.obj.y -= rise;
+      f.obj.setAlpha(k < 0.1 ? k / 0.1 : 1 - Math.pow(Math.max(0, (k - 0.55) / 0.45), 1.5));
+      f.obj.setScale(k < 0.12 ? 0.8 + (k / 0.12) * 0.24 : 1.04 - k * 0.06);
     }
   }
 }

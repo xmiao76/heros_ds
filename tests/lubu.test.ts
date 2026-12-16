@@ -1,670 +1,706 @@
 import { describe, expect, it } from 'vitest';
-import { LUBU_MAX_HP,
-  ARENA, LB_BROAD_DAMAGE, LB_BROAD_TOTAL, LB_BROAD_WINDUP, LB_GRAB_SUCCESS_TOTAL, LB_GRAB_MISS_TOTAL,
-  LB_RUSH_DAMAGE, LB_RUSH_MAX_TICKS, LB_RUSH_RECOVERY, LB_RUSH_WINDUP, LB_SPIN_COOLDOWN, LB_SPIN_DAMAGE,
-  LB_SPIN_TOTAL, LB_SPIN_WINDUP, LB_THROW_DAMAGE, LB_GUARD_TOTAL, WAKEUP_TICKS,
-  PHASE_2_HP, PHASE_3_HP,
-} from '../src/game/constants';
+import { ARENA, BOSS, MAX_HP, PHASE_THRESHOLDS } from '../src/game/constants';
 import { DuelSimulation } from '../src/game/sim/DuelSimulation';
-import type { GuanYuState, LuBuMoveId } from '../src/game/sim/types';
-import { Harness } from './helpers';
+import type { BossMove, DuelEvent } from '../src/game/sim/types';
+import { cmd, makeSim, ofType, place, playerHits, run, runWith, startBossMove } from './helpers';
 
-interface AiOpts {
-  phase?: 1 | 2 | 3;
-  gyX?: number;
-  gyY?: number;
-  lbX?: number;
-  lbY?: number;
-  gyState?: GuanYuState;
-  closeTicks?: number;
-  lastPlayerHitAt?: number;
-  history?: LuBuMoveId[];
-  guardReadyAt?: number;
-  spinReadyAt?: number;
+function bossHitsTaken(events: DuelEvent[]): DuelEvent[] {
+  return events.filter((e) => e.type === 'hit' && e.who === 'player');
 }
 
-function chosenMove(sim: DuelSimulation): LuBuMoveId | null {
-  const lb = sim.lb;
-  return lb.state === 'guard' ? 'guard' : lb.move;
-}
+describe('phase thresholds and transitions', () => {
+  it('thresholds are 60% and 30% of the single health bar', () => {
+    expect(PHASE_THRESHOLDS).toEqual([0.6, 0.3]);
+    expect(MAX_HP.boss * PHASE_THRESHOLDS[0]).toBe(360);
+    expect(MAX_HP.boss * PHASE_THRESHOLDS[1]).toBe(180);
+  });
 
-/** Call Lü Bu's candidate chooser directly for one decision. */
-function aiChoice(seed: number, opts: AiOpts = {}): LuBuMoveId | null {
-  const sim = new DuelSimulation(seed);
-  sim.start();
-  const lb = sim.lb;
-  lb.x = opts.lbX ?? 700; lb.y = opts.lbY ?? 560; lb.facing = -1;
-  lb.phase = opts.phase ?? 1;
-  lb.thresholds[60] = lb.phase >= 2;
-  lb.thresholds[30] = lb.phase >= 3;
-  lb.history = opts.history ? [...opts.history] : [];
-  lb.idleTicks = 1_000_000; lb.state = 'idle'; lb.move = null; lb.guardActive = false;
-  lb.guardReadyAt = opts.guardReadyAt ?? 0;
-  lb.spinReadyAt = opts.spinReadyAt ?? 0;
-  lb.closeTicks = opts.closeTicks ?? 0;
-  lb.lastPlayerHitAt = opts.lastPlayerHitAt ?? -999;
-  sim.gy.x = opts.gyX ?? 580; sim.gy.y = opts.gyY ?? 560; sim.gy.state = opts.gyState ?? 'idle';
-  const chooser = sim as unknown as { chooseLuBuAction(): boolean };
-  const ok = chooser.chooseLuBuAction();
-  if (!ok) return null;
-  return chosenMove(sim);
-}
+  it('triggers phase II exactly at 60% remaining HP once, with stance queued after hit-stun', () => {
+    const sim = makeSim(201);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 660, 590);
+    sim.boss.hp = 366; // 61%
+    let events = run(sim, 1, { attack: true });
+    events = events.concat(run(sim, 21));
+    expect(sim.boss.hp).toBe(360); // exactly 60%
+    expect(sim.phase).toBe(2);
+    expect(sim.thresholdsHit).toEqual([true, false]);
+    expect(sim.boss.pendingPhaseShifts).toBe(1);
+    expect(ofType(events, 'phaseChange').filter((e) => e.phase === 2)).toHaveLength(1);
+    expect(sim.boss.state).toBe('hit'); // hit-stun first; stance is queued, not forced mid-stun
+    expect(ofType(events, 'phaseShiftStart')).toHaveLength(0);
 
-function sampleChoices(n: number, opts: AiOpts, seedBase = 1000): LuBuMoveId[] {
-  const out: LuBuMoveId[] = [];
-  for (let i = 0; i < n; i++) {
-    const id = aiChoice(seedBase + i, opts);
-    if (id) out.push(id);
+    events = events.concat(run(sim, 40));
+    expect(ofType(events, 'phaseShiftStart')).toHaveLength(1);
+    expect(sim.boss.pendingPhaseShifts).toBe(0);
+    // Stance lasts 34 ticks, then events signal the end.
+    events = events.concat(run(sim, 40));
+    expect(ofType(events, 'phaseShiftEnd')).toHaveLength(1);
+    expect(sim.boss.state).not.toBe('phaseShift');
+
+    // Further damage in phase II never re-triggers the 60% threshold.
+    sim.boss.hp = 300;
+    events = run(sim, 26, { attack: true });
+    expect(sim.phase).toBe(2);
+    expect(ofType(events, 'phaseChange')).toHaveLength(0);
+    expect(sim.boss.pendingPhaseShifts).toBe(0);
+  });
+
+  it('triggers phase III exactly at 30% remaining HP once', () => {
+    const sim = makeSim(202);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 660, 590);
+    sim.forceBossHp(186); // 31%
+    expect(sim.phase).toBe(2);
+    let events = run(sim, 1, { attack: true });
+    events = events.concat(run(sim, 21));
+    expect(sim.boss.hp).toBe(180); // exactly 30%
+    expect(sim.phase).toBe(3);
+    expect(sim.thresholdsHit).toEqual([true, true]);
+    expect(sim.boss.pendingPhaseShifts).toBe(1);
+    expect(ofType(events, 'phaseChange').map((e) => e.phase)).toEqual([3]);
+
+    events = events.concat(run(sim, 90));
+    expect(ofType(events, 'phaseShiftStart')).toHaveLength(1);
+    expect(sim.boss.pendingPhaseShifts).toBe(0);
+
+    sim.boss.hp = 120;
+    events = run(sim, 26, { attack: true });
+    expect(sim.phase).toBe(3);
+    expect(ofType(events, 'phaseChange')).toHaveLength(0);
+  });
+
+  it('does not trigger phases or stances on a lethal blow', () => {
+    const sim = makeSim(203);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 660, 590);
+    sim.boss.hp = 5;
+    let events = run(sim, 24, { attack: true });
+    expect(sim.boss.hp).toBe(0);
+    expect(sim.result).toBe('victory');
+    expect(sim.phase).toBe(1);
+    expect(sim.thresholdsHit).toEqual([false, false]);
+    expect(sim.boss.pendingPhaseShifts).toBe(0);
+    expect(ofType(events, 'phaseChange')).toHaveLength(0);
+    events = events.concat(run(sim, 90));
+    expect(ofType(events, 'phaseShiftStart')).toHaveLength(0);
+  });
+
+  it('queues the stance behind a move in progress without interrupting the duel', () => {
+    const sim = makeSim(204);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    sim.boss.hp = 366; // 61%
+    startBossMove(sim, 'broadSwing');
+    sim.drainEvents();
+    // Attack 1 starts together with the swing; its tick-20 hit crosses 60%.
+    let events = run(sim, 1, { attack: true });
+    events = events.concat(run(sim, 45));
+    expect(sim.phase).toBe(2);
+    expect(ofType(events, 'phaseChange')).toHaveLength(1);
+    // Lü Bu kept swinging; his stance comes only after the swing completes (96 ticks from start).
+    expect(sim.boss.pendingPhaseShifts).toBe(1);
+    expect(events.some((e) => e.type === 'phaseShiftStart')).toBe(false);
+    events = events.concat(run(sim, 90));
+    const shiftStart = ofType(events, 'phaseShiftStart');
+    expect(shiftStart).toHaveLength(1);
+    expect(shiftStart[0].tick).toBeGreaterThanOrEqual(95);
+  });
+
+  it('queues the stance behind a knockdown and plays it after wake-up', () => {
+    const sim = makeSim(205);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    sim.boss.hp = 365; // 60.8%: Dragon Burst (20) crosses 60% and knocks down
+    let events = run(sim, 20, { burst: true }); // hits at burst stateTick 18
+    expect(sim.boss.pendingPhaseShifts).toBe(1);
+    expect(sim.boss.state).toBe('knockdown');
+    events = events.concat(run(sim, 55)); // still knocked down / getting up
+    expect(ofType(events, 'phaseShiftStart')).toHaveLength(0);
+    events = events.concat(run(sim, 10));
+    expect(sim.boss.state).toBe('getup');
+    expect(ofType(events, 'phaseShiftStart')).toHaveLength(0);
+    events = events.concat(run(sim, 50));
+    expect(ofType(events, 'phaseShiftStart')).toHaveLength(1);
+  });
+
+  it('phase shifts do not pause the simulation or freeze the player', () => {
+    const sim = makeSim(206);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 660, 590);
+    sim.phase = 2;
+    sim.boss.state = 'idle';
+    sim.boss.stateTick = 0;
+    sim.boss.pendingPhaseShifts = 1;
+    let events = run(sim, 2); // phaseShift starts in neutral
+    expect(sim.boss.state).toBe('phaseShift');
+    const x0 = sim.player.x;
+    const y0 = sim.player.y;
+    events = events.concat(run(sim, 20, { moveX: 1, moveY: 1 }));
+    expect(sim.player.x).toBeGreaterThan(x0 + 50);
+    expect(sim.player.y).toBeGreaterThan(y0 + 30);
+    expect(sim.tickCount).toBe(22);
+    events = events.concat(run(sim, 20));
+    expect(ofType(events, 'phaseShiftStart')).toHaveLength(1);
+    expect(ofType(events, 'phaseShiftEnd')).toHaveLength(1);
+    expect(sim.boss.state).not.toBe('phaseShift');
+  });
+});
+
+describe('phase move pools', () => {
+  function setup(phase: 1 | 2 | 3): DuelSimulation {
+    const sim = makeSim(300 + phase);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    if (phase === 1) sim.forceBossHp(480); // 80%
+    if (phase === 2) sim.forceBossHp(300); // 50%
+    if (phase === 3) sim.forceBossHp(120); // 20%
+    return sim;
   }
-  return out;
-}
 
-describe('Lü Bu move pool by phase', () => {
-  it('phase 1 uses only Broad Swing, Guard and Rolling Rush', () => {
-    const ids = sampleChoices(400, { phase: 1, gyX: 580, gyState: 'attack', closeTicks: 60, lastPlayerHitAt: 0 });
-    expect(ids.length).toBeGreaterThan(380);
-    expect(new Set(ids)).toEqual(new Set(['broadSwing', 'guard', 'rollingRush']));
-    expect(ids).not.toContain('grab');
-    expect(ids).not.toContain('spinningBreakaway');
+  it('phase I offers Broad Swing, Guard and Rolling Rush but never Grab or Spin', () => {
+    const sim = setup(1);
+    sim.boss.pressureTicks = 200;
+    expect(new Set(sim.debugBossCandidates(120, 0))).toEqual(new Set(['broadSwing', 'guard']));
+    const mid = sim.debugBossCandidates(250, 0);
+    expect(mid).toContain('rush');
+    expect(mid).toContain('guard');
+    expect(mid).not.toContain('grab');
+    expect(mid).not.toContain('spin');
+    const near = sim.debugBossCandidates(120, 0);
+    expect(near).not.toContain('grab');
+    expect(near).not.toContain('spin');
   });
 
-  it('phase 2 adds Grab at close range, but still no Spinning Breakaway', () => {
-    const ids = sampleChoices(500, { phase: 2, gyX: 580, gyState: 'attack', closeTicks: 60 });
-    expect(new Set(ids)).toEqual(new Set(['broadSwing', 'guard', 'rollingRush', 'grab']));
-    expect(ids).not.toContain('spinningBreakaway');
-    // grab requires close range: at 160px it never appears
-    const far = sampleChoices(300, { phase: 2, gyX: 540, gyState: 'attack', closeTicks: 0 });
-    expect(far).not.toContain('grab');
+  it('phase II adds Grab at close range against a grounded, vulnerable Guan Yu', () => {
+    const sim = setup(2);
+    expect(sim.debugBossCandidates(120, 0)).toContain('grab');
+    expect(sim.debugBossCandidates(120, 0)).toContain('broadSwing'); // earlier moves retained
+    // Out of grab range / depth lane.
+    expect(sim.debugBossCandidates(160, 0)).not.toContain('grab');
+    expect(sim.debugBossCandidates(100, 60)).not.toContain('grab');
+    // Jumping target.
+    sim.player.z = 40;
+    expect(sim.debugBossCandidates(100, 0)).not.toContain('grab');
+    sim.player.z = 0;
+    // Invulnerable (Dragon Burst protection or wake-up protection).
+    sim.player.invulnTicks = 10;
+    expect(sim.debugBossCandidates(100, 0)).not.toContain('grab');
+    sim.player.invulnTicks = 0;
+    // Knocked down target.
+    sim.player.state = 'knockdown';
+    expect(sim.debugBossCandidates(100, 0)).not.toContain('grab');
+    sim.player.state = 'idle';
+    expect(sim.debugBossCandidates(100, 0)).toContain('grab');
+    // Grab cooldown suppresses it; phase II still never offers Spin.
+    sim.boss.pressureTicks = 200;
+    sim.boss.grabCooldown = 50;
+    const withoutGrab = sim.debugBossCandidates(120, 0);
+    expect(withoutGrab).not.toContain('grab');
+    expect(withoutGrab).not.toContain('spin');
   });
 
-  it('phase 3 adds Spinning Breakaway under pressure with a cooldown', () => {
-    const pressured = sampleChoices(600, { phase: 3, gyX: 580, gyState: 'attack', closeTicks: 40 });
-    expect(new Set(pressured)).toEqual(new Set(['broadSwing', 'guard', 'rollingRush', 'grab', 'spinningBreakaway']));
-    // Not under pressure: Guan Yu idle and passive inside spin range -> no spin
-    const calm = sampleChoices(400, { phase: 3, gyX: 580, gyState: 'idle', closeTicks: 10, lastPlayerHitAt: -999 });
-    expect(calm).not.toContain('spinningBreakaway');
-    expect(calm).toContain('grab');
-    // On cooldown -> no spin
-    const cooldown = sampleChoices(200, { phase: 3, gyX: 580, gyState: 'attack', closeTicks: 60, spinReadyAt: 500 });
-    expect(cooldown).not.toContain('spinningBreakaway');
-    // Out of range -> no spin even with pressure state
-    const far = sampleChoices(200, { phase: 3, gyX: 450, gyState: 'attack', closeTicks: 60 });
-    expect(far).not.toContain('spinningBreakaway');
+  it('phase III adds Spinning Breakaway only under pressure, with a cooldown, keeping earlier moves', () => {
+    const sim = setup(3);
+    sim.boss.pressureTicks = 0;
+    expect(sim.debugBossCandidates(120, 0)).not.toContain('spin');
+    sim.boss.pressureTicks = 80;
+    const underPressure = sim.debugBossCandidates(120, 0);
+    expect(underPressure).toContain('spin');
+    expect(underPressure).toContain('broadSwing');
+    expect(underPressure).toContain('guard');
+    expect(underPressure).toContain('grab');
+    // Out of range.
+    expect(sim.debugBossCandidates(220, 0)).not.toContain('spin');
+    // Cooldown suppresses it.
+    sim.boss.spinCooldown = 30;
+    expect(sim.debugBossCandidates(120, 0)).not.toContain('spin');
+    sim.boss.spinCooldown = 0;
+    // At mid range Rolling Rush is still retained.
+    expect(sim.debugBossCandidates(300, 0)).toContain('rush');
   });
 
-  it('never picks the same move three times in a row', () => {
-    const sim = new DuelSimulation(31337);
-    sim.start();
-    const lb = sim.lb;
-    lb.x = 700; lb.y = 560; lb.phase = 3; lb.thresholds[60] = true; lb.thresholds[30] = true;
-    sim.gy.x = 580; sim.gy.y = 560; sim.gy.state = 'attack';
-    lb.closeTicks = 50; lb.lastPlayerHitAt = 0; lb.idleTicks = 1_000_000;
-    const chooser = sim as unknown as { chooseLuBuAction(): boolean };
-    const seq: LuBuMoveId[] = [];
-    for (let i = 0; i < 500; i++) {
-      lb.state = 'idle'; lb.move = null; lb.moveTicks = 0; lb.ticks = 0; lb.guardActive = false;
-      lb.guardReadyAt = 0; lb.spinReadyAt = 0; lb.rushRecoverStart = 0; lb.grabConnected = false; lb.connectedHit = false;
-      lb.idleTicks = 1_000_000;
-      if (!chooser.chooseLuBuAction()) break;
-      const picked = chosenMove(sim);
-      if (picked) seq.push(picked);
-    }
-    expect(seq.length).toBe(500);
-    for (let i = 2; i < seq.length; i++) {
-      const triple = seq[i] === seq[i - 1] && seq[i] === seq[i - 2];
-      expect(triple, `triple ${seq[i]} at index ${i}`).toBe(false);
-    }
-    expect(new Set(seq).size).toBe(5);
+  it('phase III idle gaps are shorter than phase II and phase I', () => {
+    const avg = (r: readonly [number, number]) => (r[0] + r[1]) / 2;
+    expect(avg(BOSS.idleGapTicks[3])).toBeLessThan(avg(BOSS.idleGapTicks[2]));
+    expect(avg(BOSS.idleGapTicks[2])).toBeLessThan(avg(BOSS.idleGapTicks[1]));
+    expect(BOSS.idleGapTicks[3][1]).toBeLessThan(BOSS.idleGapTicks[1][0]);
   });
 
-  it('shortens idle gaps as phases advance', () => {
-    const sim = new DuelSimulation(4711);
-    sim.start();
-    const gapFn = sim as unknown as { lbGap(): number };
-    const stats: Record<number, { min: number; max: number; avg: number }> = {};
-    for (const phase of [1, 2, 3] as const) {
-      sim.lb.phase = phase;
-      const samples: number[] = [];
-      for (let i = 0; i < 400; i++) samples.push(gapFn.lbGap());
-      stats[phase] = {
-        min: Math.min(...samples), max: Math.max(...samples),
-        avg: samples.reduce((a, b) => a + b, 0) / samples.length,
-      };
-    }
-    expect(stats[1].min).toBeGreaterThanOrEqual(54);
-    expect(stats[1].max).toBeLessThanOrEqual(84);
-    expect(stats[2].min).toBeGreaterThanOrEqual(42);
-    expect(stats[2].max).toBeLessThanOrEqual(66);
-    expect(stats[3].min).toBeGreaterThanOrEqual(24);
-    expect(stats[3].max).toBeLessThanOrEqual(40);
-    expect(stats[3].avg).toBeLessThan(stats[2].avg);
-    expect(stats[2].avg).toBeLessThan(stats[1].avg);
-  });
-});
-
-describe('Lü Bu Broad Swing', () => {
-  it('telegraphs for 42 ticks, then hits at tick 42 for 14 damage and recovers until tick 84', () => {
-    const h = new Harness(301);
-    h.place(580, 560, 700, 560, false);
-    h.pinLuBu(700, 560);
-    expect(h.sim.debugStartLuBuMove('broadSwing')).toBe(true);
-    const tele = h.sim.events.at(-1);
-    expect(tele).toMatchObject({ type: 'telegraph', fighter: 'luBu', move: 'broadSwing', ticks: LB_BROAD_WINDUP, dir: -1 });
-    let hitAt = -1;
-    let idleAt = -1;
-    for (let step = 1; step <= 100; step++) {
-      const ev = h.step({});
-      if (hitAt < 0 && ev.some((e) => e.type === 'hit' && e.fighter === 'luBu')) hitAt = step;
-      if (idleAt < 0 && h.lb.state === 'idle') idleAt = step;
-    }
-    expect(hitAt).toBe(LB_BROAD_WINDUP + 1);
-    expect(idleAt).toBe(LB_BROAD_TOTAL);
-    expect(h.gy.hp).toBe(100 - LB_BROAD_DAMAGE);
-    expect(h.log.filter((e) => e.type === 'hit' && e.fighter === 'luBu')).toHaveLength(1);
-  });
-
-  it('misses when Guan Yu steps out of depth, moves out of reach, or stands behind Lü Bu at the warning', () => {
-    // depth sidestep
-    const h1 = new Harness(302);
-    h1.place(580, 560 + 50, 700, 560, false);
-    h1.pinLuBu(700, 560);
-    h1.sim.debugStartLuBuMove('broadSwing');
-    h1.stepN(LB_BROAD_WINDUP + 2);
-    expect(h1.gy.hp).toBe(100);
-    expect(h1.log.some((e) => e.type === 'miss' && e.fighter === 'luBu' && e.move === 'broadSwing')).toBe(true);
-    // out of horizontal reach
-    const h2 = new Harness(303);
-    h2.place(500, 560, 700, 560, false);
-    h2.pinLuBu(700, 560);
-    h2.sim.debugStartLuBuMove('broadSwing');
-    h2.stepN(LB_BROAD_WINDUP + 2);
-    expect(h2.gy.hp).toBe(100);
-    // behind Lü Bu at the hit tick
-    const h3 = new Harness(304);
-    h3.place(580, 560, 700, 560, false);
-    h3.pinLuBu(700, 560);
-    h3.sim.debugStartLuBuMove('broadSwing');
-    h3.stepN(10);
-    h3.gy.x = 820; h3.gy.y = 560;
-    h3.stepN(LB_BROAD_WINDUP - 5);
-    expect(h3.gy.hp).toBe(100);
-  });
-});
-
-describe('Lü Bu Rolling Rush', () => {
-  it('locks its direction when the warning begins, travels straight, hits once and recovers', () => {
-    const h = new Harness(311);
-    h.place(580, 560, 960, 560, false);
-    h.sim.debugStartLuBuMove('rollingRush');
-    expect(h.sim.events.at(-1)).toMatchObject({ type: 'telegraph', move: 'rollingRush', ticks: LB_RUSH_WINDUP, dir: -1 });
-    // 380px gap -> contact when within 64px, at the 34th active tick => move tick 73 => step 74
-    let hitStep = -1;
-    let idleStep = -1;
-    let rushStartX = 0, rushEndX = 0;
-    for (let step = 1; step <= 140; step++) {
-      const ev = h.step({});
-      if (step === LB_RUSH_WINDUP + 1) rushStartX = h.lb.x;
-      if (hitStep < 0 && ev.some((e) => e.type === 'hit' && e.fighter === 'luBu')) hitStep = step;
-      if (idleStep < 0 && h.lb.state === 'idle') { idleStep = step; rushEndX = h.lb.x; }
-    }
-    expect(hitStep).toBe(LB_RUSH_WINDUP + 34); // step 74
-    expect(h.gy.hp).toBe(100 - LB_RUSH_DAMAGE);
-    expect(h.log.filter((e) => e.type === 'hit' && e.fighter === 'luBu')).toHaveLength(1);
-    expect(idleStep).toBe(LB_RUSH_WINDUP + LB_RUSH_MAX_TICKS + LB_RUSH_RECOVERY); // 122
-    expect(rushEndX).toBeCloseTo(960 - 336, 3);
-    expect(rushEndX).toBeLessThan(rushStartX);
-  });
-
-  it('keeps rushing in the locked direction if Guan Yu crosses behind after the warning begins', () => {
-    const h = new Harness(312);
-    h.place(580, 560, 960, 560, false);
-    h.sim.debugStartLuBuMove('rollingRush');
-    expect(h.lb.moveDir).toBe(-1);
-    h.stepN(5);
-    // Guan Yu teleports behind Lü Bu's back mid-warning; the rush direction must stay locked to the left.
-    h.gy.x = 1060; h.gy.y = 560;
-    let rushEndX = 0, idleStep = -1;
-    for (let step = 6; step <= 140; step++) {
-      h.step({});
-      if (idleStep < 0 && h.lb.state === 'idle') { idleStep = step; rushEndX = h.lb.x; }
-    }
-    expect(h.lb.moveDir === -1 || h.lb.move === null).toBe(true);
-    expect(rushEndX).toBeCloseTo(960 - 336, 3);
-    expect(h.gy.hp).toBe(100);
-    expect(idleStep).toBe(122);
-    expect(h.log.some((e) => e.type === 'miss' && e.fighter === 'luBu' && e.move === 'rollingRush')).toBe(true);
-  });
-
-  it('stops at the arena wall, recovers there and can be punished during the recovery', () => {
-    const h = new Harness(313);
-    h.place(144, 612, 236, 560, false); // Guan Yu in the left corner lane, out of depth reach (52 > 40)
-    h.sim.debugStartLuBuMove('rollingRush');
-    // wall 104px away -> 12 active ticks, then recovery
-    let stepsToIdle = 0;
-    for (let step = 1; step <= 130; step++) {
-      h.step({});
-      if (h.lb.state === 'idle') { stepsToIdle = step; break; }
-    }
-    expect(h.lb.x).toBe(ARENA.xMin);
-    expect(stepsToIdle).toBe(40 + 12 + 46);
-    expect(h.gy.hp).toBe(100);
-    // punish during recovery: put Guan Yu in front of Lü Bu mid-recovery and hit
-    const h2 = new Harness(314);
-    h2.place(580, 615, 960, 560, false); // Guan Yu safely out of the rush lane
-    h2.sim.debugStartLuBuMove('rollingRush');
-    // wait until rush ends (step 40 + 36 = 76 moves; recovery begins at step 77)
-    for (let step = 1; step <= 77; step++) h2.step({});
-    expect(h2.lb.state).toBe('attack');
-    expect(h2.lb.move).toBe('rollingRush');
-    expect(h2.lb.x).toBeCloseTo(624, 3);
-    expect(h2.gy.hp).toBe(100);
-    h2.place(640, 560, 624, 560, false); // Guan Yu now in front (to the right) of Lü Bu, facing left
-    h2.gy.facing = -1;
-    h2.lb.facing = -1;
-    h2.step({ attack: true });
-    h2.stepN(9);
-    expect(h2.lb.hp).toBe(LUBU_MAX_HP - 5);
-    expect(h2.lb.state).toBe('attack'); // super armor: still recovering
-  });
-});
-
-describe('Lü Bu Grab and Throw', () => {
-  it('connects at tick 36, holds aloft, releases at tick 60 and applies 15 damage only once on landing', () => {
-    const h = new Harness(321);
-    h.place(600, 560, 700, 560, false);
-    h.pinLuBu(700, 560);
-    h.sim.debugStartLuBuMove('grab');
-    const events: { step: number; type: string; amount?: number }[] = [];
-    let gyHpAtGrab = -1, gyHpAtRelease = -1;
-    let grabStep = -1, releaseStep = -1, landStep = -1, idleStep = -1;
-    let heldTicks = 0;
-    for (let step = 1; step <= 110; step++) {
-      const ev = h.step({});
-      for (const e of ev) if (['grabConnect', 'grabMiss', 'throwRelease', 'throwLand', 'hit', 'land'].includes(e.type)) {
-        events.push({ step, type: e.type, amount: e.amount });
+  it('never selects the same move three times in a row (many seeds, all phases)', () => {
+    type Internal = { chooseBossMove(dist: number, dy: number): BossMove | null };
+    for (let seed = 1; seed <= 40; seed++) {
+      const sim = new DuelSimulation(seed);
+      sim.freezeBossAi(true);
+      place(sim, 500, 590, 650, 590);
+      sim.forceBossHp(60); // phase III: all five moves available at this range
+      const internal = sim as unknown as Internal;
+      let previous: BossMove | null = null;
+      let runLength = 0;
+      const seen = new Set<BossMove>();
+      for (let i = 0; i < 250; i++) {
+        sim.boss.pressureTicks = 100;
+        sim.boss.guardCooldown = 0;
+        sim.boss.grabCooldown = 0;
+        sim.boss.spinCooldown = 0;
+        sim.boss.rushCooldown = 0;
+        sim.boss.decisionTimer = 0;
+        const move = internal.chooseBossMove(120, 0);
+        expect(move).not.toBeNull();
+        seen.add(move as BossMove);
+        if (move === previous) runLength++;
+        else {
+          previous = move;
+          runLength = 1;
+        }
+        expect(runLength).toBeLessThan(3);
       }
-      if (grabStep < 0 && h.gy.state === 'grabbed') { grabStep = step; gyHpAtGrab = h.gy.hp; }
-      if (h.gy.state === 'grabbed' && h.gy.z > 0) heldTicks++;
-      if (releaseStep < 0 && h.gy.state === 'thrown') { releaseStep = step; gyHpAtRelease = h.gy.hp; }
-      if (landStep < 0 && ev.some((e) => e.type === 'throwLand')) landStep = step;
-      if (idleStep < 0 && h.lb.state === 'idle') idleStep = step;
+      expect(seen.size).toBeGreaterThanOrEqual(3);
     }
-    expect(grabStep).toBe(37); // move tick 36 -> step 37
-    expect(releaseStep).toBe(61); // move tick 60 -> step 61
-    expect(gyHpAtGrab).toBe(100);
-    expect(gyHpAtRelease).toBe(100); // no damage on grab or release
-    expect(heldTicks).toBeGreaterThan(15);
-    expect(landStep).toBeGreaterThan(releaseStep);
-    expect(landStep).toBe(releaseStep + 22);
-    expect(events.filter((e) => e.type === 'throwLand')).toEqual([{ step: landStep, type: 'throwLand', amount: LB_THROW_DAMAGE }]);
-    expect(h.gy.hp).toBe(100 - LB_THROW_DAMAGE);
-    expect(idleStep).toBe(LB_GRAB_SUCCESS_TOTAL); // step 94
-    // Guan Yu is down after landing, then gets up with wake-up protection
-    expect(h.gy.state).not.toBe('idle');
-    h.stepUntil(() => h.gy.state === 'idle', 80);
-    expect(h.gy.wakeupUntil).toBeGreaterThan(h.sim.now);
-    expect(h.gy.hp).toBe(100 - LB_THROW_DAMAGE);
-  });
-
-  it('tracks Guan Yu into Lü Bu\'s hand while held and throws him in the facing direction', () => {
-    const h = new Harness(322);
-    h.place(600, 560, 700, 560, false);
-    h.pinLuBu(700, 560);
-    h.sim.debugStartLuBuMove('grab');
-    h.stepN(45);
-    expect(h.gy.state).toBe('grabbed');
-    expect(h.gy.x).toBeCloseTo(700 - 44, 3);
-    expect(h.gy.y).toBe(560);
-    expect(h.gy.z).toBe(46);
-    h.stepN(16); // now at step 61: released
-    expect(h.gy.state).toBe('thrown');
-    expect(h.gy.kbVx).toBeLessThan(0); // thrown toward the left, the way Lü Bu faces
-    expect(h.gy.facing).toBe(1); // Guan Yu now faces his attacker
-    const xAtRelease = h.gy.x;
-    h.stepN(22);
-    expect(h.gy.x).toBeLessThan(xAtRelease - 80);
-    expect(h.gy.state).toBe('down');
-  });
-
-  it('a missed grab (depth dodge) leaves Guan Yu free to move and attack during the whiff recovery', () => {
-    const h = new Harness(323);
-    h.place(600, 610, 700, 560, false); // 50px deeper than grab depth tolerance (40)
-    h.pinLuBu(700, 560);
-    h.sim.debugStartLuBuMove('grab');
-    let ev = h.stepN(37); // steps 1..37; the grab attempt happens at move tick 36 (step 37)
-    expect(ev.some((e) => e.type === 'grabMiss')).toBe(true);
-    expect(h.lb.state).toBe('attack');
-    expect(h.gy.state).not.toBe('grabbed');
-    // Guan Yu is free: move toward Lü Bu and attack during the 34-tick whiff recovery
-    for (let i = 0; i < 8; i++) h.step({ moveY: -1, moveX: 1 }); // steps 38..45
-    expect(h.gy.state === 'walk' || h.gy.state === 'idle').toBe(true);
-    expect(h.gy.y).toBeLessThan(610);
-    h.step({ attack: true }); // step 46
-    h.stepN(7); // steps 47..53: attack1 connects on step 53 while Lü Bu is still recovering
-    expect(h.lb.hp).toBe(LUBU_MAX_HP - 5);
-    let idleStep = 0;
-    for (let step = 54; step <= 90; step++) { h.step({}); if (h.lb.state === 'idle') { idleStep = step; break; } }
-    expect(idleStep).toBe(LB_GRAB_MISS_TOTAL); // step 70
-  });
-
-  it('cannot grab an airborne Guan Yu: a missed jump-grab leaves him free and the whiff is punishable', () => {
-    const h = new Harness(324);
-    h.place(600, 560, 700, 560, false);
-    h.pinLuBu(700, 560);
-    h.sim.debugStartLuBuMove('grab');
-    h.step({ jump: true }); // step 1
-    h.stepN(35); // step 36; airborne
-    expect(h.gy.state).toBe('jump');
-    const ev = h.step({}); // step 37: grab tick
-    expect(ev.some((e) => e.type === 'grabMiss')).toBe(true);
-    expect(h.gy.state).not.toBe('grabbed');
-    // wait for landing then hit during the remaining whiff recovery
-    for (let i = 0; i < 30 && !['idle', 'walk'].includes(h.gy.state); i++) h.step({});
-    expect(h.gy.hp).toBe(100);
-    h.step({ attack: true });
-    h.stepN(8);
-    expect(h.lb.hp).toBe(LUBU_MAX_HP - 5);
-  });
-
-  it('cannot grab through Dragon Burst protection: the burst then knocks Lü Bu out of the grab', () => {
-    const h = new Harness(325);
-    h.place(600, 560, 700, 560, false);
-    h.pinLuBu(700, 560);
-    h.sim.debugStartLuBuMove('grab');
-    // steps 1..27 idle; Burst starts on step 28 (now 27 -> protection until 55; grab tick is step 37)
-    h.stepN(27);
-    h.step({ burst: true });
-    let grabMissAt = -1, burstHitAt = -1;
-    for (let step = 29; step <= 75; step++) {
-      const ev = h.step({});
-      if (ev.some((e) => e.type === 'grabMiss')) grabMissAt = step;
-      if (ev.some((e) => e.type === 'hit' && e.fighter === 'guanYu')) burstHitAt = step;
-    }
-    expect(grabMissAt).toBe(37);
-    expect(burstHitAt).toBe(28 + 19); // Burst start step + hit tick 18 + 1
-    expect(h.gy.hp).toBe(100 - 5);
-    expect(h.lb.hp).toBe(LUBU_MAX_HP - 16);
-    expect(h.gy.state).not.toBe('grabbed');
   });
 });
 
-describe('Lü Bu Spinning Breakaway', () => {
-  it('winds up for 34 ticks, hits radially for 14 and knocks Guan Yu down, then recovers for a long window', () => {
-    const h = new Harness(331);
-    h.place(580, 560, 700, 560, false);
-    h.pinLuBu(700, 560);
-    h.lb.phase = 3; h.lb.thresholds[60] = true; h.lb.thresholds[30] = true;
-    h.sim.debugStartLuBuMove('spinningBreakaway');
-    expect(h.sim.events.at(-1)).toMatchObject({ type: 'telegraph', move: 'spinningBreakaway', ticks: LB_SPIN_WINDUP });
-    const events: { step: number; type: string }[] = [];
-    let hitStep = -1, idleStep = -1;
-    for (let step = 1; step <= 120; step++) {
-      const ev = h.step({});
-      for (const e of ev) if (e.type === 'hit' || e.type === 'knockdown') events.push({ step, type: e.type });
-      if (hitStep < 0 && ev.some((e) => e.type === 'hit' && e.fighter === 'luBu')) hitStep = step;
-      if (idleStep < 0 && h.lb.state === 'idle') idleStep = step;
-    }
-    expect(hitStep).toBe(LB_SPIN_WINDUP + 1); // step 35
-    expect(idleStep).toBe(LB_SPIN_TOTAL); // step 110
-    expect(h.log.filter((e) => e.type === 'hit' && e.fighter === 'luBu')).toHaveLength(1);
-    expect(h.gy.hp).toBe(100 - LB_SPIN_DAMAGE);
-    expect(h.lb.spinReadyAt).toBe((LB_SPIN_TOTAL - 1) + LB_SPIN_COOLDOWN); // started on tick 109 + 80
-    expect(events.some((e) => e.type === 'knockdown')).toBe(true);
+describe('Broad Swing', () => {
+  it('warns for 40 ticks with a distinct telegraph, hits once for 14 at contact', () => {
+    const sim = makeSim(401);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    startBossMove(sim, 'broadSwing');
+    const viewAtStart = sim.view();
+    expect(viewAtStart.boss.telegraph?.kind).toBe('broadSwing');
+    expect(viewAtStart.boss.telegraph?.total).toBe(BOSS.broadSwing.windup);
+    expect(viewAtStart.boss.telegraph?.ticksLeft).toBe(40);
+    expect(viewAtStart.boss.telegraph?.range).toBe(BOSS.broadSwing.range);
+    expect(viewAtStart.boss.telegraph?.depth).toBe(BOSS.broadSwing.depth);
+    const events = run(sim, 60);
+    expect(ofType(events, 'broadSwingWindup')).toHaveLength(1);
+    const hits = bossHitsTaken(events);
+    expect(hits).toHaveLength(1);
+    expect(hits[0].tick).toBe(39); // 40th step after the warning started
+    expect(hits[0].damage).toBe(14);
+    expect(hits[0].move).toBe('broadSwing');
+    expect(sim.player.hp).toBe(MAX_HP.player - 14);
+    const view = sim.view();
+    expect(view.boss.telegraph).toBeNull();
+    expect(view.boss.state).toBe('broadSwing');
   });
 
-  it('misses outside its radius or depth, and a jump clears the spin', () => {
-    const cases: Array<{ name: string; setup: (h: Harness) => void }> = [
-      { name: 'horizontal radius', setup: (h) => h.place(520, 560, 700, 560, false) }, // 180 > 150
-      { name: 'depth radius', setup: (h) => h.place(580, 630, 700, 560, false) }, // 70 > 62
-    ];
-    for (const c of cases) {
-      const h = new Harness(332);
-      c.setup(h);
-      h.pinLuBu(700, 560);
-      h.lb.phase = 3; h.lb.thresholds[60] = true; h.lb.thresholds[30] = true;
-      h.sim.debugStartLuBuMove('spinningBreakaway');
-      h.stepN(LB_SPIN_WINDUP + 1);
-      expect(h.gy.hp, c.name).toBe(100);
-      expect(h.log.some((e) => e.type === 'miss' && e.move === 'spinningBreakaway'), c.name).toBe(true);
-    }
-    const hj = new Harness(333);
-    hj.place(580, 560, 700, 560, false);
-    hj.pinLuBu(700, 560);
-    hj.lb.phase = 3; hj.lb.thresholds[60] = true; hj.lb.thresholds[30] = true;
-    hj.sim.debugStartLuBuMove('spinningBreakaway');
-    hj.stepN(3);
-    hj.step({ jump: true }); // jump starts on step 4; spin hit lands at step 35 (31 physics ticks -> z ~= 64 > 52)
-    hj.stepN(36);
-    expect(hj.gy.hp).toBe(100);
-    expect(hj.log.some((e) => e.type === 'miss' && e.move === 'spinningBreakaway')).toBe(true);
-  });
-
-  it('leaves a long recovery that Guan Yu can punish after getting up', () => {
-    const h = new Harness(334);
-    h.place(580, 560, 700, 560, false);
-    h.pinLuBu(700, 560);
-    h.lb.phase = 3; h.lb.thresholds[60] = true; h.lb.thresholds[30] = true;
-    h.sim.debugStartLuBuMove('spinningBreakaway');
-    // spin hits at step 35; Guan Yu lands, lies, gets up and can act again from step 94
-    let hitStep = -1, landedStep = -1, actionableStep = -1;
-    for (let step = 1; step <= 130; step++) {
-      h.step({});
-      if (hitStep < 0 && h.gy.state === 'launched') hitStep = step;
-      if (hitStep >= 0 && landedStep < 0 && h.gy.state === 'down') landedStep = step;
-      if (landedStep >= 0 && (h.gy.state === 'idle' || h.gy.state === 'walk')) { actionableStep = step; break; }
-    }
-    expect(hitStep).toBe(35);
-    expect(landedStep).toBe(48);
-    expect(actionableStep).toBe(94);
-    expect(h.gy.hp).toBe(100 - LB_SPIN_DAMAGE);
-    // Lü Bu is still in recovery (until step 110). Attack now: hit lands 7 ticks after the press.
-    h.gy.x = 580; h.gy.y = 560; h.gy.facing = 1;
-    h.step({ attack: true });
-    const ev = h.stepN(8);
-    expect(ev.some((e) => e.type === 'hit' && e.fighter === 'guanYu')).toBe(true);
-    expect(h.lb.hp).toBe(LUBU_MAX_HP - 5);
-    expect(h.lb.state).toBe('attack'); // super armor, still in spin recovery
+  it('can be escaped by stepping out in depth, stepping behind, or leaving range', () => {
+    // Depth escape.
+    let sim = makeSim(402);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    startBossMove(sim, 'broadSwing');
+    let events = run(sim, 44, { moveY: 1 });
+    expect(bossHitsTaken(events)).toHaveLength(0);
+    expect(Math.abs(sim.player.y - sim.boss.y)).toBeGreaterThan(BOSS.broadSwing.depth);
+    // Behind escape (slip past from point-blank range before contact).
+    sim = makeSim(402);
+    sim.freezeBossAi(true);
+    place(sim, 560, 590, 620, 590);
+    startBossMove(sim, 'broadSwing');
+    events = run(sim, 44, { moveX: 1 });
+    expect(bossHitsTaken(events)).toHaveLength(0);
+    expect(sim.player.x).toBeGreaterThan(sim.boss.x);
+    // Out of range.
+    sim = makeSim(402);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 760, 590); // 260 px away when the swing begins
+    sim.forceBossMove('broadSwing');
+    events = run(sim, 44);
+    expect(bossHitsTaken(events)).toHaveLength(0);
   });
 });
 
-describe('Lü Bu phase thresholds', () => {
-  it('triggers phase 2 exactly once at 60% HP and phase 3 exactly once at 30% HP, with a 30-tick stance', () => {
-    const P2 = PHASE_2_HP;
-    const P3 = PHASE_3_HP;
-    expect(P2).toBeLessThan(LUBU_MAX_HP);
-    expect(P3).toBeLessThan(P2);
-    const h = new Harness(341);
-    h.place(580, 560, 700, 560);
-    h.lb.hp = P2 + 2;
-    h.step({ attack: true }); // step 1
-    h.step({ attack: true }); // step 2: queue attack2
-    h.stepN(6); // steps 3..8: attack1 lands on step 8
-    expect(h.lb.hp).toBe(P2 - 3);
-    expect(h.lb.phase).toBe(2);
-    expect(h.lb.thresholds).toEqual({ 60: true, 30: false });
-    // The threshold hit staggers Lü Bu first; the phase stance is queued and starts once he is neutral.
-    expect(h.lb.state).toBe('hit');
-    expect(h.lb.pendingPhaseShift).toBe(true);
-    expect(h.log.filter((e) => e.type === 'phase')).toEqual([
-      expect.objectContaining({ type: 'phase', fighter: 'luBu', phase: 2, amount: 1 }),
-    ]);
-    // Stagger spans steps 9..24, phase stance steps 25..54 (30 ticks), then idle.
-    h.stepN(16); // step 24
-    expect(h.lb.state).toBe('idle');
-    h.stepN(1); // step 25
-    expect(h.lb.state).toBe('phaseShift');
-    expect(h.lb.pendingPhaseShift).toBe(false);
-    // A queued chain follow-up lands during the stance: damage applies, super armor holds, no new phase event.
-    h.stepN(6); // step 31: attack2 hits
-    expect(h.lb.hp).toBe(P2 - 8);
-    expect(h.lb.phase).toBe(2);
-    expect(h.lb.state).toBe('phaseShift');
-    h.stepN(24); // step 55: stance ended on step 54
-    expect(h.lb.state).toBe('idle');
-    expect(h.log.filter((e) => e.type === 'phase')).toHaveLength(1);
-    // second threshold: drop Lü Bu just above the 30% threshold. J pressed on step 56 is still inside
-    // the post-attack2 grace window, so it continues the chain with attack 3 (6 damage, hit tick 9 -> step 66).
-    h.lb.hp = P3 + 2;
-    h.step({ attack: true }); // step 56
-    h.stepN(10); // steps 57..66: attack3 lands (P3+2 -> P3-4)
-    expect(h.lb.hp).toBe(P3 - 4);
-    expect(h.lb.phase).toBe(3);
-    expect(h.lb.thresholds).toEqual({ 60: true, 30: true });
-    const phases = h.log.filter((e) => e.type === 'phase');
-    expect(phases).toHaveLength(2);
-    expect(phases[1]).toMatchObject({ phase: 3, amount: 2 });
-    expect(h.lb.state).toBe('hit');
-    expect(h.lb.pendingPhaseShift).toBe(true);
-    // attack3 staggers for 18 ticks (steps 67..84), phase-3 stance steps 85..114, idle from step 115
-    h.stepN(19); // step 85
-    expect(h.lb.state).toBe('phaseShift');
-    h.stepN(30); // step 115
-    expect(h.lb.state).toBe('idle');
-    // additional hits never fire the phase event again
-    h.lb.hp = P3 - 20;
-    h.step({ attack: true }); // step 116
-    h.stepN(9); // hit lands on step 123
-    expect(h.lb.hp).toBe(P3 - 25);
-    expect(h.log.filter((e) => e.type === 'phase')).toHaveLength(2);
-    expect(h.lb.phase).toBe(3);
+describe('Rolling Rush', () => {
+  it('locks direction at warning start, travels straight, and misses a target who crosses behind', () => {
+    const sim = makeSim(501);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 640, 590); // 140 px apart, boss facing left
+    startBossMove(sim, 'rush');
+    const tv = sim.view().boss.telegraph;
+    expect(tv?.kind).toBe('rush');
+    expect(tv?.facing).toBe(-1);
+    expect(tv?.rushTravel).toBe(BOSS.rush.maxTravel);
+    const lane = sim.boss.y;
+    const startX = sim.boss.x;
+    run(sim, 10);
+    // Step around behind Lü Bu during the warning.
+    sim.player.x = 790;
+    const events = run(sim, 115);
+    expect(sim.boss.rushDir).toBe(-1);
+    expect(sim.boss.y).toBe(lane);
+    expect(sim.boss.x).toBeCloseTo(startX - BOSS.rush.maxTravel, 0);
+    expect(bossHitsTaken(events)).toHaveLength(0);
+    expect(sim.player.hp).toBe(MAX_HP.player);
+    // Clear recovery begins after the full straight charge.
+    expect(ofType(events, 'rushCharge')).toHaveLength(1);
+    expect(ofType(events, 'rushRecover')).toHaveLength(1);
+    expect(sim.boss.state).toBe('idle');
   });
 
-  it('crossing both thresholds with one hit jumps straight to phase 3 and marks both thresholds', () => {
-    const P3 = PHASE_3_HP;
-    const h = new Harness(342);
-    h.place(580, 560, 700, 560);
-    h.step({ attack: true }); // step 1: attack1 starts
-    h.stepN(6); // steps 2..7: attack1 runs its startup
-    // Set the HP atomically just before the hit tick so the same hit crosses 60% and 30% together.
-    h.lb.hp = P3 + 2;
-    h.lb.phase = 1;
-    h.lb.thresholds[60] = false;
-    h.lb.thresholds[30] = false;
-    const hitEvents = h.step({}); // step 8: attack1 lands (P3+2 -> P3-3)
-    expect(hitEvents.some((e) => e.type === 'hit')).toBe(true);
-    expect(h.lb.hp).toBe(P3 - 3);
-    expect(h.lb.phase).toBe(3);
-    expect(h.lb.thresholds).toEqual({ 60: true, 30: true });
-    const phases = h.log.filter((e) => e.type === 'phase');
-    expect(phases).toHaveLength(1);
-    expect(phases[0]).toMatchObject({ phase: 3, amount: 1 });
-    expect(h.lb.pendingPhaseShift).toBe(true); // staggered first
-    h.stepN(16); // steps 9..24: stagger ends
-    expect(h.lb.state).toBe('idle');
-    h.stepN(1); // step 25: stance starts
-    expect(h.lb.state).toBe('phaseShift');
-    h.stepN(30); // steps 26..55: 30-tick stance ends on step 55? end at step 54 -> idle
-    expect(h.lb.state).toBe('idle');
-    expect(h.lb.phase).toBe(3);
-    expect(h.lb.idleTicks).toBeGreaterThanOrEqual(24);
-    expect(h.lb.idleTicks).toBeLessThanOrEqual(40);
-    expect(h.log.filter((e) => e.type === 'phase')).toHaveLength(1);
+  it('hits a target in the locked lane once for 13, stops shortly after, then recovers', () => {
+    const sim = makeSim(502);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 720, 590);
+    const startX = sim.boss.x;
+    startBossMove(sim, 'rush');
+    const events = run(sim, 130);
+    const hits = bossHitsTaken(events);
+    expect(hits).toHaveLength(1);
+    expect(hits[0].damage).toBe(13);
+    expect(hits[0].move).toBe('rush');
+    expect(sim.player.hp).toBe(MAX_HP.player - 13);
+    const charge = ofType(events, 'rushCharge');
+    const recover = ofType(events, 'rushRecover');
+    expect(charge).toHaveLength(1);
+    expect(recover).toHaveLength(1);
+    const travelled = startX - sim.boss.x;
+    expect(travelled).toBeGreaterThan(90);
+    expect(travelled).toBeLessThan(BOSS.rush.maxTravel);
+    // Contact happens during charge, before recovery.
+    expect(hits[0].tick).toBeGreaterThan(charge[0].tick);
+    expect(hits[0].tick).toBeLessThan(recover[0].tick);
+    // 44-tick recovery after the charge ends.
+    expect(recover[0].tick - charge[0].tick).toBeLessThan(60);
+    expect(sim.boss.state).toBe('idle');
   });
 
-  it('cancels an in-progress move into the phase stance when the threshold is crossed mid-windup', () => {
-    const h = new Harness(343);
-    h.place(580, 560, 700, 560, false);
-    h.pinLuBu(700, 560);
-    h.lb.hp = PHASE_2_HP + 2;
-    h.sim.debugStartLuBuMove('broadSwing');
-    h.step({ attack: true });
-    h.stepN(8); // attack1 lands on step 8 during the Broad Swing windup
-    expect(h.lb.hp).toBe(PHASE_2_HP - 3);
-    expect(h.lb.phase).toBe(2);
-    expect(h.lb.state).toBe('phaseShift');
-    expect(h.lb.move).toBeNull();
-    // the cancelled Broad Swing never hits
-    h.stepN(50);
-    expect(h.gy.hp).toBe(100);
+  it('is escaped by stepping out of the lane and by jumping', () => {
+    let sim = makeSim(503);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 720, 590);
+    startBossMove(sim, 'rush');
+    let events = run(sim, 85, { moveY: 1 });
+    expect(bossHitsTaken(events)).toHaveLength(0);
+    expect(sim.player.hp).toBe(MAX_HP.player);
+    // Jump escape timed so Guan Yu is above the height limit when the rush arrives.
+    sim = makeSim(503);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 640, 590);
+    startBossMove(sim, 'rush');
+    run(sim, 18);
+    events = run(sim, 1, { jump: true });
+    events = events.concat(run(sim, 55));
+    expect(bossHitsTaken(events)).toHaveLength(0);
   });
 
-  it('queues the phase stance until after a knockdown + get-up when the threshold is crossed by the knockdown hit', () => {
-    const h = new Harness(344);
-    h.place(580, 560, 700, 560);
-    // P3+19 -> +14 -> +9 -> +3 -> P3-7: the fourth (knockdown) hit crosses the 30% threshold.
-    const startHp = PHASE_3_HP + 19;
-    h.lb.hp = startHp;
-    h.lb.phase = 2;
-    h.lb.thresholds[60] = true;
-    h.step({ attack: true }); // step 1
-    h.step({ attack: true }); // step 2: queue attack2
-    h.stepN(28); // through step 30
-    h.step({ attack: true }); // step 31: attack2 lands, queue attack3
-    h.stepN(28); // through step 59
-    h.step({ attack: true }); // step 60: queue attack4
-    let hit4Step = -1;
-    let phaseEventStep = -1;
-    const seen: string[] = [];
-    let enteredPhaseShiftAfterGetup = false;
-    let wasGetup = false;
-    for (let step = 61; step <= 230; step++) {
-      const ev = h.step({});
-      if (hit4Step < 0 && ev.some((e) => e.type === 'hit' && e.move === 'attack4')) hit4Step = step;
-      if (phaseEventStep < 0 && ev.some((e) => e.type === 'phase')) phaseEventStep = step;
-      if (seen.at(-1) !== h.lb.state) seen.push(h.lb.state);
-      if (h.lb.state === 'getup') wasGetup = true;
-      if (wasGetup && h.lb.state === 'phaseShift') { enteredPhaseShiftAfterGetup = true; break; }
+  it('stops at the arena wall, emits a wall event once, and misses a target outside the lane', () => {
+    const sim = makeSim(504);
+    sim.freezeBossAi(true);
+    place(sim, 100, 640, 210, 590); // boss at x=210 facing left, Guan Yu out of lane on the left
+    startBossMove(sim, 'rush');
+    const events = run(sim, 110);
+    expect(sim.boss.x).toBe(ARENA.left);
+    expect(ofType(events, 'rushWall')).toHaveLength(1);
+    expect(bossHitsTaken(events)).toHaveLength(0);
+    expect(sim.boss.state).toBe('idle');
+  });
+
+  it('has a reachable escape at the arena corner', () => {
+    const sim = makeSim(505);
+    sim.freezeBossAi(true);
+    place(sim, 150, ARENA.depthMin, 270, ARENA.depthMin);
+    startBossMove(sim, 'rush');
+    const events = run(sim, 110, { moveY: 1 });
+    expect(bossHitsTaken(events)).toHaveLength(0);
+  });
+});
+
+describe('Grab and Throw', () => {
+  it('connects at the end of the warning, holds, releases, and applies 15 damage only on landing', () => {
+    const sim = makeSim(601);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 610, 590); // 110 px
+    startBossMove(sim, 'grab');
+    let events: DuelEvent[] = [];
+    let throwLandTick = -1;
+    let damageBeforeLanding = false;
+    let releaseTick = -1;
+    let connectTick = -1;
+    for (let t = 0; t < 130; t++) {
+      sim.step(cmd());
+      const batch = sim.drainEvents();
+      for (const e of batch) {
+        if (e.type === 'grabConnect') connectTick = e.tick;
+        if (e.type === 'grabRelease') releaseTick = e.tick;
+        if (e.type === 'throwLand') {
+          throwLandTick = e.tick;
+          expect(sim.player.hp).toBe(MAX_HP.player - 15);
+          expect(e.damage).toBe(15);
+        }
+        if (e.type === 'throwLand' && throwLandTick < 0) damageBeforeLanding = true;
+        if ((e.type === 'hit' || e.type === 'burstCost') && e.who === 'player' && throwLandTick < 0 && releaseTick >= 0) {
+          damageBeforeLanding = true;
+        }
+      }
+      events = events.concat(batch);
+      if (throwLandTick >= 0 && sim.player.hp < MAX_HP.player) {
+        // only the landing damage, once
+        expect(sim.player.hp).toBe(MAX_HP.player - 15);
+      }
     }
-    expect(hit4Step).toBe(89);
-    expect(phaseEventStep).toBe(89);
-    expect(h.lb.hp).toBe(startHp - 26);
-    expect(h.lb.hp).toBeLessThanOrEqual(PHASE_3_HP);
-    expect(h.lb.phase).toBe(3);
-    expect(h.lb.thresholds).toEqual({ 60: true, 30: true });
-    expect(h.log.filter((e) => e.type === 'phase')).toHaveLength(1);
-    expect(seen).toEqual(expect.arrayContaining(['launched', 'down', 'getup', 'idle', 'phaseShift']));
-    expect(seen.indexOf('phaseShift')).toBeGreaterThan(seen.indexOf('getup'));
-    expect(enteredPhaseShiftAfterGetup).toBe(true);
-    // stance then returns to idle after 30 ticks with a phase-3 idle gap queued
-    h.stepN(30);
-    expect(h.lb.state).toBe('idle');
-    expect(h.lb.idleTicks).toBeGreaterThanOrEqual(24);
-    expect(h.lb.idleTicks).toBeLessThanOrEqual(40);
+    expect(connectTick).toBeGreaterThanOrEqual(0);
+    expect(releaseTick).toBeGreaterThan(connectTick);
+    expect(throwLandTick).toBeGreaterThan(releaseTick);
+    expect(throwLandTick - releaseTick).toBe(BOSS.grab.flightTicks);
+    expect(ofType(events, 'throwLand')).toHaveLength(1);
+    expect(bossHitsTaken(events)).toHaveLength(0); // no hit-window damage on grab/throw
+    expect(damageBeforeLanding).toBe(false);
+    expect(sim.player.hp).toBe(MAX_HP.player - 15);
+    // Throw: contact (grabConnect) at 30-step windup, hold 26, release 12 into throw.
+    expect(connectTick).toBe(29);
+    expect(releaseTick).toBe(connectTick + BOSS.grab.hold + BOSS.grab.releaseTick);
+    expect(sim.player.state).toBe('getup');
+    expect(sim.boss.state).toBe('idle');
   });
 
-  it('phase-shift stance has super armor against light hits; wake-up protection covers 36 ticks after get-up', () => {
-    const h = new Harness(345);
-    h.place(580, 560, 700, 560);
-    h.lb.hp = PHASE_2_HP + 2;
-    h.step({ attack: true });
-    h.stepN(8); // hit lands, staggers, queues the phase stance
-    expect(h.lb.state).toBe('hit');
-    h.stepN(17); // stagger ends, stance begins
-    expect(h.lb.state).toBe('phaseShift');
-    expect(h.lb.idleTicks).toBe(0);
-    h.step({ attack: true });
-    h.stepN(8);
-    expect(h.lb.hp).toBe(PHASE_2_HP - 8);
-    expect(h.lb.state).toBe('phaseShift'); // super armor: not staggered, stance not cancelled
-    expect(WAKEUP_TICKS).toBe(36);
+  it('locks Guan Yu while held and returns control after landing', () => {
+    const sim = makeSim(602);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 610, 590);
+    startBossMove(sim, 'grab');
+    run(sim, 31);
+    expect(sim.boss.state).toBe('grabHold');
+    expect(sim.player.state).toBe('grabbed');
+    const held = sim.boss.x - 68;
+    expect(sim.player.x).toBe(held);
+    // Inputs during the hold do nothing.
+    let events = run(sim, 10, { moveX: -1, attack: true, jump: true });
+    expect(sim.player.state).toBe('grabbed');
+    expect(sim.player.x).toBe(held);
+    expect(playerHits(events)).toHaveLength(0);
+    // Finish hold + throw + landing + get-up; player ends free and idle.
+    events = run(sim, 130);
+    expect(sim.player.hp).toBe(MAX_HP.player - 15);
+    expect(sim.player.invulnTicks).toBe(0);
+    expect(sim.player.state).toBe('idle');
+    const xBefore = sim.player.x;
+    run(sim, 20, { moveX: -1 });
+    expect(sim.player.x).toBeLessThan(xBefore);
+  });
+
+  it('a missed grab leaves Guan Yu completely free to move and counter during Lü Bu recovery', () => {
+    const sim = makeSim(603);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 610, 590);
+    startBossMove(sim, 'grab');
+    run(sim, 4);
+    // Step out of reach during the 30-tick warning.
+    let events = run(sim, 28, { moveX: -1 });
+    expect(sim.player.state).toBe('walk');
+    expect(sim.boss.state).toBe('grabRecover');
+    expect(ofType(events, 'grabMiss')).toHaveLength(1);
+    expect(ofType(events, 'grabConnect')).toHaveLength(0);
+    // Free during recovery: keep moving, then counter-attack.
+    const xWhileRecovering = sim.player.x;
+    events = run(sim, 5, { moveX: -1 });
+    expect(sim.player.x).toBeLessThan(xWhileRecovering);
+    expect(sim.player.state).toBe('walk');
+    // Face back toward Lü Bu and punish the whiff recovery.
+    sim.player.facing = 1;
+    sim.player.x = sim.boss.x - 150;
+    const before = sim.boss.hp;
+    events = run(sim, 22, { attack: true });
+    expect(sim.boss.state).toBe('grabRecover');
+    expect(playerHits(events)).toHaveLength(1);
+    expect(sim.boss.hp).toBe(before - 6);
+  });
+
+  it('is escapable by stepping in depth, by jumping, or by being protected/invulnerable', () => {
+    // Depth.
+    let sim = makeSim(604);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 600, 590);
+    startBossMove(sim, 'grab');
+    let events = run(sim, 32, { moveY: 1 });
+    expect(ofType(events, 'grabMiss')).toHaveLength(1);
+    expect(sim.player.state).toBe('walk');
+    // Jump.
+    sim = makeSim(604);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 600, 590);
+    startBossMove(sim, 'grab');
+    events = run(sim, 8, { jump: true });
+    events = events.concat(run(sim, 24));
+    expect(ofType(events, 'grabMiss')).toHaveLength(1);
+    expect(ofType(events, 'grabConnect')).toHaveLength(0);
+    expect(sim.player.z).toBeGreaterThan(0);
+    // Dragon Burst protection.
+    sim = makeSim(604);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 600, 590);
+    startBossMove(sim, 'grab');
+    run(sim, 20); // grab contact at grab stateTick 30 = 10 steps away
+    events = run(sim, 1, { burst: true });
+    events = events.concat(run(sim, 12));
+    expect(ofType(events, 'grabMiss')).toHaveLength(1);
+    expect(ofType(events, 'grabConnect')).toHaveLength(0);
+    expect(sim.player.state).toBe('burst');
   });
 });
 
-describe('Lü Bu guard (state machine)', () => {
-  it('raises for 6 ticks, blocks for ticks 6..47, lowers until 62, then cools down for 90 ticks', () => {
-    const h = new Harness(351);
-    h.place(580, 560, 700, 560, false);
-    h.pinLuBu(700, 560);
-    expect(h.sim.debugStartLuBuMove('guard')).toBe(true);
-    expect(h.sim.events.some((e) => e.type === 'guardStart')).toBe(true);
-    expect(h.lb.state).toBe('guard');
-    h.stepN(5); // ticks 0..4 processed -> now at t=5, guardActive false
-    expect(h.lb.guardActive).toBe(false);
-    h.step({}); // t=5 -> guardActive = (5>=6) false
-    expect(h.lb.guardActive).toBe(false);
-    h.step({}); // t=6 -> true
-    expect(h.lb.guardActive).toBe(true);
-    h.stepN(41); // t=7..47
-    expect(h.lb.guardActive).toBe(true);
-    h.step({}); // t=48 -> false
-    expect(h.lb.guardActive).toBe(false);
-    h.stepN(12); // t=49..60
-    expect(h.lb.state).toBe('guard');
-    h.step({}); // t=61 -> guard ends (62 ticks total)
-    expect(h.lb.state).toBe('idle');
-    expect(h.lb.guardReadyAt).toBeGreaterThan(h.sim.now);
-    expect(h.lb.guardReadyAt - (h.sim.now - 1)).toBe(90);
-    expect(h.log.filter((e) => e.type === 'guardEnd')).toHaveLength(1);
-    expect(LB_GUARD_TOTAL).toBe(62);
+describe('Spinning Breakaway', () => {
+  it('warns, hits once for 14 with a knockdown, then has a long recovery', () => {
+    const sim = makeSim(701);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 630, 590);
+    sim.forceBossHp(60);
+    startBossMove(sim, 'spin');
+    const tv = sim.view().boss.telegraph;
+    expect(tv?.kind).toBe('spin');
+    expect(tv?.radiusX).toBe(BOSS.spin.radiusX);
+    expect(tv?.radiusY).toBe(BOSS.spin.radiusY);
+    expect(tv?.total).toBe(BOSS.spin.windup);
+    let events = run(sim, 40);
+    const hits = bossHitsTaken(events);
+    expect(hits).toHaveLength(1);
+    expect(hits[0].damage).toBe(14);
+    expect(hits[0].move).toBe('spin');
+    expect(sim.player.hp).toBe(MAX_HP.player - 14);
+    expect(ofType(events, 'knockdown').some((e) => e.who === 'player')).toBe(true);
+    expect(sim.player.state).toBe('knockdown');
+    expect(sim.boss.state).toBe('spin');
+    // Active window closed; recovery runs until tick 84 of spin, then 100-tick cooldown.
+    events = events.concat(run(sim, 84));
+    expect(bossHitsTaken(events)).toHaveLength(1);
+    expect(sim.boss.state).toBe('idle');
+    expect(sim.boss.spinCooldown).toBeGreaterThan(50);
+  });
+
+  it('can be escaped by clearing its ellipse in depth or by jumping', () => {
+    // Depth escape.
+    let sim = makeSim(702);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 610, 590);
+    sim.forceBossHp(60);
+    startBossMove(sim, 'spin');
+    let events = run(sim, 38, { moveY: 1 });
+    expect(bossHitsTaken(events)).toHaveLength(0);
+    expect(Math.abs(sim.player.y - sim.boss.y)).toBeGreaterThan(BOSS.spin.radiusY);
+    // Jump escape: jump 15 ticks before contact (contact = 34 + 2 steps after start).
+    sim = makeSim(702);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 610, 590);
+    sim.forceBossHp(60);
+    startBossMove(sim, 'spin');
+    run(sim, 16);
+    events = run(sim, 1, { jump: true });
+    events = events.concat(run(sim, 25));
+    expect(bossHitsTaken(events)).toHaveLength(0);
+    expect(sim.player.hp).toBe(MAX_HP.player);
+  });
+
+  it('a long recovery follows the spin, letting Guan Yu land a combo before Lü Bu acts', () => {
+    const sim = makeSim(703);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 610, 590);
+    sim.forceBossHp(60);
+    startBossMove(sim, 'spin');
+    // Escape by depth, wait until recovery starts, then step back in and attack.
+    run(sim, 40, { moveY: 1 });
+    run(sim, 5);
+    expect(sim.boss.state).toBe('spin');
+    sim.player.x = sim.boss.x - 150;
+    sim.player.y = sim.boss.y;
+    sim.player.facing = 1;
+    const events = run(sim, 30, { attack: true });
+    expect(sim.boss.state).toBe('spin');
+    expect(playerHits(events).length).toBeGreaterThanOrEqual(1);
+    expect(sim.boss.hp).toBeLessThan(60);
   });
 });
+
+describe('Guard', () => {
+  it('raises for 7 ticks, blocks only while active, lowers at tick 46, and sets a cooldown', () => {
+    const sim = makeSim(801);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    startBossMove(sim, 'guard');
+    let events = run(sim, 6);
+    expect(sim.boss.guardActive).toBe(false);
+    events = events.concat(run(sim, 1));
+    expect(sim.boss.guardActive).toBe(true);
+    // Start an attack first so its contact arrives 3 ticks after Guard begins,
+    // before guard_active (tick 7): the hit must land, not be blocked.
+    sim.reset(801);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    run(sim, 1, { attack: true });
+    run(sim, 17);
+    startBossMove(sim, 'guard');
+    events = run(sim, 4);
+    expect(sim.boss.state).toBe('guard');
+    expect(sim.boss.guardActive).toBe(false);
+    expect(ofType(events, 'attackBlocked')).toHaveLength(0);
+    expect(playerHits(events)).toHaveLength(1);
+    expect(sim.boss.hp).toBe(MAX_HP.boss - 6);
+    // Guard cooldown is set from the start and lasts beyond the 58-tick stance.
+    sim.reset(801);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    startBossMove(sim, 'guard');
+    run(sim, 58);
+    expect(sim.boss.state).toBe('idle');
+    expect(sim.boss.guardActive).toBe(false);
+    expect(sim.boss.guardCooldown).toBeGreaterThan(90);
+  });
+});
+
+describe('Lü Bu movement and armor', () => {
+  it('approaches when out of range and faces Guan Yu while neutral', () => {
+    const sim = makeSim(901);
+    place(sim, 500, 590, 1000, 590);
+    // Approach occurs even while the initial decision timer is counting down.
+    run(sim, 40);
+    expect(sim.boss.x).toBeLessThan(1000 - 80);
+    expect(sim.boss.facing).toBe(-1);
+    // Crossing to the other side turns him around when neutral.
+    sim.player.x = 1150;
+    sim.player.y = 640;
+    sim.boss.decisionTimer = 40;
+    run(sim, 20);
+    expect(sim.boss.facing).toBe(1);
+  });
+
+  it('light hits do not interrupt an armored attack; the swing still lands', () => {
+    const sim = makeSim(902);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    startBossMove(sim, 'broadSwing');
+    sim.drainEvents();
+    let events = run(sim, 1, { attack: true });
+    events = events.concat(run(sim, 44));
+    expect(ofType(events, 'hit').some((e) => e.who === 'boss')).toBe(true);
+    expect(ofType(events, 'hit').some((e) => e.who === 'player')).toBe(true);
+    expect(sim.boss.hp).toBe(MAX_HP.boss - 6);
+    expect(sim.player.hp).toBe(MAX_HP.player - 14);
+  });
+
+  it('a whiffed Broad Swing leaves a recovery window and never hits twice', () => {
+    const sim = makeSim(903);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    startBossMove(sim, 'broadSwing');
+    // Sidestep in depth, then return before the recovery window ends.
+    run(sim, 44, { moveY: 1 });
+    run(sim, 40, { moveY: -1 });
+    expect(sim.boss.state).toBe('broadSwing');
+    expect(sim.boss.stateTick).toBeGreaterThan(80);
+    expect(bossHitsTaken(run(sim, 3)).length).toBe(0);
+  });
+
+  it('does not start attacks while knocked down or getting up', () => {
+    const sim = makeSim(904);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    sim.boss.hp = 30;
+    run(sim, 1, { burst: true });
+    const events = run(sim, 55); // burst hit at tick 18; knockdown lasts 40 ticks
+    expect(sim.boss.hp).toBe(10);
+    expect(['knockdown', 'getup']).toContain(sim.boss.state);
+    expect(events.some((e) => e.type === 'aiMove' || e.type === 'broadSwingWindup')).toBe(false);
+  });
+});
+
+void runWith;

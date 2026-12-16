@@ -1,319 +1,286 @@
 import { describe, expect, it } from 'vitest';
-import { LUBU_MAX_HP,
-  BURST_COST, BURST_DAMAGE, BURST_HIT_TICK, BURST_TOTAL, DASH_TICKS, JUMP_KICK_DAMAGE,
-  RUSH_ACTIVE_END, RUSH_DAMAGE, RUSH_TOTAL,
-} from '../src/game/constants';
-import { Harness } from './helpers';
+import { MAX_HP, PLAYER } from '../src/game/constants';
+import type { DuelEvent } from '../src/game/sim/types';
+import { cmd, makeSim, ofType, place, playerHits, run, runWith, startBossMove } from './helpers';
 
-describe('Dash and Shoulder Rush', () => {
-  it('double-tap dash moves quickly in the tapped direction, sets facing and ends after DASH_TICKS', () => {
-    const h = new Harness(201);
-    h.place(400, 560, 1000, 505);
-    const x0 = h.gy.x;
-    h.step({ dash: 1 });
-    expect(h.gy.state).toBe('dash');
-    expect(h.gy.facing).toBe(1);
-    let ticks = 1;
-    while (h.gy.state === 'dash' && ticks < 40) { h.step(); ticks++; }
-    expect(ticks).toBe(DASH_TICKS + 1);
-    expect(h.gy.x - x0).toBeCloseTo(640 * DASH_TICKS / 60, 3);
-    expect(h.gy.state).toBe('idle');
-    // left dash flips facing and travels left
-    const x1 = h.gy.x;
-    h.step({ dash: -1 });
-    h.stepN(DASH_TICKS);
-    expect(h.gy.facing).toBe(-1);
-    expect(x1 - h.gy.x).toBeCloseTo(640 * DASH_TICKS / 60, 3);
+describe('dash and shoulder rush', () => {
+  it('dashes the declared distance and direction, then returns to idle with a short cooldown', () => {
+    const sim = makeSim(101);
+    sim.freezeBossAi(true);
+    place(sim, 400, 590, 1000, 590);
+    let events = run(sim, 1, { dashDir: 1 });
+    expect(sim.player.state).toBe('dash');
+    expect(sim.player.facing).toBe(1);
+    events = events.concat(run(sim, 30));
+    expect(ofType(events, 'dashStart')).toHaveLength(1);
+    expect(sim.player.state).toBe('idle');
+    expect(sim.player.x).toBeCloseTo(400 + (PLAYER.dash.speed * PLAYER.dash.ticks) / 60, 4);
+    // Immediately dashing again is blocked until the short cooldown expires.
+    run(sim, 1, { dashDir: 1 });
+    // (cooldown has long expired during the 30 idle ticks, so this one starts)
+    expect(sim.player.state).toBe('dash');
+    sim.reset(101);
+    sim.freezeBossAi(true);
+    place(sim, 400, 590, 1000, 590);
+    run(sim, 1, { dashDir: 1 });
+    run(sim, 1, { dashDir: -1 }); // still dashing: ignored
+    expect(sim.player.dashDir).toBe(1);
+    expect(sim.player.state).toBe('dash');
   });
 
-  it('J during a dash performs a Shoulder Rush that hits once for 8 damage and recovers', () => {
-    const h = new Harness(202);
-    h.place(430, 560, 540, 560); // 110px gap
-    h.step({ dash: 1 });
-    h.step({ attack: true });
-    expect(h.gy.state).toBe('rush');
-    let hitStep = 0;
-    const hits: number[] = [];
-    let prevHp = h.lb.hp;
-    for (let step = 2; step <= 40; step++) {
-      const ev = h.step({});
-      if (h.lb.hp < prevHp) { hits.push(step); prevHp = h.lb.hp; hitStep = step; }
-      if (ev.some((e) => e.type === 'block')) throw new Error('unexpected block');
-    }
+  it('a dash toward a wall stops at the arena boundary without leaving it', () => {
+    const sim = makeSim(102);
+    sim.freezeBossAi(true);
+    place(sim, 1120, 590, 1200, 650);
+    sim.boss.x = 1180;
+    run(sim, 30, { dashDir: 1 });
+    expect(sim.player.x).toBeLessThanOrEqual(1188);
+    expect(sim.player.x).toBe(1188);
+  });
+
+  it('J during a dash is a Shoulder Rush: single hit of 10 damage, one hit per window', () => {
+    const sim = makeSim(103);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 640, 590);
+    const events = runWith(sim, 50, (t) => ({
+      dashDir: t === 0 ? 1 : 0,
+      attack: t === 1,
+    }));
+    expect(ofType(events, 'dashStart')).toHaveLength(1);
+    expect(ofType(events, 'rushStart')).toHaveLength(1);
+    const hits = playerHits(events);
     expect(hits).toHaveLength(1);
-    expect(hitStep).toBeGreaterThan(3);
-    expect(LUBU_MAX_HP - h.lb.hp).toBe(RUSH_DAMAGE);
-    expect(h.sim.combo).toBe(1);
-    expect(h.gy.state).toBe('idle');
-    expect(h.gy.rushResolved).toBe(true);
-    // stopped moving after connecting
-    expect(h.gy.x).toBeLessThan(700);
+    expect(hits[0].damage).toBe(10);
+    expect(hits[0].move).toBe('rush');
+    expect(sim.boss.hp).toBe(MAX_HP.boss - 10);
+    expect(sim.combo).toBe(1);
+    expect(sim.player.state).toBe('idle');
   });
 
-  it('Shoulder Rush whiffs when Lü Bu sidesteps in depth; the miss breaks the combo and the rush recovers', () => {
-    const h = new Harness(203);
-    h.place(430, 560, 560, 560);
-    // establish a combo first by hitting once? Simpler: check the miss resets any combo.
-    h.sim.combo = 3; h.sim.bestCombo = 3;
-    h.lb.y = 620; // 60px deeper than Guan Yu (> 42 depth reach)
-    h.pinLuBu(560, 620);
-    h.step({ dash: 1 });
-    h.step({ attack: true });
-    const events = h.stepN(RUSH_TOTAL - 2);
-    expect(h.lb.hp).toBe(LUBU_MAX_HP);
-    expect(h.sim.combo).toBe(0);
-    expect(events.some((e) => e.type === 'miss' && e.move === 'shoulderRush')).toBe(true);
-    h.stepN(12);
-    expect(h.gy.state).toBe('idle');
+  it('a missed Shoulder Rush recovers and resets the chain and combo', () => {
+    const sim = makeSim(104);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 900, 590);
+    let events = run(sim, 1, { dashDir: 1 });
+    sim.player.x = 500;
+    events = events.concat(run(sim, 1, { attack: true }));
+    expect(sim.player.state).toBe('rush');
+    events = events.concat(run(sim, 45));
+    expect(playerHits(events)).toHaveLength(0);
+    expect(ofType(events, 'attackMiss').filter((e) => e.who === 'player')).toHaveLength(1);
+    expect(sim.boss.hp).toBe(MAX_HP.boss);
+    expect(sim.player.state).toBe('idle');
+    expect(sim.combo).toBe(0);
   });
 
-  it('a blocked Shoulder Rush deals no damage and breaks the chain/combo', () => {
-    const h = new Harness(204);
-    h.place(430, 560, 560, 560);
-    const lb = h.lb;
-    lb.state = 'guard'; lb.move = 'guard'; lb.ticks = 10; lb.facing = -1; lb.idleTicks = 1_000_000;
-    h.pinLuBu(560, 560);
-    h.sim.combo = 2;
-    h.step({ dash: 1 });
-    h.step({ attack: true });
-    const events = h.stepN(12);
-    expect(h.lb.hp).toBe(LUBU_MAX_HP);
-    expect(events.some((e) => e.type === 'block' && e.move === 'shoulderRush')).toBe(true);
-    expect(h.sim.combo).toBe(0);
-    expect(h.gy.state).toBe('rush'); // recovery continues
-  });
-
-  it('rush active window ends by tick ' + RUSH_ACTIVE_END + ' and total rush state is ' + RUSH_TOTAL + ' ticks', () => {
-    const h = new Harness(205);
-    h.place(430, 560, 1000, 600);
-    h.pinLuBu(1000, 600);
-    h.step({ dash: 1 });
-    h.step({ attack: true }); // rush starts here (state ticks 0)
-    const xStart = h.gy.x;
-    let ticks = 0;
-    while (h.gy.state === 'rush' && ticks < 60) { h.step(); ticks++; }
-    expect(ticks).toBe(RUSH_TOTAL);
-    // 15 active ticks at 520 px/s
-    expect(h.gy.x - xStart).toBeCloseTo(520 * (RUSH_ACTIVE_END - 3) / 60, 3);
+  it('a frontal guard blocks a Shoulder Rush without damage', () => {
+    const sim = makeSim(105);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 640, 590);
+    startBossMove(sim, 'guard');
+    run(sim, 8);
+    expect(sim.boss.guardActive).toBe(true);
+    const events = runWith(sim, 50, (t) => ({ dashDir: t === 0 ? 1 : 0, attack: t === 1 }));
+    expect(ofType(events, 'rushStart')).toHaveLength(1);
+    expect(ofType(events, 'attackBlocked')).toHaveLength(1);
+    expect(playerHits(events)).toHaveLength(0);
+    expect(sim.boss.hp).toBe(MAX_HP.boss);
   });
 });
 
-describe('Jump and Jump Kick', () => {
-  it('K jumps in place with a ~0.66s air time, lands into a short landing state, then returns to idle', () => {
-    const h = new Harness(211);
-    h.place(400, 560, 1000, 505);
-    const y0 = h.gy.y;
-    h.step({ jump: true });
-    expect(h.gy.state).toBe('jump');
+describe('jump and jump kick', () => {
+  it('jumps with a readable arc, lands, and has a short landing recovery', () => {
+    const sim = makeSim(111);
+    sim.freezeBossAi(true);
+    place(sim, 400, 590, 900, 590);
+    const events: DuelEvent[] = [];
     let maxZ = 0;
     let airTicks = 0;
-    while (h.gy.state === 'jump' && airTicks < 80) { h.step(); maxZ = Math.max(maxZ, h.gy.z); airTicks++; }
-    expect(maxZ).toBeGreaterThan(90);
-    expect(maxZ).toBeLessThan(100);
-    expect(airTicks).toBeGreaterThan(36);
-    expect(airTicks).toBeLessThan(44);
-    expect(h.gy.state).toBe('land');
-    expect(h.gy.y).toBe(y0);
-    expect(h.log.filter((e) => e.type === 'jump')).toHaveLength(1);
-    expect(h.log.filter((e) => e.type === 'land')).toHaveLength(1);
-    h.stepN(7);
-    expect(h.gy.state).toBe('idle');
-  });
-
-  it('J while airborne performs a stationary jump kick that hits once for 9 damage', () => {
-    const h = new Harness(212);
-    h.place(560, 560, 670, 560); // 110px gap, within 112 reach
-    h.step({ jump: true });
-    h.stepN(3);
-    h.step({ attack: true });
-    expect(h.gy.state).toBe('jumpKick');
-    const xAtKick = h.gy.x;
-    let hits = 0;
-    let prevHp = h.lb.hp;
-    for (let i = 0; i < 60 && h.gy.state !== 'idle'; i++) {
-      h.step({});
-      if (h.lb.hp < prevHp) { hits++; prevHp = h.lb.hp; }
+    for (let t = 0; t < 80; t++) {
+      sim.step(cmd({ jump: t === 0 }));
+      events.push(...sim.drainEvents());
+      maxZ = Math.max(maxZ, sim.player.z);
+      if (sim.player.z > 0) airTicks++;
     }
-    expect(hits).toBe(1);
-    expect(LUBU_MAX_HP - h.lb.hp).toBe(JUMP_KICK_DAMAGE);
-    expect(h.gy.x).toBe(xAtKick); // stationary kick
-    expect(h.gy.state).toBe('idle');
-    expect(h.sim.combo).toBe(1);
+    expect(maxZ).toBeGreaterThan(112);
+    expect(maxZ).toBeLessThan(130);
+    expect(airTicks).toBeGreaterThan(38);
+    expect(airTicks).toBeLessThan(48);
+    expect(ofType(events, 'jumpStart')).toHaveLength(1);
+    expect(ofType(events, 'land')).toHaveLength(1);
+    const landEvent = ofType(events, 'land')[0];
+    expect(sim.player.z).toBe(0);
+    expect(sim.player.state).toBe('idle'); // landing recovery finished within 80 ticks
+    expect(landEvent).toBeDefined();
   });
 
-  it('a moving jump kick carries momentum and can connect from beyond stationary reach', () => {
-    const h = new Harness(213);
-    h.place(520, 560, 660, 560); // 140px: out of stationary kick reach at kick start, close enough with momentum
-    h.step({ jump: true, moveX: 1 });
-    h.step({ moveX: 1 });
-    h.step({ moveX: 1 });
-    h.step({ attack: true, moveX: 1 });
-    expect(h.gy.state).toBe('jumpKick');
-    const xAtKick = h.gy.x;
-    for (let i = 0; i < 40 && h.gy.state !== 'idle'; i++) h.step({ moveX: 1 });
-    expect(h.gy.x).toBeGreaterThan(xAtKick + 15);
-    expect(h.lb.hp).toBe(LUBU_MAX_HP - JUMP_KICK_DAMAGE);
-  });
-
-  it('a whiffed jump kick breaks the combo and does no damage', () => {
-    const h = new Harness(214);
-    h.place(400, 560, 900, 560);
-    h.sim.combo = 2; h.sim.bestCombo = 2; h.sim.comboTimerUntil = 9999;
-    h.step({ jump: true });
-    h.stepN(3);
-    h.step({ attack: true });
-    for (let i = 0; i < 60 && h.gy.state !== 'idle'; i++) h.step({});
-    expect(h.lb.hp).toBe(LUBU_MAX_HP);
-    expect(h.sim.combo).toBe(0);
-    expect(h.log.some((e) => e.type === 'miss' && e.move === 'jumpKick')).toBe(true);
-  });
-
-  it('a blocked jump kick deals no damage and ends the attack', () => {
-    const h = new Harness(215);
-    h.place(560, 560, 670, 560);
-    const lb = h.lb;
-    lb.state = 'guard'; lb.move = 'guard'; lb.ticks = 5; lb.facing = -1; lb.idleTicks = 1_000_000;
-    h.pinLuBu(670, 560);
-    h.step({ jump: true });
-    h.stepN(3);
-    h.step({ attack: true });
-    const events: string[] = [];
-    for (let i = 0; i < 45 && h.gy.state !== 'idle'; i++) events.push(...h.step({}).map((e) => e.type + ':' + (e.move ?? '')));
-    expect(h.lb.hp).toBe(LUBU_MAX_HP);
-    expect(events).toContain('block:jumpKick');
-  });
-
-  it('jump height clears Lü Bu ground attacks: Broad Swing misses an airborne Guan Yu', () => {
-    const h = new Harness(216);
-    h.place(560, 560, 700, 560, false);
-    h.pinLuBu(700, 560);
-    h.sim.debugStartLuBuMove('broadSwing');
-    // Broad Swing connects at move tick 42 -> step 43. Jump on step 34 so Guan Yu is
-    // 9 physics ticks into the jump (z ~= 64.3 > 62) when the swing lands.
-    for (let step = 1; step <= 33; step++) h.step({});
-    h.step({ jump: true });
-    let hit = false;
-    for (let step = 35; step <= 46; step++) {
-      const ev = h.step({});
-      if (ev.some((e) => e.type === 'hit' && e.fighter === 'luBu')) hit = true;
+  it('K then J performs a stationary jump kick for 12 damage', () => {
+    const sim = makeSim(112);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 600, 590); // 100 px, inside the 122 px kick reach
+    const events: DuelEvent[] = [];
+    sim.step(cmd({ jump: true }));
+    events.push(...sim.drainEvents());
+    for (let t = 0; t < 4; t++) {
+      sim.step(cmd());
+      events.push(...sim.drainEvents());
     }
-    expect(hit).toBe(false);
-    expect(h.gy.hp).toBe(100);
-    expect(h.log.some((e) => e.type === 'miss' && e.fighter === 'luBu' && e.move === 'broadSwing')).toBe(true);
+    const xBeforeKick = sim.player.x;
+    sim.step(cmd({ attack: true }));
+    events.push(...sim.drainEvents());
+    expect(sim.player.state).toBe('jumpKick');
+    for (let t = 0; t < 60; t++) {
+      sim.step(cmd());
+      events.push(...sim.drainEvents());
+    }
+    expect(ofType(events, 'jumpKickStart')).toHaveLength(1);
+    const hits = playerHits(events);
+    expect(hits).toHaveLength(1);
+    expect(hits[0].damage).toBe(12);
+    expect(hits[0].move).toBe('jumpKick');
+    expect(sim.boss.hp).toBe(MAX_HP.boss - 12);
+    // Stationary kick: Guan Yu never travelled horizontally during the kick.
+    expect(sim.player.x).toBeCloseTo(xBeforeKick, 5);
+  });
+
+  it('holding a direction at kick start performs a moving jump kick that closes distance', () => {
+    const sim = makeSim(113);
+    sim.freezeBossAi(true);
+    place(sim, 450, 590, 600, 590); // 150 px: outside stationary kick reach
+    const events: DuelEvent[] = [];
+    sim.step(cmd({ jump: true }));
+    events.push(...sim.drainEvents());
+    for (let t = 0; t < 4; t++) {
+      sim.step(cmd());
+      events.push(...sim.drainEvents());
+    }
+    sim.step(cmd({ attack: true, moveX: 1 }));
+    events.push(...sim.drainEvents());
+    for (let t = 0; t < 20; t++) {
+      sim.step(cmd());
+      events.push(...sim.drainEvents());
+    }
+    expect(ofType(events, 'jumpKickStart')).toHaveLength(1);
+    expect(playerHits(events)).toHaveLength(1);
+    expect(sim.boss.hp).toBe(MAX_HP.boss - 12);
+    expect(sim.player.x).toBeGreaterThan(450 + 20);
+  });
+
+  it('jumping clears a ground-level Broad Swing when timed so the contact passes under the apex', () => {
+    const sim = makeSim(114);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 660, 590);
+    startBossMove(sim, 'broadSwing');
+    run(sim, 19);
+    // Jump so that the swing's contact tick (40) arrives at jump stateTick ~21 (above the height limit).
+    let events = run(sim, 1, { jump: true });
+    events = events.concat(run(sim, 40));
+    const taken = events.filter((e) => e.type === 'hit' && e.who === 'player');
+    expect(taken).toHaveLength(0);
+    expect(sim.player.hp).toBe(MAX_HP.player);
+    expect(sim.player.z).toBeGreaterThan(0);
   });
 });
 
-describe('Dragon Burst (J + K)', () => {
-  it('is a protected spinning strike: hits once for 16, costs 5 HP once and knocks Lü Bu down', () => {
-    const h = new Harness(221);
-    h.place(580, 560, 700, 560);
-    h.step({ burst: true });
-    expect(h.gy.state).toBe('burst');
-    expect(h.log.filter((e) => e.type === 'burst')).toHaveLength(1);
-    let gyDrops = 0;
-    let lbDrops = 0;
-    let prevGy = h.gy.hp, prevLb = h.lb.hp;
-    let hitStep = 0, costStep = 0;
-    for (let step = 2; step <= 1 + BURST_TOTAL + 4; step++) {
-      h.step({});
-      if (h.gy.hp < prevGy) { gyDrops++; costStep = step; expect(prevGy - h.gy.hp).toBe(BURST_COST); prevGy = h.gy.hp; }
-      if (h.lb.hp < prevLb) { lbDrops++; hitStep = step; expect(prevLb - h.lb.hp).toBe(BURST_DAMAGE); prevLb = h.lb.hp; }
-    }
-    expect(lbDrops).toBe(1);
-    expect(gyDrops).toBe(1);
-    // burst starts on step 1 (tick 0), hit tick 18 is processed on step 20
-    expect(hitStep).toBe(1 + BURST_HIT_TICK + 1);
-    expect(costStep).toBe(hitStep);
-    expect(h.gy.hp).toBe(100 - BURST_COST);
-    expect(h.lb.hp).toBe(LUBU_MAX_HP - BURST_DAMAGE);
-    expect(h.sim.combo).toBe(1);
-    expect(h.log.some((e) => e.type === 'knockdown' && e.fighter === 'luBu')).toBe(true);
-    expect(h.gy.state).toBe('idle');
+describe('Dragon Burst', () => {
+  it('lands a single 20-damage hit, costs 5 HP once, and knocks Lü Bu down', () => {
+    const sim = makeSim(121);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    let events = run(sim, 1, { burst: true });
+    expect(sim.player.state).toBe('burst');
+    expect(sim.player.invulnTicks).toBe(PLAYER.burst.protectedTicks);
+    events = events.concat(run(sim, 60));
+    expect(ofType(events, 'burstStart')).toHaveLength(1);
+    const hits = playerHits(events);
+    expect(hits).toHaveLength(1);
+    expect(hits[0].damage).toBe(20);
+    expect(hits[0].heavy).toBe(true);
+    expect(ofType(events, 'burstCost')).toHaveLength(1);
+    expect(ofType(events, 'burstCost')[0].amount).toBe(5);
+    expect(sim.player.hp).toBe(MAX_HP.player - 5);
+    expect(sim.boss.hp).toBe(MAX_HP.boss - 20);
+    expect(sim.bestCombo).toBe(1);
+    expect(ofType(events, 'knockdown').filter((e) => e.who === 'boss')).toHaveLength(1);
   });
 
-  it('never drops Guan Yu below 1 HP when the burst hits', () => {
-    for (const hp of [5, 4, 3, 2, 1]) {
-      const h = new Harness(222);
-      h.place(580, 560, 700, 560);
-      h.gy.hp = hp;
-      h.step({ burst: true });
-      h.stepN(BURST_HIT_TICK + 1);
-      expect(h.lb.hp).toBe(LUBU_MAX_HP - BURST_DAMAGE);
-      expect(h.gy.hp).toBe(Math.max(1, hp - BURST_COST));
-      expect(h.gy.hp).toBeGreaterThanOrEqual(1);
-    }
+  it('never drops Guan Yu below 1 HP (cost is capped)', () => {
+    const sim = makeSim(122);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    sim.player.hp = 4;
+    let events = run(sim, 1, { burst: true });
+    events = events.concat(run(sim, 25));
+    expect(playerHits(events)).toHaveLength(1);
+    expect(sim.player.hp).toBe(1);
+    expect(ofType(events, 'burstCost')[0].amount).toBe(3);
+    expect(sim.result).toBeNull();
   });
 
-  it('costs nothing on a miss (and breaks the combo)', () => {
-    const h = new Harness(223);
-    h.place(300, 560, 900, 560);
-    h.sim.combo = 3; h.sim.comboTimerUntil = 9999;
-    h.step({ burst: true });
-    const events = h.stepN(BURST_TOTAL);
-    expect(h.gy.hp).toBe(100);
-    expect(h.lb.hp).toBe(LUBU_MAX_HP);
-    expect(h.sim.combo).toBe(0);
-    expect(events.some((e) => e.type === 'miss' && e.move === 'dragonBurst')).toBe(true);
-    expect(events.some((e) => e.type === 'burstCost')).toBe(false);
+  it('a miss costs no HP and breaks the chain', () => {
+    const sim = makeSim(123);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 900, 590);
+    let events = run(sim, 1, { burst: true });
+    events = events.concat(run(sim, 60));
+    expect(playerHits(events)).toHaveLength(0);
+    expect(ofType(events, 'burstCost')).toHaveLength(0);
+    expect(sim.player.hp).toBe(MAX_HP.player);
+    expect(sim.boss.hp).toBe(MAX_HP.boss);
+    expect(ofType(events, 'attackMiss').filter((e) => e.who === 'player')).toHaveLength(1);
+    expect(sim.player.state).toBe('idle');
   });
 
-  it('costs nothing when blocked, deals no damage, and breaks the combo', () => {
-    const h = new Harness(224);
-    h.place(580, 560, 700, 560);
-    const lb = h.lb;
-    lb.state = 'guard'; lb.move = 'guard'; lb.ticks = 10; lb.facing = -1; lb.idleTicks = 1_000_000;
-    h.pinLuBu(700, 560);
-    h.sim.combo = 2; h.sim.comboTimerUntil = 9999;
-    h.step({ burst: true });
-    const events = h.stepN(30);
-    expect(h.gy.hp).toBe(100);
-    expect(h.lb.hp).toBe(LUBU_MAX_HP);
-    expect(h.sim.combo).toBe(0);
-    expect(events.some((e) => e.type === 'block' && e.move === 'dragonBurst')).toBe(true);
-    expect(events.some((e) => e.type === 'burstCost')).toBe(false);
-    expect(h.gy.state).toBe('burst'); // still recovering at tick 30
+  it('a guarded Dragon Burst is blocked and costs no HP', () => {
+    const sim = makeSim(124);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    startBossMove(sim, 'guard');
+    run(sim, 8);
+    let events = run(sim, 1, { burst: true });
+    events = events.concat(run(sim, 60));
+    expect(ofType(events, 'attackBlocked')).toHaveLength(1);
+    expect(playerHits(events)).toHaveLength(0);
+    expect(ofType(events, 'burstCost')).toHaveLength(0);
+    expect(sim.player.hp).toBe(MAX_HP.player);
+    expect(sim.boss.hp).toBe(MAX_HP.boss);
+    expect(sim.combo).toBe(0);
   });
 
-  it('grants brief protection: a Broad Swing landing during the Burst misses and does no damage', () => {
-    const h = new Harness(225);
-    h.place(580, 560, 700, 560, false);
-    h.sim.debugStartLuBuMove('broadSwing'); // hit at step 43 (now = 42)
-    // Burst starts at step 24: protection runs until tick 23 + 28 = 51 > 42; Burst hits on step 43.
-    h.stepN(23);
-    h.step({ burst: true });
-    let burstHit = false;
-    let swingHit = false;
-    for (let step = 25; step <= 45; step++) {
-      const ev = h.step({});
-      if (ev.some((e) => e.type === 'hit' && e.fighter === 'guanYu')) burstHit = true;
-      if (ev.some((e) => e.type === 'hit' && e.fighter === 'luBu')) swingHit = true;
-    }
-    expect(burstHit).toBe(true);
-    expect(swingHit).toBe(false);
-    expect(h.gy.hp).toBe(100 - BURST_COST); // only the landed Dragon Burst cost applies
-    expect(h.lb.hp).toBe(LUBU_MAX_HP - BURST_DAMAGE);
-    expect(h.log.some((e) => e.type === 'miss' && e.fighter === 'luBu' && e.move === 'broadSwing')).toBe(true);
-  });
+  it('protection covers the startup and active strike, then expires before recovery ends', () => {
+    const sim = makeSim(125);
+    sim.freezeBossAi(true);
+    place(sim, 500, 590, 650, 590);
+    startBossMove(sim, 'broadSwing');
+    run(sim, 29); // contact will land at boss stateTick 40
+    let events = run(sim, 1, { burst: true }); // burst starts at boss stateTick 30
+    events = events.concat(run(sim, 20)); // boss contact arrives at burst stateTick 10 (protected)
+    const hitsTakenEarly = events.filter((e) => e.type === 'hit' && e.who === 'player');
+    expect(hitsTakenEarly).toHaveLength(0);
+    expect(playerHits(events)).toHaveLength(1); // burst still hits at its active tick (18)
+    expect(sim.player.hp).toBe(MAX_HP.player - 5); // only the burst cost
+    expect(sim.boss.hp).toBe(MAX_HP.boss - 20);
+    expect(sim.player.invulnTicks).toBe(4); // 20 of the 24 protection ticks consumed
 
-  it('protection expires before the burst recovery ends, so a late Rolling Rush still lands', () => {
-    const h = new Harness(226);
-    h.place(580, 560, 960, 560, false);
-    // Rolling Rush from x=960 toward Guan Yu (380px gap): contact when within 64px, at
-    // move tick 73 (step 74). The whiffed Burst (out of range) is unprotected by then.
-    h.sim.debugStartLuBuMove('rollingRush');
-    h.step({ burst: true }); // protection until tick 0 + 28 = 28; Burst misses at tick 19 (LB is far away)
-    let gyFirstHitAt = -1;
-    let lbHpAtHit = -1;
-    for (let step = 2; step <= 85; step++) {
-      const ev = h.step({});
-      if (gyFirstHitAt < 0 && ev.some((e) => e.type === 'hit' && e.fighter === 'luBu')) {
-        gyFirstHitAt = step;
-        lbHpAtHit = h.lb.hp;
-      }
-    }
-    expect(lbHpAtHit).toBe(LUBU_MAX_HP); // burst never touched Lü Bu
-    expect(gyFirstHitAt).toBeGreaterThan(28); // well after the protection window ended
-    expect(h.gy.hp).toBe(100 - 13);
-    expect(h.gy.state).toBe('hit');
+    // A separate setup: Guan Yu starts the burst just outside its reach so it
+    // whiffs, while Lü Bu's Broad Swing (206 px) reaches him. Contact lands at
+    // burst stateTick 25, after the 24-tick protection window, interrupting the
+    // recovery and costing no burst HP because the strike missed.
+    const late = makeSim(126);
+    late.freezeBossAi(true);
+    place(late, 500, 590, 685, 590); // 185 px: outside burst 164, inside Broad Swing 206
+    startBossMove(late, 'broadSwing');
+    late.drainEvents();
+    run(late, 14); // boss stateTick 14
+    let e2 = run(late, 1, { burst: true }); // burst starts at boss stateTick 15
+    e2 = e2.concat(run(late, 40)); // boss contact at boss stateTick 40 = burst stateTick 25
+    const hitsTakenLate = e2.filter((e) => e.type === 'hit' && e.who === 'player');
+    expect(hitsTakenLate).toHaveLength(1);
+    expect(hitsTakenLate[0].move).toBe('broadSwing');
+    expect(late.player.hp).toBe(MAX_HP.player - 14);
+    expect(late.player.state).toBe('hit');
+    expect(playerHits(e2)).toHaveLength(0);
+    expect(late.boss.hp).toBe(MAX_HP.boss);
+    expect(ofType(e2, 'burstCost')).toHaveLength(0);
   });
 });

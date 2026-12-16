@@ -1,70 +1,59 @@
-# Asset credits and provenance — Duel on Huarong Road
+# Asset credits and provenance — Duel on Huarong Road (second build)
 
-All game content in this repository was produced for this project on 2026-12-14.
-No third-party art, sprite packs, audio samples, music or fonts are bundled.
+Everything shipped in `dist/` was produced for this project. No third-party artwork, sprite
+packs, sound effects, music recordings, fonts or video footage are included, and no runtime
+AI or network service is used by the game.
 
-## Original designs and direction
+## Visual masters
 
-* Game concept and requirements: `requirements.md` (owner: xmiao76).
-* Visual direction: live-action historical-war realism with the depth-movement
-  duel rhythm of side-scrolling beat-'em-ups; Guan Yu (Green Dragon crescent blade)
-  and Lü Bu (sky-piercer halberd) as public-domain historical/literary figures,
-  rendered here as original, AI-assisted costume and character designs.
+| File | Subject | Model / provider | Record |
+| --- | --- | --- | --- |
+| `masters/guan-yu-master.png` | Guan Yu full-body plate on flat `#FF00FF` | `gpt-image-2` via the ChatGPT subscription (`image_generate`) | `masters.json` |
+| `masters/lu-bu-master.png` | Lü Bu full-body plate on flat `#00FF00` | `gpt-image-2` via the ChatGPT subscription (`image_generate`) | `masters.json` |
+| `masters/clearing-background-master.png` | Empty Huarong Road woodland clearing (16:9) | `gpt-image-2` via the ChatGPT subscription (`image_generate`) | `masters.json` |
 
-## Master images — `gpt-image-2` (ChatGPT subscription)
+Prompts, dimensions and SHA-256 checksums are archived in `masters.json`.
 
-Generated through the harness native `image_generate` tool on 2026-12-14. The
-exact prompts, dimensions and SHA-256 checksums are in `masters.json`.
+## Motion clips
 
-| File | Subject |
-| --- | --- |
-| `masters/guan-yu-master.png` | Guan Yu full-body production master on flat `#FF00FF` |
-| `masters/lu-bu-master.png` | Lü Bu full-body production master on flat `#00FF00` |
-| `masters/clearing-background-master.png` | Empty Huarong Road woodland clearing background |
+- **33 original clips** (`clips/raw/muse/*.mp4`, 960×960, 4.0 s, 24 fps) were generated with
+  **Muse Video image-to-video** (`muse.ai`) through the `muse_draw_video` tool using the
+  account `xmiao76@gmail.com` (Power plan, free weekly quota; usage went from 0 % to 12 % over
+  the 31 delegated clips plus two earlier probe clips). No purchases, upgrades, other
+  providers or billing changes were made.
+- Each clip shows one action, starting from the archived character reference plate
+  (`work/refs/guan-yu-ref.png` or `lu-bu-ref.png`). Three chained clips start from a frame
+  extracted from another clip of this same build: `gy-getup` from `gy-knockdown`, `gy-thrown`
+  from `gy-grabbed`, and `lb-getup` from `lb-knockdown` (`clips/refs/`).
+- Per-clip prompts, accounts, task IDs, generation times, byte sizes and SHA-256 checksums are
+  recorded in `clips.json` and `work/clip-log/<clipId>.json`; the 30 prompts of the delegated
+  batch are in `CLIP_BRIEF.md` and the extra `lb-rush-charge` prompt is in its clip log.
+- **No third-party video or film footage is used.** *Stage 9 of Warriors of Fate* and the
+  *Red Cliffs Ablaze* production work are cited in `requirements.md` only as setting, camera
+  and tone references; no frames, audio or designs were copied from them.
 
-## Motion clips — Muse image-to-video (muse.ai)
+## Audio
 
-Every animation of both fighters is now derived from a Muse image-to-video clip: **39
-original MP4 files** in `clips/raw/muse/`. Each clip carries its own prompt (one action
-per clip), account, task ID and checksum in `clips.json`; the reference images used as
-first frames are archived in `clips/refs/` (with `ref-times.json` for frames extracted
-from earlier clips).
+All sound effects and music are original and **synthesised at runtime with the Web Audio
+API** in `src/game/audio.ts` (oscillators, filtered noise, a small procedural war-drum /
+plucked-string score). No audio files, samples or recordings are shipped.
 
-| Account (free-plan weekly quota) | Clips kept | Notes |
-| --- | --- | --- |
-| `xmiao08@gmail.com` | 2 | First session: Guan Yu `dragon_burst`, Lü Bu `broad_swing`; quota 98 % used. |
-| `xmiao76@gmail.com` (second account, per owner instruction) | 29 | All remaining actions for Guan Yu except two, plus Lü Bu's idle, walk, guard, rush windup, grab windup, spin windup, hit, knockdown, phase shift, victory and defeat; quota 78 % used after the last one. |
-| `xmiao76@hotmail.com` | 8 | Chained Lü Bu actions (rush move/recover, grab hold/recover/throw, spin active/recover, get-up) once the gmail account was close to its limit, plus 5 retry generations; quota 25 % used. |
+## Fonts
 
-* Generation ran through the harness `muse_draw_video` tool after the dsh-muse-media
-  plugin's v1.4.12 fix; during the earlier timeout bug, two clips were recovered from
-  the Muse thread lightbox and two were generated through the plugin's own logged-in
-  browser profile. Details and the timeout cause are recorded in
-  `VIDEO_PROVIDER_PROBE.md`.
-* Prompt texts, account labels, task IDs, thread URLs, byte counts and SHA-256 for all
-  39 clips are in `clips.json`; the 37 prompts for the newly generated actions are in
-  `processing/muse_plan.py`.
-* No credits, upgrades, purchases or billing changes were made. Grok Imagine Video was
-  probed twice and rejected with HTTP 403 `personal-team-blocked:spending-limit`
-  (see `VIDEO_PROVIDER_PROBE.md`).
-
-## Rig, timing tables, reference sheets, atlases, audio
-
-* Layer extraction, inpainting, rig poses, the animation timing/event tables, the
-  rig-pose reference images and all frame processing: original work produced by the
-  scripts in `processing/` (Pillow, numpy, scipy, imageio-ffmpeg).
-* Chained actions use frames extracted from earlier Muse clips (get-up from the lying
-  end of a knockdown; Lü Bu's rush recovery from his run; spin recovery from the spin;
-  grab recover from the extended reach before that source was replaced by a rig-pose
-  reference). Timestamps are in `clips/refs/ref-times.json`.
-* Sound effects and score (`src/game/audio.ts`): 100 % procedural Web Audio
-  synthesis written for this project; no recordings or samples.
-* Interface fonts: system font stacks only (Palatino Linotype/Georgia serif and
-  Segoe UI/system sans); nothing downloaded or embedded.
+The interface uses system fonts already installed on the player's machine (primarily
+Palatino Linotype / Book Antiqua / Georgia for display text and Bahnschrift / Segoe UI for
+labels). No font files are bundled.
 
 ## Software
 
-Phaser 3.90.0 (MIT), Vite 8, TypeScript 5.9, Vitest 5, Playwright-core 1.66 (tests
-only); Python pipeline with Pillow, numpy, scipy and imageio-ffmpeg (pins in
-`processing/requirements-lock.txt`), plus Playwright-core for the fallback Muse driver
-(`muse_drive.mjs`). Their licences belong to their respective authors.
+- **Phaser 3.90.0** (MIT) — rendering; **Vite** (MIT) — build; **TypeScript** (Apache-2.0).
+- **Vitest** (MIT) and **Playwright-core** (Apache-2.0) — tests only.
+- Processing pipeline only (not shipped): Pillow, NumPy, SciPy, imageio-ffmpeg (FFmpeg
+  binary). Reproducibility pins are in `processing/requirements-lock.txt`.
+
+## Production
+
+Design, code, prompts, tests, verification and documentation were produced for the ticket
+`xmiao76/heros_ds#4` ("Second try requirement — redo from scratch") by an automated
+DeepSeek Superagent worker (`xmiao08`). The production archive is not copied into the game
+build.

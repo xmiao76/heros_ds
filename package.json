@@ -1,8 +1,8 @@
 {
   "name": "duel-on-huarong-road",
   "private": true,
-  "version": "1.0.0",
-  "description": "Duel on Huarong Road — a single-player Guan Yu vs Lü Bu browser duel built with TypeScript, Vite and Phaser.",
+  "version": "2.0.0",
+  "description": "Duel on Huarong Road — a single-player Guan Yu vs Lü Bu browser duel built with TypeScript, Vite and Phaser 3.",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",

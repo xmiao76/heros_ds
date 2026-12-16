@@ -1,54 +1,41 @@
 import Phaser from 'phaser';
 import './style.css';
-import { DuelApp } from './game/app';
-import { ARENA, LUBU_MAX_HP, PHASE_2_HP, PHASE_3_HP, VIEW_H, VIEW_W } from './game/constants';
+import { GameApp } from './game/app';
 import { DuelScene } from './game/scene/DuelScene';
 
-const app = new DuelApp();
-const scene = new DuelScene(app);
+const app = new GameApp();
 
-// Optional renderer override for constrained / software-rendered environments: ?renderer=canvas
-const rendererParam = new URLSearchParams(window.location.search).get('renderer');
-const rendererType = rendererParam === 'canvas' ? Phaser.CANVAS : rendererParam === 'webgl' ? Phaser.WEBGL : Phaser.AUTO;
+const params = new URLSearchParams(window.location.search);
+const rendererParam = params.get('renderer');
+const type =
+  rendererParam === 'canvas' ? Phaser.CANVAS : rendererParam === 'webgl' ? Phaser.WEBGL : Phaser.AUTO;
 
-const game = new Phaser.Game({
-  type: rendererType,
-  parent: 'game',
-  width: VIEW_W,
-  height: VIEW_H,
-  backgroundColor: '#0a0b0d',
+const config: Phaser.Types.Core.GameConfig = {
+  type,
+  parent: 'canvas-wrap',
+  width: 1280,
+  height: 720,
+  transparent: true,
+  backgroundColor: 'rgba(0,0,0,0)',
   banner: false,
-  audio: { noAudio: true },
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: VIEW_W,
-    height: VIEW_H,
-  },
+  disableContextMenu: true,
   render: {
     antialias: true,
-    pixelArt: false,
     roundPixels: false,
+    powerPreference: 'high-performance',
   },
-  scene: [scene],
-});
-
-// Keep the 1280x720 DOM overlay aligned with the letterboxed Phaser stage.
-const stage = document.getElementById('stage');
-const applyStageScale = (): void => {
-  if (!stage) return;
-  stage.style.setProperty('--stage-scale', String(stage.clientWidth / VIEW_W));
+  scale: {
+    mode: Phaser.Scale.NONE,
+    width: 1280,
+    height: 720,
+    autoCenter: Phaser.Scale.NO_CENTER,
+  },
+  audio: { noAudio: true },
+  scene: [new DuelScene(app)],
 };
-if (stage) {
-  applyStageScale();
-  new ResizeObserver(applyStageScale).observe(stage);
-}
-window.addEventListener('resize', applyStageScale);
 
-// Debug / verification hook used by the browser tests (and harmless in production).
-(window as unknown as { __duel?: unknown }).__duel = {
-  app,
-  scene,
-  game,
-  constants: { ARENA, LUBU_MAX_HP, PHASE_2_HP, PHASE_3_HP },
-};
+const game = new Phaser.Game(config);
+app.attachGame(game);
+
+// Expose the Phaser game for verification tooling (no gameplay purpose).
+(window as unknown as { __phaserGame?: Phaser.Game }).__phaserGame = game;

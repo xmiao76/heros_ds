@@ -1,11 +1,7 @@
-/** Shared types for the pure 60 Hz combat simulation. */
+export type FighterId = 'player' | 'boss';
+export type DuelResult = 'victory' | 'defeat' | 'draw' | null;
 
-export type FighterId = 'guanYu' | 'luBu';
-export type DuelPhase = 'ready' | 'fighting' | 'ended';
-export type Winner = 'guanYu' | 'luBu' | 'draw';
-export type LuaFacing = 1 | -1;
-
-export type GuanYuState =
+export type PlayerState =
   | 'idle'
   | 'walk'
   | 'dash'
@@ -16,172 +12,163 @@ export type GuanYuState =
   | 'land'
   | 'burst'
   | 'hit'
-  | 'launched'
-  | 'down'
+  | 'knockdown'
   | 'getup'
   | 'grabbed'
   | 'thrown'
   | 'victory'
   | 'defeat';
 
-export type LuBuState =
+export type BossMove = 'broadSwing' | 'guard' | 'rush' | 'grab' | 'spin';
+
+export type BossState =
   | 'idle'
   | 'walk'
+  | 'broadSwing'
   | 'guard'
-  | 'attack'
+  | 'rushWindup'
+  | 'rushCharge'
+  | 'rushRecover'
+  | 'grabWindup'
+  | 'grabHold'
+  | 'grabRecover'
+  | 'throw'
+  | 'spinWindup'
+  | 'spin'
   | 'hit'
-  | 'launched'
-  | 'down'
+  | 'knockdown'
   | 'getup'
   | 'phaseShift'
   | 'victory'
   | 'defeat';
 
-export type LuBuMoveId = 'broadSwing' | 'guard' | 'rollingRush' | 'grab' | 'spinningBreakaway';
-
-/** High-level intent for one 60 Hz tick, produced by PlayerController. */
-export interface PlayerIntent {
-  moveX: -1 | 0 | 1;
-  moveY: -1 | 0 | 1;
-  /** Single K press (chord-resolved). */
-  jump: boolean;
-  /** Single J press (chord-resolved). */
-  attack: boolean;
-  /** J + K pressed together. */
-  burst: boolean;
-  /** Double-tap dash direction. */
-  dash: -1 | 0 | 1;
+/** High-level command produced by the input layer for one simulation tick. */
+export interface PlayerCommand {
+  moveX: number; // -1, 0 or 1
+  moveY: number; // -1, 0 or 1
+  attack: boolean; // J (attack, dash→rush, air→jump kick)
+  jump: boolean; // K
+  burst: boolean; // J+K chord
+  dashDir: number; // -1, 0 or 1
 }
 
-export const NO_INTENT: PlayerIntent = Object.freeze({
+export const NEUTRAL_COMMAND: PlayerCommand = Object.freeze({
   moveX: 0,
   moveY: 0,
-  jump: false,
   attack: false,
+  jump: false,
   burst: false,
-  dash: 0,
+  dashDir: 0,
 });
 
-export interface SimEvent {
-  type:
-    | 'hit'
-    | 'block'
-    | 'miss'
-    | 'burstCost'
-    | 'jump'
-    | 'land'
-    | 'dash'
-    | 'step'
-    | 'knockdown'
-    | 'getup'
-    | 'telegraph'
-    | 'guardStart'
-    | 'guardEnd'
-    | 'grabConnect'
-    | 'grabMiss'
-    | 'throwRelease'
-    | 'throwLand'
-    | 'phase'
-    | 'burst'
-    | 'ko';
-  fighter?: FighterId;
-  target?: FighterId;
+export type DuelEventType =
+  | 'attackStart'
+  | 'attackSwing'
+  | 'attackMiss'
+  | 'attackBlocked'
+  | 'rushStart'
+  | 'rushHit'
+  | 'jumpStart'
+  | 'jumpKickStart'
+  | 'land'
+  | 'dashStart'
+  | 'burstStart'
+  | 'burstHit'
+  | 'burstCost'
+  | 'hit'
+  | 'knockdown'
+  | 'getup'
+  | 'wakeProtectionEnd'
+  | 'grabWindup'
+  | 'grabConnect'
+  | 'grabRelease'
+  | 'grabMiss'
+  | 'throwLand'
+  | 'guardStart'
+  | 'guardEnd'
+  | 'broadSwingWindup'
+  | 'rushWindup'
+  | 'rushCharge'
+  | 'rushWall'
+  | 'rushRecover'
+  | 'spinWindup'
+  | 'spinActive'
+  | 'spinRecover'
+  | 'phaseChange'
+  | 'phaseShiftStart'
+  | 'phaseShiftEnd'
+  | 'aiMove'
+  | 'comboBreak'
+  | 'comboExpire'
+  | 'ko'
+  | 'result'
+  | 'victoryPose'
+  | 'step'
+  | 'bossStep';
+
+export interface DuelEvent {
+  tick: number;
+  type: DuelEventType;
+  who?: FighterId;
   move?: string;
-  amount?: number;
-  blocked?: boolean;
+  damage?: number;
   heavy?: boolean;
   x?: number;
   y?: number;
-  z?: number;
-  dir?: number;
-  /** Extra numeric metadata (ticks, threshold, phase, side). */
-  ticks?: number;
   phase?: number;
-  side?: number;
-  winner?: Winner;
+  amount?: number;
+  detail?: string;
 }
 
-/** Per-attack frame data for Guan Yu's four-hit chain. */
-export interface ChainAttackDef {
-  step: 1 | 2 | 3 | 4;
-  ticks: number;
-  hitTick: number;
-  damage: number;
-  reach: number;
-  depth: number;
-  hitstun: number;
-  push: number;
-  knockDown: boolean;
-  /** forward lunge speed (px/s) during startup */
-  lunge: number;
-}
-
-export interface GuanYuRuntime {
+/** Serializable state exposed for HUD/tests/debug. */
+export interface FighterView {
+  id: FighterId;
   x: number;
   y: number;
   z: number;
-  vz: number;
-  facing: LuaFacing;
+  facing: number;
   hp: number;
-  state: GuanYuState;
-  /** tick index inside the current state (0-based) */
-  ticks: number;
-  attackStep: number;
-  attackResolved: boolean;
-  attackHit: boolean;
-  attackBlocked: boolean;
-  queuedChain: boolean;
-  /** last completed confirmed chain step (1..3) available for grace continuation */
-  chainStep: number;
-  chainGrace: number;
-  dashDir: LuaFacing;
-  rushResolved: boolean;
-  rushHit: boolean;
-  kickTicks: number;
-  kickResolved: boolean;
-  kickStarted: boolean;
-  burstResolved: boolean;
-  burstProtectUntil: number;
-  wakeupUntil: number;
-  hitstunTotal: number;
-  kbVx: number;
-  throwDamage: number;
-  walkTicks: number;
-  hitsLanded: number;
-  hitsTaken: number;
-}
-
-export interface LuBuRuntime {
-  x: number;
-  y: number;
-  /** visual hop height during knockdown launches (physics-driven; no jump actions) */
-  z: number;
-  facing: LuaFacing;
-  hp: number;
-  state: LuBuState;
-  ticks: number;
-  move: LuBuMoveId | null;
-  moveTicks: number;
-  moveDir: LuaFacing;
-  rushTicks: number;
-  rushRecoverStart: number;
-  connectedHit: boolean;
-  grabConnected: boolean;
-  hitstunTotal: number;
-  kbVx: number;
-  vz: number;
-  wakeupUntil: number;
-  idleTicks: number;
-  phase: 1 | 2 | 3;
-  thresholds: { 60: boolean; 30: boolean };
-  history: LuBuMoveId[];
-  guardReadyAt: number;
-  spinReadyAt: number;
+  maxHp: number;
+  state: PlayerState | BossState;
+  stateTick: number;
+  action: string;
+  invulnerable: boolean;
   guardActive: boolean;
-  closeTicks: number;
-  lastPlayerHitAt: number;
-  pendingPhaseShift: boolean;
-  walkTicks: number;
-  hitsLanded: number;
-  hitsTaken: number;
+  airborne: boolean;
+  downedByThrow?: boolean;
+  /** Boss-only: locked Rolling Rush geometry, exposed for UI/tests. */
+  rushDir?: number;
+  rushLaneY?: number;
+  rushStartX?: number;
+  rushTraveled?: number;
+}
+
+export interface DuelView {
+  tick: number;
+  elapsedMs: number;
+  result: DuelResult;
+  resultDelayTicks: number;
+  combo: number;
+  bestCombo: number;
+  phase: 1 | 2 | 3;
+  thresholdsHit: [boolean, boolean];
+  player: FighterView;
+  boss: FighterView & { lockedMove: BossMove | null; telegraph: TelegraphView | null };
+  canRetry: boolean;
+}
+
+export interface TelegraphView {
+  kind: BossMove | 'phaseShift';
+  ticksLeft: number;
+  total: number;
+  x: number;
+  y: number;
+  facing: number;
+  progress: number;
+  // locked geometry
+  rushTravel?: number;
+  radiusX?: number;
+  radiusY?: number;
+  range?: number;
+  depth?: number;
 }
