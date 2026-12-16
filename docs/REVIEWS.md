@@ -282,6 +282,42 @@ issues; all were fixed before the final G1/G4 submission:
   balance 12/12 mean 103.8 s. Exchange and full-duel videos were recaptured on the final
   assets.
 
+## Final G1–G4 verdicts (after Round 4, candidate `928aa21`)
+
+Reviewer `astra-g0-g4-reviewer`, `codex/gpt-6.3-astra`, same session
+`14e9c21a-edf4-4c50-8f49-5493017b7d67`:
+
+- **G1 PASS** (candidate `928aa21`): final exchange markers finish at tick 226/214 (the
+  annotated 225/210 values were the pre-final tick count by one, corrected in this ledger
+  context); independently replayed real-key approach → J → −6/reaction → both idle →
+  forced-in-place Rush → real S sidestep → both idle in live Chrome; no internal reset or
+  reposition; real video-derived attack/charge/recovery atlas frames, readable mirrored
+  staging; 767 frames decode at 1280×720. No blocking G1 defect. Limitations: staged boss
+  choice (not organic AI), frame/live-automation evidence, no human viewing/input-latency
+  test. (The ledger's earlier "1→225/1→210" wording should be read as continuous with no
+  reset; exact end ticks are 226/214.)
+- **G4 PASS** (candidate `928aa21`): 136/136 unit tests rerun; all 11 window traces and live
+  fixed-step damage checks pass in both facings at near-reach torso: J1 20/20, J2 22/22,
+  J3 24/25, J4 36/36, Burst 18/18; Broad Swing cape overlaps early but the rig reaches at
+  t39/40 and Swing/Spin visibly cross the upper body; kick tucked t4, leg extension/−12 t8;
+  Shoulder 6, Spin 2, Rolling Rush 35, throw landing 36 each debited once through recovery;
+  original/rejected rig attempts and hold replacement inspected. G3 delta independently
+  checked: px92/bx212 and mirror withheld; inward wall throws x536/744 gap444 once; exact
+  x232/1048 allowed vs 231/1049 withheld; max logical/sprite x discrepancy zero including
+  prior hit warps. Full-duel markers phases I–III, victory 6169 HP58/0 retry; decoded 2647
+  frames 105.88 s, AAC stereo 48 kHz 105.877 s, peak −5.6 dB, mute plateau 1.804–2.438 s
+  at −60 dB; audio transients average within −10/−50 ms of HP-bar drops across thirds.
+  No blocking finding. Nonblocking polish: J3 t25 blade tip ends flat at x≈722; J3/J4
+  floating numbers can stack over contact; retain disclosed rig t69–72 seam, edge halos,
+  headless timing, conditional Grab and short phase-II/III mute caveats; verification's
+  "no re-timed" applies only to raw capture (clarified).
+- G2 PASS and G3 PASS from Round 2 remain in force (G3 delta rechecked above).
+- Limitations the reviewer records: contact sampled per damaging window, not every
+  spacing; no human audition; no claim of watching continuous playback; no G5/G6 review.
+
 ## G5 and G6
 
-_Not started; only after independent PASS of the retrospective G1–G4 gates._
+Independent G1–G4 PASS was received on `928aa21`; G5 (full browser/viewport suite, Before/
+After captures, build manifest, docs) and the PR were then completed. G6 preview/Live
+deployment was **not** performed by the agent under the ticket's no-deploy constraint; a
+human should merge the PR and publish the static build (see `docs/VERIFICATION.md` §9).

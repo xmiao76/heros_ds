@@ -1,8 +1,9 @@
 # Verification report — Duel on Huarong Road (second build)
 
 Ticket: `xmiao76/heros_ds#4` — "Second try requirement" · branch
-`agent/redo-game-from-scratch-6a32b8b88a04` · baseline `dd4d33d` · candidate commit _filled at
-the end of this pass_ · **not deployed**.
+`agent/redo-game-from-scratch-6a32b8b88a04` · baseline `dd4d33d` · reviewed candidate
+commit `928aa21` (independent G1–G4 PASS) plus this G5 evidence/docs commit on the same
+branch · **not deployed**.
 
 This report records what was actually run and observed. Section 8 gate verdicts are owned by
 the independent reviewer and tracked in [`docs/REVIEWS.md`](REVIEWS.md); this file does not
@@ -21,8 +22,9 @@ self-approve any gate.
   resubmitted before any G5/G6 work. See `docs/REVIEWS.md` for the exact reviewer identity
   (GPT-6.3-Astra via `codex/gpt-6.3-astra`), session, findings and verdicts.
 - The owner instruction explicitly paused new development for the review; after the
-  independent re-review pass, G5 (this report, full browser matrix, build manifest) and G6
-  (see §9) were to follow.
+  independent G1–G4 PASS on `928aa21`, G5 (this report, full browser matrix, before/after
+  captures, build manifest, PR) was completed. G6 preview/Live deployment was not executed
+  by the agent (see §9).
 
 ## 2. Media capability summary
 
@@ -132,30 +134,34 @@ Detailed in [`docs/REVIEWS.md`](REVIEWS.md). In short:
   100.0–106.2 s**; every seed saw phases 1–3 and broadSwing/guard/rush/spin.
 
 ### Browser tests and traces
-Final-round scenarios run on the final built assets (Chrome 1280×720, real keys except the
-noted held-clock key events/step-driven trace capture):
-- `combat-showcase` **40 checks passed** — chain 1–4, Burst, jump kick, Shoulder Rush (incl.
-  late-dash J dispatches both directions), grab/hold/landing (now 444 px with the new hold
-  art), Broad Swing/Rush/Spin warnings and escapes, phase stances.
-- `warning-zones` **13 checks passed**; `natural-grab` **6 checks passed** (seed 1, phase II,
-  no forced move; hold full-body, landing 444 px at x=256); `corner-escapes` **43 checks
-  passed** (warning escapes at corners both facings plus wall-trap Grab withheld and inward
-  extreme throws at all four depth corners, landing x=536/744 fully on-screen).
-- `capture-contact-traces`: **11 damaging actions, 33 exact-tick pre/contact/post frames,
-  every HP once-check passed**; see `docs/CONTACT_TRACES.md` and
-  `docs/contact-traces.json`.
-- `full-playthrough` **12 checks passed** (126.7 s): real-key bot play from title to Victory
-  overlay and Enter retry in the final build.
-- Rerun after the final wall-gating / rig / spin / anchor changes: combat-showcase 40,
-  warning-zones 13, natural-grab 6, corner-escapes 43, full-playthrough 12 — all passed;
-  balance 12/12 wins, mean 103.8 s, range 100.0–106.2 s; unit suite 136/136.
-- `title-controls`, `results-records` and `storage-unavailable` passed on the previous
-  candidate; their code paths were not changed in Round 3 (the only UI-adjacent changes are
-  the new hold/landing art, an attack-in-front depth rule and edge clamping), so they are
-  reused for the G1/G4 review and will be rerun in the complete G5 suite after approval.
-_Final G5 suite results (Chrome/Edge × 1280×720/1920×1080, default-WebGL and canvas) go here
-after the independent G1–G4 re-review approval; `docs/e2e-report.json` will carry the full
-suite record then._
+**G5 complete suite** — `npm run e2e` against the final built `dist/` (Chrome + Edge; canvas
+and default-WebGL; 1280×720 and 1920×1080): **10/10 scenarios, 245/245 checks passed,
+351.5 s**; started 2026-12-16T12:32:52Z, finished 12:38:44Z; full record in
+`docs/e2e-report.json`. Scenario breakdown:
+
+| Scenario | Checks | Result / coverage |
+| --- | ---: | --- |
+| `title-controls` | 40 | title/HUD/audio gesture, Enter start, movement, P/Esc pause & resume, focus-loss auto-pause + held-input clearing, restart, mute persistence across reload, no console/page/request errors. |
+| `combat-showcase` | 40 | 4-hit chain, Burst (20 once, −5 cost once), stationary + moving jump kick, dash→Shoulder Rush, late-dash J real-keydown path both directions, guard front/back, phase II/III banners/music/pools, phase stances, Broad/Rush/Spin escapes, grab→hold→444 px landing, grab whiff. |
+| `warning-zones` | 13 | six reviewer/mirror points inside warnings take the exact once damage; three outside points safe. |
+| `natural-grab` | 6 | seed-1 phase-II AI chooses Grab naturally (no forced move), hold, landing 15 once, 444 px clear (x=256). |
+| `results-records` | 20 | Victory/Defeat/Draw overlays, timer, fastest/best-combo persistence, slower run does not overwrite, Enter retry, reload records, draw no-record. |
+| `corner-escapes` | 43 | warning escapes with depth-away keys at all four depth corners both facings; standing damage for Broad/Rush/Spin; wall-trap Grab withheld at four corners; inward wall-boss throws land x=536/744, gap444, fully on-screen. |
+| `storage-unavailable` | 11 | starts clean, victory/records/mute in memory, retry, reload no crash. |
+| `full-playthrough` | 12 | real-key bot duel to Victory overlay + retry: phases 1–3, warnings rush/broadSwing/guard/spin, 109.9 sim s, HP72, best combo 5, records saved. |
+| `renderer-default` | 4 | default URL boots WebGL (renderer type 2, 21 textures) in Chrome and a real-key exchange lands; no console/page/request errors. |
+| `matrix` | 56 | **Chrome and Edge × 1280×720 and 1920×1080** (14 checks each): stage fills viewport, 1280×720 canvas backing store scaled, title/controls/start on-screen, stage-scaled title box, real-key two-hit chain, pause overlay fits, mute on/off, Victory overlay fits + retry, no console/page/request errors. |
+
+Additional exact-tick evidence: `capture-contact-traces` — **11 damaging actions, 33
+pre/contact/post game frames, every HP once-check passed**; see `docs/CONTACT_TRACES.md`
+and `docs/contact-traces.json`. Unit suite: 136/136 in 10 files; tsc/build clean; balance
+12/12 wins, mean 103.8 s, range 100.0–106.2 s (seeds 101…1212).
+The suite is headless; it does not measure input latency or perform human listening.
+
+**Static build:** `dist/` contains 48 files, 15,592,595 bytes — `index.html`, one bundled
+JS + CSS asset, favicon and the `assets/` images/atlases/audio-free data. It contains no
+`production-archive/`, no credentials, no runtime AI or backend calls. A SHA-256 manifest
+of every dist file is in [`docs/build-manifest.sha256`](build-manifest.sha256).
 
 ### Normal-speed footage (headless Chrome, real keyboard events)
 - `docs/media/exchange-both-ways.mp4` — 9 staged scenarios, 1280×720, no audio track:
@@ -195,9 +201,29 @@ suite record then._
 
 ## 6. Before / After visual evidence
 
-_To be filled with matched 1280×720 captures after the re-review approval (baseline
-`dd4d33d` vs final candidate commit): title/start, combat state and pause overlay; stored in
-`docs/screenshots/before/` and `docs/screenshots/after/` and listed in the PR description._
+Matched captures, all **headless Chrome, 1280×720, canvas renderer, dark theme, device scale 1**,
+captured with the same scripted real-key scenario:
+`Enter` (start) → hold `ArrowRight` 1050 ms → tap `J` → 420 ms → combat shot → 700 ms →
+`P` (pause) → 450 ms → pause shot. The **Before** build is the previous runnable game at
+baseline commit **`dd4d33d`** served from its own worktree on port 4174; the **After** build
+is the final candidate **`928aa21`** `dist/` served on 4173 (screenshots captured by
+`e2e/capture-before.mjs` and `e2e/capture-after.mjs`). The two games deliberately use
+different character art, HUD values and rules (e.g. baseline 240/240 HP vs After 100/600
+HP), so the comparison documents the visual rewrite rather than identical values.
+
+| State | Before (`dd4d33d`) | After (`928aa21`) |
+| --- | --- | --- |
+| Title / start overlay, both fighters, control guide | [before/01-start](screenshots/before/01-start-chrome-1280x720.jpg) | [after/01-start](screenshots/after/01-start-chrome-1280x720.jpg) |
+| Combat after approach + `J` | [before/02-combat](screenshots/before/02-combat-chrome-1280x720.jpg) | [after/02-combat](screenshots/after/02-combat-chrome-1280x720.jpg) |
+| Pause overlay (`P`) | [before/03-pause](screenshots/before/03-pause-chrome-1280x720.jpg) | [after/03-pause](screenshots/after/03-pause-chrome-1280x720.jpg) |
+
+The automated baseline scenario did not reach a Victory overlay (it ended by timeout at the
+scripted victory attempt), so no fresh matched Before victory capture is claimed.
+Supplementary, **not a matched pair**: [baseline committed victory capture
+`12-victory-results.jpg`](screenshots/before/04-victory-results-baseline.jpg) (from
+`dd4d33d`) and the [After results overlay](screenshots/after/04-victory-results-after.jpg)
+captured by the final `results-records` e2e run. After-only gameplay/contact frames are in
+`docs/screenshots/contact/` and the e2e artifacts referenced below.
 
 ## 7. Animation/contact evidence
 
@@ -255,17 +281,23 @@ _To be filled with matched 1280×720 captures after the re-review approval (base
 - **Headless pacing:** Playwright video capture runs in software-rendered headless Chrome;
   the fixed 60 Hz sim can run slightly slower than wall time on heavy frames (frame deltas
   are clamped to 80 ms / 5 ticks to prevent tab-return fast-forward). Sequence files report
-  raw wall and simulated seconds; no video frames were fabricated or re-timed.
-- **G5/G6:** full browser/viewport matrix and build manifest are recorded in the final G5
-  run; deployment was not performed for this revision (see §9). The full-duel human review
-  is still a person's manual step.
+  raw wall and simulated seconds; no frames/events were fabricated. The **delivered
+  full-duel MP4 is time-compressed ×1.167 to the 60 Hz simulation clock** (audio atempo
+  with it); the exchange MP4 is an unnormalized real-time capture. This applies only to
+  the capture/transcode step, not to gameplay code.
+- **G5/G6:** G5 is complete (full browser/viewport suite, contact traces, footage, build
+  manifest, Before/After captures, review ledger). G6 preview/Live deployment was **not**
+  performed by the agent under the ticket's no-deploy constraint (see §9); a person must
+  merge the PR and publish the reviewed `dist/` manually. Human review of the game and
+  human audio audition remain manual steps.
 - **Scope defaults:** the real-key full playthrough is an automated bot, not a human
   playtest; the "practiced player 90–150 s" target is supported by the bot mean (103.8 s)
   and the full-playthrough game clock, not claimed as a human result.
 
 ## 9. Deployment
 
-No deployment, Cloudflare configuration, auto-merge or Live change was performed. The
+No deployment, Cloudflare configuration, auto-merge or Live change was performed. G6's
+preview/Live delivery requires human action and was not executed by the agent. The
 reviewed static build is `dist/`; a human should merge the PR and publish that exact build
 manually. G6/§7 preview delivery was not executed by the agent under the current ticket
 constraints and must be handled by the owner/reviewer process if required.
