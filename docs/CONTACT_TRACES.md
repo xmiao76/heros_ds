@@ -1,6 +1,6 @@
 # Contact traces — every damaging window
 
-Captured 2026-12-16T19:41:29.695Z at 1280×720 in Chrome (canvas build, served from the production bundle).
+Captured 2026-12-16T20:02:27.281Z at 1280×720 in Chrome (canvas build, served from the production bundle).
 
 The verification-only __duel.hold(true) holds the frame clock and __duel.stepTicks(1) advances exactly one normal fixed simulation step at a time (input/controller, damage, events, audio, HUD); the page is given two animation frames to draw before each screenshot. Inputs are real Playwright key events sent while held; forced boss moves/positions are stated per action. Every screenshot is the actual rendered page. HP is snapshotted at pre/contact/post; once = expected damage at contact and unchanged at post.
 
@@ -15,7 +15,7 @@ Each clip → frame mapping lists the manifest frame shown at the captured state
 | player-jumpKick · jumpKick | 12 | 8 / 18 | 600 → 588 → 588 | yes | jumpKick_003 (gy-4, 1.32s) |
 | player-burst · burst | 20 | 18 / 20 | 600 → 580 → 580 | yes | burst_008 (gy-5, 0.947s) |
 | player-rush · rush | 10 | 6 / 13 | 600 → 590 → 590 | yes | rush_003 (gy-4, 1.72s) |
-| boss-broadSwing · hit | 14 | 40 / 47 | 100 → 86 → 86 | yes | broadSwing_013 (lb-1, 2.55s) |
+| boss-broadSwing · hit | 14 | 40 / 45 | 100 → 86 → 86 | yes | broadSwing_013 (lb-1, 2.55s) |
 | boss-spin · knockdown | 14 | 2 / 38 | 100 → 86 → 86 | yes | spin_001 (lb-7, 2.551s) |
 | boss-rush · hit | 13 | 35 / 73 | 100 → 87 → 87 | yes | rushCharge_017 (lb-4, 2.904s) |
 | boss-grabThrow · knockdown | 15 | 36 / 96 | 100 → 85 → 85 | yes | downedThrow_000 (gy-6, 2.15s) + throw_018 (lb-6, 3.072s) |
@@ -112,9 +112,9 @@ HP before → contact → post: **100 → 86 → 86** (expected 14, once = yes).
 
 | phase | shot | game tick | player (state/stateTick/action, HP, x,y) | boss (state/stateTick/action, HP, x,y) | manifest frame | clip / atlas / sheet |
 | --- | --- | ---: | --- | --- | --- | --- |
-| pre | [boss-broadSwing-pre-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-pre-chrome-1280x720.jpg) | 41 | idle/41/idle, HP 100, (620,590) | broadSwing/34/broadSwing, HP 600, (820,590) | boss:broadSwing_011 @ frame tick 33 | boss:lb-broad-swing · 2.28s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
-| contact | [boss-broadSwing-contact-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-contact-chrome-1280x720.jpg) | 47 | hit/0/hit, HP 86, (620,590) | broadSwing/40/broadSwing, HP 600, (820,590) | boss:broadSwing_013 @ frame tick 39 | boss:lb-broad-swing · 2.55s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
-| post | [boss-broadSwing-post-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-post-chrome-1280x720.jpg) | 53 | hit/6/hit, HP 86, (609.9,590) | broadSwing/46/broadSwing, HP 600, (820,590) | boss:broadSwing_015 @ frame tick 45 | boss:lb-broad-swing · 2.673s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
+| pre | [boss-broadSwing-pre-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-pre-chrome-1280x720.jpg) | 39 | idle/39/idle, HP 100, (620,590) | broadSwing/34/broadSwing, HP 600, (820,590) | boss:broadSwing_011 @ frame tick 33 | boss:lb-broad-swing · 2.28s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
+| contact | [boss-broadSwing-contact-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-contact-chrome-1280x720.jpg) | 45 | hit/0/hit, HP 86, (620,590) | broadSwing/40/broadSwing, HP 600, (820,590) | boss:broadSwing_013 @ frame tick 39 | boss:lb-broad-swing · 2.55s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
+| post | [boss-broadSwing-post-chrome-1280x720.jpg](screenshots/contact/boss-broadSwing-post-chrome-1280x720.jpg) | 51 | hit/6/hit, HP 86, (609.9,590) | broadSwing/46/broadSwing, HP 600, (820,590) | boss:broadSwing_015 @ frame tick 45 | boss:lb-broad-swing · 2.673s · public/assets/fighters/lb-1.webp · sheet production-archive/reference-sheets/boss/broadSwing.png |
 
 ## boss-spin
 

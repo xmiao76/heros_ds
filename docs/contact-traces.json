@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T19:41:29.695Z",
+ "generatedAt": "2026-12-16T20:02:27.281Z",
  "viewport": "1280x720",
  "browser": "Chrome (canvas)",
  "method": "The verification-only __duel.hold(true) holds the frame clock and __duel.stepTicks(1) advances exactly one normal fixed simulation step at a time (input/controller, damage, events, audio, HUD); the page is given two animation frames to draw before each screenshot. Inputs are real Playwright key events sent while held; forced boss moves/positions are stated per action. Every screenshot is the actual rendered page. HP is snapshotted at pre/contact/post; once = expected damage at contact and unchanged at post.",
@@ -1315,9 +1315,9 @@
      ],
      "state": {
       "ok": true,
-      "tick": 41,
+      "tick": 39,
       "pstate": "idle",
-      "pTick": 41,
+      "pTick": 39,
       "paction": "idle",
       "pdownedByThrow": false,
       "bstate": "broadSwing",
@@ -1366,7 +1366,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 47,
+      "tick": 45,
       "pstate": "hit",
       "pTick": 0,
       "paction": "hit",
@@ -1417,7 +1417,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 53,
+      "tick": 51,
       "pstate": "hit",
       "pTick": 6,
       "paction": "hit",

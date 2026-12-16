@@ -15,6 +15,7 @@ Two stages exist:
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -201,6 +202,13 @@ def apply_rig_weapon(frames: list[dict], cfg: dict, processing_dir: Path) -> boo
             # visually faces his opponent; the hand-keyed weapon layer beneath
             # keeps its original coordinates and still sweeps toward the target.
             body = np.ascontiguousarray(body[:, ::-1, :])
+        debug_dir = os.environ.get("RIG_DEBUG_BODY_DIR")
+        if debug_dir:
+            from PIL import Image
+
+            debug_path = Path(debug_dir)
+            debug_path.mkdir(parents=True, exist_ok=True)
+            Image.fromarray(body).save(debug_path / f"tick-{int(fr['tick']):03d}.png")
         gx, gy, ang = _tick_transform(spec, int(fr["tick"]))
         layer = _affine_weapon(weapon, anchor, (gx, gy), ang)
         fr["rgba"] = _over(body, layer)

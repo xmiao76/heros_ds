@@ -5,30 +5,30 @@
   "video h264 1280x720 25 fps",
   "audio AAC stereo 48 kHz"
  ],
- "rawAudioDurationSeconds": 118.68,
- "overallPeak": 0.69437,
- "overallRms": 0.024587,
+ "rawAudioDurationSeconds": 120.54,
+ "overallPeak": 0.49457,
+ "overallRms": 0.023743,
  "startMuteCheck": {
   "quietRunsAbove0.2sBelow0.002": [
    [
     0.076,
-    1.137
+    0.916
    ],
    [
-    2.094,
-    2.523
+    1.978,
+    2.457
    ],
    [
-    2.621,
-    3.0
+    2.555,
+    2.975
    ]
   ],
   "silentPlateau": {
    "t0": 0.126,
-   "t1": 1.087,
-   "samples": 15383,
+   "t1": 0.866,
+   "samples": 11837,
    "peak": 0.00037,
-   "rms": 2.8e-05
+   "rms": 3.2e-05
   },
   "initialCueBeforeMute": {
    "t0": 0,
@@ -38,11 +38,11 @@
    "rms": 0.005075
   },
   "signalAfterUnmute": {
-   "t0": 1.387,
-   "t1": 2.138,
+   "t0": 1.166,
+   "t1": 1.916,
    "samples": 12000,
-   "peak": 0.24127,
-   "rms": 0.024666
+   "peak": 0.24973,
+   "rms": 0.029974
   }
  },
  "lateMutes": "Phase-II/III M toggles are 300 ms wall holds logged after the hold; under headless they are short level dips; the start-mute plateau is the clear measured silence.",

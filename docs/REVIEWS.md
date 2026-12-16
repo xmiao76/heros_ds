@@ -406,8 +406,8 @@ each other when fighting."*
 
   | Gate | Candidate | GPT-6.3 Astra verdict | Notes |
   | --- | --- | --- | --- |
-  | G0 | `c4013a0` + Broad Swing `mirrorBody` working tree | **PASS** | Reviewer `astra-g0-recheck`: baseline PR #3/`dd4d33d` spot-checked against git and its worktree; plan covers #4, facing override, reuse/regressions; no blocker. Action for G5: reconcile VERIFICATION counts (143→146) and stale candidate labels; done before G1. G6 remains BLOCKED (no deploy). |
-  | G1 | pending | pending | playable exchange both ways |
+  | G0 | `38ebee6` (checked as `c4013a0` + Broad Swing `mirrorBody` working tree) | **PASS** | Reviewer `astra-g0-recheck`: baseline PR #3/`dd4d33d` spot-checked against git and its worktree; plan covers #4, facing override, reuse/regressions; no blocker. Action for G5: reconcile VERIFICATION counts (143→146) and stale candidate labels; done before G1. G6 remains BLOCKED (no deploy). |
+  | G1 | `38ebee6` | **REWORK** (first verdict) | Reviewer `astra-g1-final`: exchanges and mutual orientation pass, but mirroring only the Broad Swing body separated hands and halberd during windup (ticks 6–15: hands right, upright weapon far left) and recovery (ticks 72–96: hands left, weapon floating right). Fix: re-keyed the rig grip coordinates for the mirrored body (early windup keys at ticks 6/9/12/15 to the right-hand grip; recovery keys 66–96 brought into the left-side hands; contact keys 36–48 unchanged) and rebuilt the reference sheet. Resubmission after full rebuild/evidence refresh. |
   | G2 | pending | pending | controls/duel regression |
   | G3 | pending | pending | boss/pacing regression |
   | G4 | pending | pending | full presentation incl. Broad Swing facing |

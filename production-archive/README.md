@@ -85,7 +85,10 @@ generated outside the Python pipeline with `muse_draw_video`; they are archived 
     body/cape/plume performance was generated facing right while the boss base faces left,
     so only the masked body layer is mirrored about the canvas centre; the hand-keyed
     fangtian layer keeps its original contact coordinates and still sweeps left into the
-    target. No generated character art is redrawn; the failed weapon region is replaced by
+    target. After a G1 review, the windup/recovery grip keys were re-keyed to the mirrored
+    body's hand positions (early keys at ticks 6/9/12/15 and recovery keys from tick 69 to
+    96; contact keys 36–48 unchanged) so the halberd stays held throughout, not just at
+    contact. No generated character art is redrawn; the failed weapon region is replaced by
     the rig and the body is reflected for facing. Failed attempts and review sheets are
     preserved under `clips/raw/muse/*-a2/a3.mp4` and `reference-sheets/rig-fallback/`.
 - `grabHold` uses the accepted third attempt `lb-grab-hold-a3`: a wide full-body shot in
