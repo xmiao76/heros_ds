@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T11:49:05Z",
+  "generatedAt": "2026-12-16T12:15:12Z",
   "config": "production-archive/processing/animation_config.json",
   "clips": {
     "gy-attack1": {
@@ -353,7 +353,7 @@
       ],
       "heightRaw": 760.0,
       "calibSource": "gy-jump-kick",
-      "frames": 18,
+      "frames": 17,
       "cluster": [
         0.95,
         2.62
@@ -391,7 +391,7 @@
       ],
       "heightRaw": 762.0,
       "calibSource": "gy-dragon-burst",
-      "frames": 27,
+      "frames": 26,
       "cluster": [
         0.6,
         3.2
@@ -790,9 +790,9 @@
       ],
       "heightRaw": 750.0,
       "calibSource": "lb-spin",
-      "frames": 35,
+      "frames": 29,
       "cluster": [
-        2.2,
+        2.31,
         3.7
       ]
     },
@@ -956,7 +956,7 @@
           3920,
           3640
         ],
-        "bytes": 487378
+        "bytes": 489104
       },
       {
         "page": 5,
@@ -965,7 +965,7 @@
           3920,
           3640
         ],
-        "bytes": 557894
+        "bytes": 559608
       },
       {
         "page": 6,
@@ -974,7 +974,7 @@
           3920,
           3640
         ],
-        "bytes": 565234
+        "bytes": 577248
       },
       {
         "page": 7,
@@ -983,16 +983,16 @@
           3920,
           3640
         ],
-        "bytes": 767506
+        "bytes": 770894
       },
       {
         "page": 8,
-        "frames": 49,
+        "frames": 47,
         "size": [
           3920,
           3640
         ],
-        "bytes": 617852
+        "bytes": 583438
       }
     ],
     "boss": [
@@ -1012,7 +1012,7 @@
           3840,
           3600
         ],
-        "bytes": 658500
+        "bytes": 654486
       },
       {
         "page": 2,
@@ -1066,7 +1066,7 @@
           3840,
           3600
         ],
-        "bytes": 622032
+        "bytes": 643850
       },
       {
         "page": 8,
@@ -1075,7 +1075,7 @@
           3840,
           3600
         ],
-        "bytes": 581346
+        "bytes": 548616
       },
       {
         "page": 9,
@@ -1084,7 +1084,7 @@
           3840,
           3600
         ],
-        "bytes": 760384
+        "bytes": 857418
       },
       {
         "page": 10,
@@ -1093,25 +1093,16 @@
           3840,
           3600
         ],
-        "bytes": 912804
+        "bytes": 858780
       },
       {
         "page": 11,
-        "frames": 36,
+        "frames": 31,
         "size": [
           3840,
           3600
         ],
-        "bytes": 574098
-      },
-      {
-        "page": 12,
-        "frames": 1,
-        "size": [
-          3840,
-          600
-        ],
-        "bytes": 21950
+        "bytes": 471806
       }
     ]
   },
@@ -1219,7 +1210,7 @@
     },
     "player:jumpKick": {
       "clip": "gy-jump-kick",
-      "frames": 18,
+      "frames": 17,
       "totalTicks": 34,
       "loop": false,
       "clipWindow": [
@@ -1241,7 +1232,7 @@
     },
     "player:burst": {
       "clip": "gy-dragon-burst",
-      "frames": 27,
+      "frames": 26,
       "totalTicks": 52,
       "loop": false,
       "clipWindow": [
@@ -1476,11 +1467,11 @@
     },
     "boss:spin": {
       "clip": "lb-spin",
-      "frames": 35,
+      "frames": 29,
       "totalTicks": 84,
       "loop": false,
       "clipWindow": [
-        2.2,
+        2.31,
         3.7
       ],
       "postprocess": []
@@ -1552,5 +1543,5 @@
       "postprocess": []
     }
   },
-  "seconds": 242.9
+  "seconds": 266.3
 }

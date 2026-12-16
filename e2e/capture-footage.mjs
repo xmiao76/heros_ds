@@ -367,7 +367,7 @@ async function recordExchange() {
   mkdirSync(rawDir, { recursive: true });
   let videoPath = null;
   const notes = [
-    'Scenes 1–2 are complete unbroken exchanges (approach → J → hit reaction/recovery → rush warning/charge → real S sidestep → recovery); initial positions are staged once per exchange and the rush is forced in place after recovery, with no reset/teleport in between. Later scenes stage Grab/Broad Swing to show the new hold art (both facings, center and corner landings) and a confirmed Broad Swing hit. All movement, attacks and sidesteps use real Playwright keyboard events.',
+    'Scenes 1–2 are complete unbroken exchanges (approach → J → hit reaction/recovery → rush warning/charge → real S sidestep → recovery); initial positions are staged once per exchange and the rush is forced in place after recovery, with no reset/teleport in between. Later scenes stage Grab/Broad Swing to show the new hold art (both facings, centered plus wall-extreme withheld/inward-throw cases) and a confirmed Broad Swing hit. All movement, attacks and sidesteps use real Playwright keyboard events.',
     'Boss AI is frozen for the controlled exchanges so each action is readable; a full AI-driven duel is in full-duel.mp4.',
   ];
   let seq = null;
@@ -484,28 +484,49 @@ async function recordExchange() {
     await logger.mark('Mirrored landing: Guan Yu gets up fully in frame');
     await page.waitForTimeout(250);
 
-    // Corner throws both facings (landing clamped to the 232 px screen-safe
-    // margin, fully visible; still clear of Lü Bu).
-    await freshDuel(page, { px: 380, py: 590, bx: 500, by: 590 });
-    await logger.mark('Corner grab scene (left-facing, near left wall) staged: Guan Yu 380, Lü Bu 500');
-    await page.evaluate(() => window.__duel.forceBossMove('grab'));
-    await waitSnap(page, "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true", 8000, 'corner throw landing');
+    // Wall extremes, facing the wall: the throw would not fit inside the
+    // 232 px screen-safe band, so Grab is withheld by the simulation (no
+    // warning, no throw, no position snapping). Exact reviewer coordinates.
+    await freshDuel(page, { px: 92, py: 590, bx: 212, by: 590 });
+    await logger.mark('Wall-trap grab scene (left extreme): Guan Yu 92, Lü Bu 212, both y=590');
+    let forcedGrab = await page.evaluate(() => window.__duel.forceBossMove('grab'));
+    await logger.mark(`Left wall-trap Grab withheld by simulation (accepted=${forcedGrab}); no warning, no throw, positions unchanged`);
+    await page.waitForTimeout(450);
     s = await snapshot(page);
-    await logger.mark(`Corner throw landing (left): x=${Math.round(s.view.player.x)} (>=232 safe margin), gap ${Math.round(Math.abs(s.view.player.x - s.view.boss.x))} px`);
+    await logger.mark(`Left wall-trap result: HP ${s.view.player.hp}, Guan Yu x=${Math.round(s.view.player.x)}, Lü Bu x=${Math.round(s.view.boss.x)}`);
+
+    await freshDuel(page, { px: 1188, py: 590, bx: 1068, by: 590 });
+    await logger.mark('Mirrored wall-trap grab scene (right extreme): Guan Yu 1188, Lü Bu 1068, both y=590');
+    forcedGrab = await page.evaluate(() => window.__duel.forceBossMove('grab'));
+    await logger.mark(`Right wall-trap Grab withheld by simulation (accepted=${forcedGrab}); no warning, no throw, positions unchanged`);
+    await page.waitForTimeout(450);
+    s = await snapshot(page);
+    await logger.mark(`Right wall-trap result: HP ${s.view.player.hp}, Guan Yu x=${Math.round(s.view.player.x)}, Lü Bu x=${Math.round(s.view.boss.x)}`);
+
+    // Extreme wall boss facing INTO the arena: the 444 px throw lands fully
+    // on-screen (536 left / 744 right), no clamp and no snapping.
+    await freshDuel(page, { px: 212, py: 590, bx: 92, by: 590 });
+    await logger.mark('Extreme left-wall boss facing inward: Guan Yu 212, Lü Bu at wall x=92; force Grab');
+    forcedGrab = await page.evaluate(() => window.__duel.forceBossMove('grab'));
+    await logger.mark(`Left wall throw allowed (accepted=${forcedGrab}); hold at 296, landing 536`);
+    await waitSnap(page, "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true", 8000, 'left wall inward throw landing');
+    s = await snapshot(page);
+    await logger.mark(`Left wall inward throw landing: x=${Math.round(s.view.player.x)}, gap ${Math.round(Math.abs(s.view.player.x - s.view.boss.x))} px, fully on-screen`);
     await page.waitForTimeout(600);
-    await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'corner getup');
-    await logger.mark('Corner landing (left): Guan Yu gets up fully in frame');
+    await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'left wall inward getup');
+    await logger.mark('Left wall inward landing: Guan Yu gets up fully in frame');
     await page.waitForTimeout(200);
 
-    await freshDuel(page, { px: 900, py: 590, bx: 780, by: 590 });
-    await logger.mark('Corner grab scene (right-facing, near right wall) staged: Guan Yu 900, Lü Bu 780');
-    await page.evaluate(() => window.__duel.forceBossMove('grab'));
-    await waitSnap(page, "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true", 8000, 'corner throw landing right');
+    await freshDuel(page, { px: 1068, py: 590, bx: 1188, by: 590 });
+    await logger.mark('Extreme right-wall boss facing inward: Guan Yu 1068, Lü Bu at wall x=1188; force Grab');
+    forcedGrab = await page.evaluate(() => window.__duel.forceBossMove('grab'));
+    await logger.mark(`Right wall throw allowed (accepted=${forcedGrab}); hold at 984, landing 744`);
+    await waitSnap(page, "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true", 8000, 'right wall inward throw landing');
     s = await snapshot(page);
-    await logger.mark(`Corner throw landing (right): x=${Math.round(s.view.player.x)} (<=1048 safe margin), gap ${Math.round(Math.abs(s.view.player.x - s.view.boss.x))} px`);
+    await logger.mark(`Right wall inward throw landing: x=${Math.round(s.view.player.x)}, gap ${Math.round(Math.abs(s.view.player.x - s.view.boss.x))} px, fully on-screen`);
     await page.waitForTimeout(600);
-    await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'corner getup right');
-    await logger.mark('Corner landing (right): Guan Yu gets up fully in frame');
+    await waitSnap(page, "s.view.player.state === 'idle'", 6000, 'right wall inward getup');
+    await logger.mark('Right wall inward landing: Guan Yu gets up fully in frame');
     await page.waitForTimeout(200);
 
     // Broad Swing HIT confirmation: stand inside the warning, take exactly −14

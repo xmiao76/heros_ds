@@ -3,7 +3,7 @@ import { ARENA } from '../src/game/constants';
 import { DuelSimulation } from '../src/game/sim/DuelSimulation';
 import { PlayerController } from '../src/game/sim/PlayerController';
 import { NEUTRAL_COMMAND, type BossMove, type DuelEvent } from '../src/game/sim/types';
-import { makeSim, place } from './helpers';
+import { makeSim, ofType, place } from './helpers';
 
 type Corner = { name: string; x: number; y: number };
 
@@ -48,7 +48,7 @@ function runWithController(
 }
 
 describe('corner escapes with real key samples (PlayerController)', () => {
-  const moves: BossMove[] = ['broadSwing', 'rush', 'grab', 'spin'];
+  const moves: BossMove[] = ['broadSwing', 'rush', 'spin'];
 
   for (const corner of CORNERS) {
     for (const move of moves) {
@@ -111,5 +111,57 @@ describe('corner escapes with real key samples (PlayerController)', () => {
     }
     expect(sim.player.hp).toBe(100);
     expect(events.filter((e) => e.type === 'hit' && e.who === 'player')).toHaveLength(0);
+  });
+});
+
+describe('corner grab/throw variation (no position snapping at walls)', () => {
+  it('withholds Grab when the 444 px throw would land outside the screen-safe band, both sides', () => {
+    // Player trapped between Lü Bu and the wall: left extreme and its mirror.
+    for (const setup of [
+      { px: ARENA.left, bx: ARENA.left + 120 },
+      { px: ARENA.right, bx: ARENA.right - 120 },
+    ]) {
+      const sim = makeSim(910);
+      sim.freezeBossAi(true);
+      place(sim, setup.px, 590, setup.bx, 590);
+      expect(sim.forceBossMove('grab')).toBe(false);
+      expect(sim.boss.state).toBe('idle');
+      expect(sim.boss.telegraph).toBeNull();
+      const events: DuelEvent[] = [];
+      for (let t = 0; t < 120; t++) {
+        sim.step(NEUTRAL_COMMAND);
+        events.push(...sim.drainEvents());
+      }
+      expect(sim.player.hp).toBe(100);
+      expect(events.filter((e) => e.type === 'throwLand')).toHaveLength(0);
+      expect(events.filter((e) => e.type === 'hit' && e.who === 'player')).toHaveLength(0);
+      // The player's position never jumps backwards/forwards during the run.
+      expect(sim.player.x).toBe(setup.px);
+    }
+  });
+
+  it('allows a clean 444 px throw when the boss is at a wall but faces into the arena, both sides', () => {
+    for (const setup of [
+      { px: ARENA.left + 120, bx: ARENA.left, landing: ARENA.left + 204 + 240 },
+      { px: ARENA.right - 120, bx: ARENA.right, landing: ARENA.right - 204 - 240 },
+    ]) {
+      const sim = makeSim(911);
+      sim.freezeBossAi(true);
+      place(sim, setup.px, 590, setup.bx, 590);
+      expect(sim.forceBossMove('grab')).toBe(true);
+      const events: DuelEvent[] = [];
+      for (let t = 0; t < 120; t++) {
+        sim.step(NEUTRAL_COMMAND);
+        events.push(...sim.drainEvents());
+      }
+      expect(sim.player.hp).toBe(85);
+      expect(events.filter((e) => e.type === 'throwLand')).toHaveLength(1);
+      const land = ofType(events, 'throwLand')[0]!;
+      const landX = land.x!;
+      expect(landX).toBeCloseTo(setup.landing, 5);
+      expect(Math.abs(landX - setup.bx)).toBeGreaterThan(420);
+      expect(landX).toBeGreaterThanOrEqual(ARENA.throwLandLeft);
+      expect(landX).toBeLessThanOrEqual(ARENA.throwLandRight);
+    }
   });
 });

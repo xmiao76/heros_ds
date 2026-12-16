@@ -272,10 +272,26 @@ export class DuelSimulation {
     this.boss.pendingPhaseShifts = 0;
   }
 
+  /**
+   * A Grab/Throw needs room for the held victim and the 24-tick throw flight
+   * (hold offset 204 + 240 px flight) to land inside the screen-safe band.
+   * The boss never starts a grab whose landing would be clamped or clipped at
+   * a wall; facing into the arena still allows it. This keeps the throw
+   * monotonic and avoids any position snapping at the arena edges.
+   */
+  private grabLandsSafely(): boolean {
+    const b = this.boss;
+    const facing: Facing = this.player.x >= b.x ? 1 : -1;
+    const holdX = clamp(b.x + facing * BOSS.grab.holdOffset, ARENA.left, ARENA.right);
+    const landingX = holdX + facing * (BOSS.grab.knockbackSpeed / 60) * BOSS.grab.flightTicks;
+    return landingX >= ARENA.throwLandLeft && landingX <= ARENA.throwLandRight;
+  }
+
   /** Debug/E2E helper: begin a specific Lü Bu move from a neutral state. */
   forceBossMove(move: BossMove): boolean {
     if (this.result) return false;
     if (this.boss.state !== 'idle' && this.boss.state !== 'walk') return false;
+    if (move === 'grab' && !this.grabLandsSafely()) return false;
     this.startBossMove(move);
     return true;
   }
@@ -876,7 +892,7 @@ export class DuelSimulation {
 
       case 'thrown': {
         p.stateTick++;
-        p.x = clamp(p.x + p.throwVx, ARENA.throwLandLeft, ARENA.throwLandRight);
+        p.x = clamp(p.x + p.throwVx, ARENA.left, ARENA.right);
         const f = Math.min(1, p.stateTick / BOSS.grab.flightTicks);
         p.z = 4 * BOSS.grab.arcHeight * f * (1 - f);
         if (p.stateTick >= BOSS.grab.flightTicks) {
@@ -1052,7 +1068,8 @@ export class DuelSimulation {
       b.grabCooldown <= 0 &&
       dist <= BOSS.grab.range + 6 &&
       Math.abs(dy) <= BOSS.grab.depth + 14 &&
-      this.playerCanBeGrabbed()
+      this.playerCanBeGrabbed() &&
+      this.grabLandsSafely()
     ) {
       out.push({ move: 'grab', weight: phase === 2 ? 44 : 42 });
     }

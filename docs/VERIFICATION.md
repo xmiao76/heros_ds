@@ -45,7 +45,7 @@ self-approve any gate.
 - **Presentation**: DOM HUD/title/control/pause/results overlays scaled from a 1280×720
   stage; Phaser 3 canvas sprite layer with shadows, telegraphs, hit sparks/dust/numbers,
   camera shakes; procedural Web Audio cues and phase-layered score.
-- **Animation data**: 39 animations packed into 22 WebP atlas pages (874 frames, 13.65 MB),
+- **Animation data**: 39 animations packed into 22 WebP atlas pages (866 frames, 13.54 MB),
   37 Muse source clips (including failed attempts), 3 masters, 3 chained references.
 - **Docs/tests**: README, this report, review ledger, archive README/credits, 10 Vitest
   files, Playwright e2e scenarios, footage capture script.
@@ -104,40 +104,51 @@ Detailed in [`docs/REVIEWS.md`](REVIEWS.md). In short:
   (`holdOffset` 204), deterministically horizontally mirrored so the free arm reaches
   screen-left; all sampled frames keep boots, plumes and halberd inside the plate, and it is
   verified left/right facing, centered and at both corners. A rejected attempt
-  (`lb-grab-hold-a2`) that zoomed/cropped the legs and halberd is archived. Throw landings
-  are clamped to the 232 px screen-safe margin (central 444 px separation retained; corner
-  examples land at 268 px visual separation with the lying sprite fully on-screen); downed
-  and hit-stun sprites are also edge-clamped in rendering. Broad Swing uses the
-  third-attempt rig fallback (body/cape motion + clean fangtian cutout from the same clip's
-  first frame, hand-keyed keyframes/erasers); failed attempts are archived. The full duel
-  now includes the synchronized **actual game audio mix** captured post-compressor via a
-  MediaStream destination, including the mute intervals.
+  (`lb-grab-hold-a2`) that zoomed/cropped the legs and halberd is archived.
+  **Wall handling (no position warps):** the earlier throw-landing clamp and DuelScene
+  state-based edge offsets were removed — rendered x always equals logical x. A Grab is now
+  withheld (no warning, no throw) when its computed 444 px landing would fall outside the
+  232..1048 screen-safe band for the locked facing, while a boss at a wall facing into the
+  arena still grabs and lands at x=536/744 with the full separation (tested in unit tests,
+  browser corners and the exchange at the exact reviewer extremes px92/bx212 and mirror).
+  Broad Swing's rig keyframes now swing the fangtian head down into the target core at
+  contact (tick 39/40; 2124 target-core pixels, spear tip ~canonical (115,329)); Spin is
+  resampled at step 2 with a +16 px vertical sprite offset so active tick 2 displays the
+  horizontal halberd across Guan Yu's torso core rather than above his head. Failed Broad
+  Swing attempts are archived. The full duel includes the synchronized **actual game audio
+  mix** captured post-compressor via a MediaStream destination, including the mute
+  intervals.
 
 ## 5. Checks actually run
 
 ### Final local candidate (source/assets)
-- `npm test`: **142 passed / 142** across **10 test files** (includes anim manifest integrity,
+- `npm test`: **136 passed / 136** across **10 test files** (includes anim manifest integrity,
   controller, chain, specials, boss phases/moves, corners, zones, storage, balance, natural
-  AI grab; see tests list).
+  AI grab; the 8 corner-grab parameterizations that expected a throw toward a wall were
+  replaced by wall-trap/withheld and inward-throw tests on both sides, net −6 tests).
 - `npx tsc --noEmit`: clean. `npm run build`: succeeded; `dist/` contains only static
   index/CSS/JS plus public assets (no production archive, no runtime AI calls).
 - Balance (`tests/balance.test.ts`, seeds 101…1212): **12/12 victories, mean 103.8 s, range
   100.0–106.2 s**; every seed saw phases 1–3 and broadSwing/guard/rush/spin.
 
 ### Browser tests and traces
-Round 3 scenarios run on the final built assets (Chrome 1280×720, real keys except the noted
-held-clock key events/step-driven trace capture):
+Final-round scenarios run on the final built assets (Chrome 1280×720, real keys except the
+noted held-clock key events/step-driven trace capture):
 - `combat-showcase` **40 checks passed** — chain 1–4, Burst, jump kick, Shoulder Rush (incl.
   late-dash J dispatches both directions), grab/hold/landing (now 444 px with the new hold
   art), Broad Swing/Rush/Spin warnings and escapes, phase stances.
 - `warning-zones` **13 checks passed**; `natural-grab` **6 checks passed** (seed 1, phase II,
-  no forced move; hold full-body, landing 444 px at x=256); `corner-escapes` **40 checks
-  passed** (throw/warning escapes at corners both facings).
+  no forced move; hold full-body, landing 444 px at x=256); `corner-escapes` **43 checks
+  passed** (warning escapes at corners both facings plus wall-trap Grab withheld and inward
+  extreme throws at all four depth corners, landing x=536/744 fully on-screen).
 - `capture-contact-traces`: **11 damaging actions, 33 exact-tick pre/contact/post frames,
   every HP once-check passed**; see `docs/CONTACT_TRACES.md` and
   `docs/contact-traces.json`.
-- `full-playthrough` **12 checks passed** (118.7 s): real-key bot play from title to Victory
+- `full-playthrough` **12 checks passed** (126.7 s): real-key bot play from title to Victory
   overlay and Enter retry in the final build.
+- Rerun after the final wall-gating / rig / spin / anchor changes: combat-showcase 40,
+  warning-zones 13, natural-grab 6, corner-escapes 43, full-playthrough 12 — all passed;
+  balance 12/12 wins, mean 103.8 s, range 100.0–106.2 s; unit suite 136/136.
 - `title-controls`, `results-records` and `storage-unavailable` passed on the previous
   candidate; their code paths were not changed in Round 3 (the only UI-adjacent changes are
   the new hold/landing art, an attack-in-front depth rule and edge clamping), so they are
@@ -147,34 +158,36 @@ after the independent G1–G4 re-review approval; `docs/e2e-report.json` will ca
 suite record then._
 
 ### Normal-speed footage (headless Chrome, real keyboard events)
-- `docs/media/exchange-both-ways.mp4` — 7 staged scenes, 1280×720, no audio track:
+- `docs/media/exchange-both-ways.mp4` — 9 staged scenarios, 1280×720, no audio track:
   **Exchange 1** is one unbroken right-facing scene (ArrowRight approach → J attack1 → hit
   reaction → full recovery to idle → Rolling Rush warning → charge → real S depth sidestep →
-  recovery; tick runs continuously 1→225, no reset/reposition inside; rush forced in place
-  after recovery). **Exchange 2** is the same complete exchange mirrored left-facing (tick
-  1→210). Then centered Grab hold/throw/landing (new full-body a3 art) both facings, corner
-  throws near both walls (landing x=232/1048 clamp, gap 268, fully visible), and a confirmed
-  **Broad Swing hit** (HP 100→86 once, recovery). 25.44 s wall vs 22.58 simulated seconds
-  across the seven scenes (raw real-time capture, not sped up; 28.0 s video including lead/
-  trail). Sequence: `exchange-both-ways-sequence.{md,json}` (44 markers, per-state rows,
+  recovery; tick runs continuously with no reset/reposition inside; rush forced in place
+  after recovery). **Exchange 2** is the same complete exchange mirrored left-facing. Then
+  centered Grab hold/throw/landing (new full-body a3 art) both facings; wall-trap extremes
+  px92/bx212 and mirror px1188/bx1068 where Grab is withheld (accepted=false, HP100,
+  positions unchanged); extreme wall-boss inward throws at bx92/px212 → landing x=536 and
+  bx1188/px1068 → landing x=744 (gap444, fully on-screen, no clamp); and a confirmed
+  **Broad Swing hit** (HP 100→86 once, rig halberd across the target). 28.01 s wall vs
+  23.93 simulated seconds (raw real-time capture, not sped up; 30.7 s video including
+  lead/trail). Sequence: `exchange-both-ways-sequence.{md,json}` (markers, per-state rows,
   wall/sim seconds, audio cue counts).
-- `docs/media/full-duel.mp4` — complete AI-driven duel played with real Playwright keyboard
-  events by the practiced-player bot: final game mode `result`, 6352 simulation ticks
-  (105.9 sim s), Guan Yu 72 HP / Lü Bu 0 HP, best combo 6, phases 1/2/3, warnings
-  rush/broadSwing/guard/spin, Victory overlay and Enter retry. Mute was toggled on/off at
-  the start and at each phase transition (each check observed `audio.muted`
-  false→true→false, audio unlocked/running). **Audio:** the MP4 has an AAC stereo 48 kHz
-  track capturing the live post-compressor game mix (music, cues, silence while muted)
-  through a verified MediaStreamDestination/MediaRecorder tap; `docs/audio-capture-analysis.json`
-  records the stream info and measurements (overall peak 0.567; start-mute plateau
-  0.20–0.75 s peak 3e-5/rms 3e-6 between an initial cue and signal after unmute at peak
-  0.224). The 300 ms phase-transition mute checks show as short level dips because the
-  AudioContext clock under headless load stretches them; this is disclosed rather than
-  hidden. **Pacing disclosure:** raw wall 114.25 s vs simulated 106.0 s; the MP4 is
-  time-compressed by factor 1.078 to the 60 Hz simulation clock (video 109.2 s, audio
-  atempo-aligned with 2.08 s lead-in), so the in-game timer matches playback. No
-  frames/events were fabricated; sequence rows/markers keep raw wall times, and the raw
-  WebM/audio are retained at `e2e/.artifacts/footage/full-duel.webm` and
+- `docs/media/full-duel.mp4` (final assets) — complete AI-driven duel played with real
+  Playwright keyboard events by the practiced-player bot: final game mode `result`, 6169
+  simulation ticks (102.9 sim s), Guan Yu 58 HP / Lü Bu 0 HP, best combo 6, phases 1/2/3,
+  warnings rush/broadSwing/guard/spin, Victory overlay and Enter retry. Mute was toggled
+  on/off at the start and at each phase transition (each check observed `audio.muted`
+  false→true→false, audio unlocked/running). **Audio:** the MP4 (105.9 s) has an AAC stereo
+  48 kHz track capturing the live post-compressor game mix (music, cues, silence while
+  muted) through a verified MediaStreamDestination/MediaRecorder tap;
+  `docs/audio-capture-analysis.json` records stream info and measurements: overall peak
+  0.571/rms 0.0238; start-mute plateau 0.126–0.798 s raw (peak 0.00037, rms 3.3e-5) between
+  an initial cue (peak 0.022) and signal after unmute (peak 0.242). The 300 ms
+  phase-transition mute checks show as short level dips because the AudioContext clock
+  under headless load stretches them; disclosed rather than hidden. **Pacing disclosure:**
+  raw wall 120.0 s vs simulated 102.87 s; the MP4 is time-compressed by factor 1.167 to the
+  60 Hz simulation clock (audio atempo-aligned, 2.017 s raw lead-in), so the in-game timer
+  matches playback. No frames/events were fabricated; sequence rows/markers keep raw wall
+  times, and raw WebM/audio are retained at `e2e/.artifacts/footage/full-duel.webm` and
   `full-duel-audio.webm` (git-ignored). `full-duel-sequence.{md,json}` has markers, rows,
   audio cue counts, mute checks and the video/audio notes.
 - Raw WebM recordings remain under `e2e/.artifacts/footage/` (git-ignored); MP4s are
@@ -224,6 +237,13 @@ _To be filled with matched 1280×720 captures after the re-review approval (base
   transition near tick 69–72 are not as organic as untouched footage. Other boss moves keep
   untouched Muse footage where fast weapon rotation can redraw the halberd head slightly
   (smaller/single-blade for a few frames).
+- **Grab near walls:** because render x now always equals logical x, a Grab is withheld
+  when its fixed 444 px throw would land outside the 232..1048 screen-safe band (boss
+  facing a side wall within 444 px). A boss at a wall facing into the arena still grabs
+  and lands cleanly at x=536/744. This is a deliberate corner variation; giving those
+  grabs active damage would require a camera/arena reframing rather than the removed
+  position snapping. No Grab warning appears when it is withheld, and the AI candidate
+  pool omits it in that state.
 - **Muse drift:** several actions slowly zoom or re-frame; per-clip calibration normalises
   the start pose, residual in-clip drift remains (victory/phase-shift clips were calibrated on
   a later frame). Cutout edges/halos can appear on fast motion blur.

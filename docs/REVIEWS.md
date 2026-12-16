@@ -191,12 +191,13 @@ or audio listening.
   short transition frame into idle. `docs/media/exchange-both-ways.mp4`
   is now 7 scenes: the two complete exchanges, centered Grab both facings, two corner throws
   (landing clamp), and a confirmed Broad Swing hit (HP 100→86 once).
-- **G4 contact timing:** attack1 anchors `[0,1.25],[22,2.27],[50,3.4]` put first target
-  overlap at tick 20 (damage 20); attack4 `[0,1.0],[36,1.61],[48,1.7],[64,2.9],[76,3.65]`
-  has no overlap at tick 34 and first extension at tick 36 (damage 36); Burst
-  `[0,0.6],[18,0.947],[26,1.12],[36,2.35],[52,3.2]` shows the forward sweep at tick 18
-  (damage 18); Spin is resampled at 2-tick steps with anchors
-  `[0,2.20],[2,2.31],[6,2.42],[84,3.7]` so active tick 2 displays the halberd sweep.
+- **G4 contact timing (final values in Round 4 addendum below):** attack1 anchors
+  `[0,1.25],[22,2.27],[50,3.4]` put first target overlap at tick 20 (damage 20); attack4's
+  first overlap/extensions were iterated until the first visible frame is tick 36 (damage
+  36); Burst was anchored so its first non-zero overlap is the forward sweep at tick 18
+  (damage 18); jumpKick was anchored so the tucked-leg pre-pose holds through tick 6 and the
+  extended kick first appears at tick 8 (damage 8); Spin is resampled at 2-tick steps and
+  its final mapping/offset places the halberd across the target at the active tick 2.
   Attack3's first overlap is tick 24 vs damage 25 (within one tick). Reference sheets
   regenerated.
 - **G4 traces:** `e2e/capture-contact-traces.mjs` (new `npm run capture:traces`) holds the
@@ -240,6 +241,46 @@ corner-escapes 40 and full-playthrough 12 checks passed. G2/G3 passing checks we
 where behavior was unchanged (animation retimes, landing clamp and verification hooks do
 not alter controls, warning geometry or boss selection; the full unit suite and affected
 browser scenarios were rerun).
+
+## Round 4 repairs (while the Round 3 request was open)
+
+The reviewer's live probes while Round 3 was in progress found further G4 presentation
+issues; all were fixed before the final G1/G4 submission:
+
+- **No state-only warps / no throw snapping.** The previous throw flight clamp and
+  DuelScene state-based edge offsets could jump a sprite at walls (e.g. release x92 → x232
+  in one tick, landing under the boss; hitstun x92→232→92). Both clamps were removed:
+  render x always equals logical x. Instead the simulation withholds a Grab when its
+  computed 444 px throw landing would fall outside the 232..1048 screen-safe band (for the
+  locked facing, with the held position clamped at the arena edge), both in AI candidate
+  eligibility and in `forceBossMove`. Player trapped between boss and wall: no warning, no
+  throw, no position change. Boss at a wall facing into the arena: grab works and lands
+  fully on-screen with the full 444 px separation (x=536 left / 744 right). Tests updated:
+  136 unit tests (the 8 corner grab parameterizations expecting a throw toward the wall
+  were replaced by explicit wall-trap/withheld + inward-throw tests both sides), new
+  e2e corner checks, and the exchange now records the exact reviewer extremes (px92/bx212
+  and mirror -> withheld) plus inward extreme throws both sides.
+- **Broad Swing visible contact.** Rig keyframes at contact now swing the fangtian halberd
+  head down-left into the target core: tick 36 stays out of the target, keyframe 39 is
+  grip (260,290) angle −105°, 42 is (262,295) −102° (spear tip ~canonical (115,329),
+  target core 96–144 × 288–368), 45 transitions back, 48 returns to the existing recovery
+  track. Tick-39 frame now has 2124 pixels in the target core (was only cape contact) and
+  the contact screenshot shows the halberd across Guan Yu's torso.
+- **Spin visible contact.** Spin is resampled at step 2 with anchors
+  `[0,2.31],[2,2.551],[6,2.65],[84,3.7]` and a +16 px vertical sprite offset, so active
+  tick 2 shows the horizontal halberd sweep across the target's torso core at dx=140
+  (damage 2); the contact screenshot confirms the shaft crosses Guan Yu's upper body
+  rather than passing above his head. Feet shift 16 px; no frame touches the canvas edge.
+- **Trace bookkeeping.** `CONTACT_TRACES.md` relative links now drop the `docs/` prefix;
+  the grab-landing row maps the actually displayed player clip (gy-downedThrow, since
+  `downedThrow` is selected for throw knockdowns) plus the boss throw frame
+  (`throw_018`, throw stateTick 36), instead of the boss's knockdown sheet; all 33 frames
+  and once-checks regenerated on the final build.
+- Final local numbers for this build: 136 unit tests / 10 files; tsc/build clean; contact
+  traces 11 actions, all once checks passed; browser checks rerun: combat-showcase 40,
+  warning-zones 13, natural-grab 6, corner-escapes 43, full-playthrough 12 all passed;
+  balance 12/12 mean 103.8 s. Exchange and full-duel videos were recaptured on the final
+  assets.
 
 ## G5 and G6
 

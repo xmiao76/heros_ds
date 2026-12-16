@@ -307,7 +307,7 @@ async function combatShowcase() {
     await waitTicks(page, 3);
 
     // 1) Four-hit chain ending in a knockdown.
-    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await freshDuel(page, { px: 600, py: 590, bx: 700, by: 590 });
     await tapJ(page);
     await waitSnap(page, "s.view.player.state === 'attack' && s.view.player.action === 'attack1'", 6000, 'attack1 start');
     const linkExpect = [
@@ -543,7 +543,7 @@ async function combatShowcase() {
     check(report, sc, 'a guarded Dragon Burst deals no damage and costs no HP', s.view.boss.hp === 600 && s.view.player.hp === 100 && s.view.combo === 0, JSON.stringify({ bhp: s.view.boss.hp, php: s.view.player.hp }));
 
     // 6) Phase thresholds via real hits, banners and synchronized music layers.
-    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await freshDuel(page, { px: 600, py: 590, bx: 700, by: 590 });
     await page.evaluate(() => {
       const sim = window.__duel.sim;
       sim.boss.hp = 363;
@@ -569,7 +569,7 @@ async function combatShowcase() {
     check(report, sc, 'phase II stance plays without stopping the simulation', s.view.tick > 0 && s.view.boss.state === 'phaseShift', JSON.stringify({ state: s.view.boss.state, st: s.view.boss.stateTick }));
     await shot(page, '10-phase-2-stance-chrome-1280x720');
 
-    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await freshDuel(page, { px: 600, py: 590, bx: 700, by: 590 });
     await page.evaluate(() => {
       const sim = window.__duel.sim;
       sim.boss.hp = 183;
@@ -602,7 +602,7 @@ async function combatShowcase() {
 
     // 7) Boss moves: telegraphs, real-key escapes, grab/throw synchronization.
     // Broad Swing: warning + depth escape.
-    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await freshDuel(page, { px: 600, py: 590, bx: 700, by: 590 });
     await page.evaluate(() => window.__duel.forceBossMove('broadSwing'));
     await waitSnap(page, "s.view.boss.telegraph && s.view.boss.telegraph.kind === 'broadSwing' && s.view.boss.telegraph.progress >= 0.22", 4000, 'broad swing warning');
     await page.keyboard.down('KeyS');
@@ -643,7 +643,7 @@ async function combatShowcase() {
     check(report, sc, 'grab, release and landing cues are distinct', s.audio.playedCues.includes('warnGrab') && s.audio.playedCues.includes('grabConnect') && s.audio.playedCues.includes('grabRelease') && s.audio.playedCues.includes('throwLand'), JSON.stringify(s.audio.playedCues.slice(-12)));
 
     // Missed grab: step out with a real key; Guan Yu stays free to move.
-    await freshDuel(page, { px: 500, py: 590, bx: 610, by: 590 });
+    await freshDuel(page, { px: 600, py: 590, bx: 700, by: 590 });
     await page.evaluate(() => window.__duel.forceBossMove('grab'));
     await page.keyboard.down('KeyA');
     await waitSnap(page, "s.view.boss.state === 'grabRecover'", 5000, 'grab whiff recovery');
@@ -745,7 +745,7 @@ async function resultsRecords() {
     await waitMode(page, 'fighting');
 
     // Victory #3: land a 2-hit combo, then finish with a third hit for best combo 3.
-    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await freshDuel(page, { px: 600, py: 590, bx: 700, by: 590 });
     await tapJ(page);
     await waitSnap(page, "s.view.player.state === 'attack' && s.view.player.action === 'attack1'", 5000, 'record run attack1');
     await tapJ(page);
@@ -872,7 +872,6 @@ async function cornerEscapes() {
     const moves = [
       { id: 'broadSwing', dmg: 14, total: 96 },
       { id: 'rush', dmg: 13, total: 125 },
-      { id: 'grab', dmg: 15, total: 130 },
       { id: 'spin', dmg: 14, total: 122 },
     ];
     const casesLogged = [];
@@ -917,6 +916,51 @@ async function cornerEscapes() {
       check(report, sc, `standing still at the corner takes ${move.dmg} damage from ${move.id}`, s.view.player.hp === 100 - move.dmg, `hp=${s.view.player.hp}`);
       // Let the attack finish so the next forced move starts from neutral.
       await waitSnap(page, "['idle','walk'].includes(s.view.boss.state)", 6000, 'boss neutral after standing hit');
+    }
+
+    // Grab/throw at real wall extremes: no state-only position warps.
+    // (a) Player trapped between boss and wall -> Grab is withheld (no warning,
+    // no throw, no snapping), both facings and both depth corners.
+    for (const corner of corners) {
+      const bossX = corner.x === 92 ? corner.x + 125 : corner.x - 125;
+      await freshDuel(page, { px: corner.x, py: corner.y, bx: bossX, by: corner.y });
+      const started = await page.evaluate(() => window.__duel.forceBossMove('grab'));
+      await waitMs(page, 400);
+      const s = await snapshot(page);
+      check(
+        report,
+        sc,
+        `${corner.name} wall-trap Grab is withheld (no warning, no throw, no warp)`,
+        started === false && s.view.player.hp === 100 && s.view.player.x === corner.x && s.view.boss.state === 'idle',
+        JSON.stringify({ started, hp: s.view.player.hp, px: s.view.player.x, bx: s.view.boss.x, bstate: s.view.boss.state }),
+      );
+    }
+    // (b) Boss at the wall facing into the arena -> clean 444 px throw entirely
+    // on-screen (no clamp jump), landing x=536 (left) / 744 (right).
+    for (const corner of corners) {
+      const left = corner.x === 92;
+      const bx = corner.x;
+      const px = left ? corner.x + 120 : corner.x - 120;
+      const expectedLanding = left ? 536 : 744;
+      await freshDuel(page, { px, py: corner.y, bx, by: corner.y });
+      const started = await page.evaluate(() => window.__duel.forceBossMove('grab'));
+      check(report, sc, `${corner.name} wall boss facing inward: Grab starts`, started === true);
+      await waitSnap(
+        page,
+        "s.view.player.hp === 85 && s.view.player.state === 'knockdown' && s.view.player.downedByThrow === true",
+        9000,
+        `${corner.name} inward throw landing`,
+      );
+      const s = await snapshot(page);
+      check(
+        report,
+        sc,
+        `${corner.name} inward throw lands at x=${expectedLanding} (444 px, fully on-screen, monotonic)`,
+        Math.abs(s.view.player.x - expectedLanding) < 0.01 && Math.abs(s.view.player.x - s.view.boss.x) > 420 && s.view.player.x >= 232 && s.view.player.x <= 1048,
+        JSON.stringify({ px: s.view.player.x, bx: s.view.boss.x, gap: Math.abs(s.view.player.x - s.view.boss.x) }),
+      );
+      await waitMs(page, 550);
+      await waitSnap(page, "s.view.player.state === 'idle'", 7000, `${corner.name} inward getup`);
     }
 
     cleanDiagnostics(diagnostics, report, sc);
@@ -1107,7 +1151,7 @@ async function rendererDefault() {
     check(report, sc, 'default URL uses WebGL in Chrome when available (falls back to Canvas otherwise)', info.renderer === 2 || info.renderer === 1, `rendererType=${info.renderer}`);
     await pressKey(page, 'Enter');
     await waitMode(page, 'fighting', 15000);
-    await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+    await freshDuel(page, { px: 600, py: 590, bx: 700, by: 590 });
     await tapJ(page);
     await waitSnap(page, "s.view.boss.hp === 594", 9000, 'default renderer real-key hit');
     const s = await snapshot(page);
@@ -1169,7 +1213,7 @@ async function matrix() {
       await pressKey(page, 'Enter');
       await waitMode(page, 'fighting');
       await waitTicks(page, 3);
-      await freshDuel(page, { px: 500, py: 590, bx: 660, by: 590 });
+      await freshDuel(page, { px: 600, py: 590, bx: 700, by: 590 });
       await tapJ(page);
       await waitSnap(page, "s.view.player.state === 'attack' && s.view.player.action === 'attack1'", 6000, `${combo.tag} attack1`);
       await tapJ(page);

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-16T11:49:05Z",
+  "generatedAt": "2026-12-16T12:15:12Z",
   "fighters": {
     "player": {
       "canvas": [
@@ -1043,13 +1043,13 @@
             },
             {
               "tick": 14,
-              "durationTicks": 2,
+              "durationTicks": 4,
               "page": "gy-3",
               "frame": "attack4_006"
             },
             {
-              "tick": 16,
-              "durationTicks": 4,
+              "tick": 18,
+              "durationTicks": 2,
               "page": "gy-3",
               "frame": "attack4_007"
             },
@@ -1061,19 +1061,19 @@
             },
             {
               "tick": 22,
-              "durationTicks": 2,
+              "durationTicks": 4,
               "page": "gy-3",
               "frame": "attack4_009"
             },
             {
-              "tick": 24,
+              "tick": 26,
               "durationTicks": 2,
               "page": "gy-3",
               "frame": "attack4_010"
             },
             {
-              "tick": 26,
-              "durationTicks": 4,
+              "tick": 28,
+              "durationTicks": 2,
               "page": "gy-3",
               "frame": "attack4_011"
             },
@@ -1085,25 +1085,25 @@
             },
             {
               "tick": 32,
-              "durationTicks": 2,
+              "durationTicks": 4,
               "page": "gy-3",
               "frame": "attack4_013"
             },
             {
-              "tick": 34,
+              "tick": 36,
               "durationTicks": 2,
               "page": "gy-3",
               "frame": "attack4_014"
             },
             {
-              "tick": 36,
+              "tick": 38,
               "durationTicks": 6,
               "page": "gy-3",
               "frame": "attack4_015"
             },
             {
-              "tick": 42,
-              "durationTicks": 6,
+              "tick": 44,
+              "durationTicks": 4,
               "page": "gy-3",
               "frame": "attack4_016"
             },
@@ -1635,105 +1635,99 @@
             },
             {
               "tick": 2,
-              "durationTicks": 2,
+              "durationTicks": 4,
               "page": "gy-4",
               "frame": "jumpKick_001"
-            },
-            {
-              "tick": 4,
-              "durationTicks": 2,
-              "page": "gy-4",
-              "frame": "jumpKick_002"
             },
             {
               "tick": 6,
               "durationTicks": 2,
               "page": "gy-4",
-              "frame": "jumpKick_003"
+              "frame": "jumpKick_002"
             },
             {
               "tick": 8,
               "durationTicks": 2,
               "page": "gy-4",
-              "frame": "jumpKick_004"
+              "frame": "jumpKick_003"
             },
             {
               "tick": 10,
               "durationTicks": 2,
               "page": "gy-4",
-              "frame": "jumpKick_005"
+              "frame": "jumpKick_004"
             },
             {
               "tick": 12,
               "durationTicks": 2,
               "page": "gy-4",
-              "frame": "jumpKick_006"
+              "frame": "jumpKick_005"
             },
             {
               "tick": 14,
               "durationTicks": 2,
               "page": "gy-4",
-              "frame": "jumpKick_007"
+              "frame": "jumpKick_006"
             },
             {
               "tick": 16,
               "durationTicks": 2,
               "page": "gy-4",
-              "frame": "jumpKick_008"
+              "frame": "jumpKick_007"
             },
             {
               "tick": 18,
               "durationTicks": 2,
               "page": "gy-4",
-              "frame": "jumpKick_009"
+              "frame": "jumpKick_008"
             },
             {
               "tick": 20,
               "durationTicks": 2,
-              "page": "gy-5",
-              "frame": "jumpKick_010"
+              "page": "gy-4",
+              "frame": "jumpKick_009"
             },
             {
               "tick": 22,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "jumpKick_011"
+              "frame": "jumpKick_010"
             },
             {
               "tick": 24,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "jumpKick_012"
+              "frame": "jumpKick_011"
             },
             {
               "tick": 26,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "jumpKick_013"
+              "frame": "jumpKick_012"
             },
             {
               "tick": 28,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "jumpKick_014"
+              "frame": "jumpKick_013"
             },
             {
               "tick": 30,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "jumpKick_015"
+              "frame": "jumpKick_014"
             },
             {
               "tick": 32,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "jumpKick_016"
+              "frame": "jumpKick_015"
             },
             {
               "tick": 34,
               "durationTicks": 0,
               "page": "gy-5",
-              "frame": "jumpKick_017"
+              "frame": "jumpKick_016"
             }
           ],
           "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation",
@@ -1829,135 +1823,129 @@
             },
             {
               "tick": 10,
-              "durationTicks": 2,
+              "durationTicks": 4,
               "page": "gy-5",
               "frame": "burst_005"
-            },
-            {
-              "tick": 12,
-              "durationTicks": 2,
-              "page": "gy-5",
-              "frame": "burst_006"
             },
             {
               "tick": 14,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_007"
+              "frame": "burst_006"
             },
             {
               "tick": 16,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_008"
+              "frame": "burst_007"
             },
             {
               "tick": 18,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_009"
+              "frame": "burst_008"
             },
             {
               "tick": 20,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_010"
+              "frame": "burst_009"
             },
             {
               "tick": 22,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_011"
+              "frame": "burst_010"
             },
             {
               "tick": 24,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_012"
+              "frame": "burst_011"
             },
             {
               "tick": 26,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_013"
+              "frame": "burst_012"
             },
             {
               "tick": 28,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_014"
+              "frame": "burst_013"
             },
             {
               "tick": 30,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_015"
+              "frame": "burst_014"
             },
             {
               "tick": 32,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_016"
+              "frame": "burst_015"
             },
             {
               "tick": 34,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_017"
+              "frame": "burst_016"
             },
             {
               "tick": 36,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_018"
+              "frame": "burst_017"
             },
             {
               "tick": 38,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_019"
+              "frame": "burst_018"
             },
             {
               "tick": 40,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_020"
+              "frame": "burst_019"
             },
             {
               "tick": 42,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_021"
+              "frame": "burst_020"
             },
             {
               "tick": 44,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_022"
+              "frame": "burst_021"
             },
             {
               "tick": 46,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_023"
+              "frame": "burst_022"
             },
             {
               "tick": 48,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_024"
+              "frame": "burst_023"
             },
             {
               "tick": 50,
               "durationTicks": 2,
               "page": "gy-5",
-              "frame": "burst_025"
+              "frame": "burst_024"
             },
             {
               "tick": 52,
               "durationTicks": 0,
               "page": "gy-5",
-              "frame": "burst_026"
+              "frame": "burst_025"
             }
           ],
           "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation",
@@ -2035,13 +2023,13 @@
             {
               "tick": 9,
               "durationTicks": 1,
-              "page": "gy-6",
+              "page": "gy-5",
               "frame": "hit_009"
             },
             {
               "tick": 10,
               "durationTicks": 1,
-              "page": "gy-6",
+              "page": "gy-5",
               "frame": "hit_010"
             },
             {
@@ -2368,13 +2356,13 @@
             {
               "tick": 24,
               "durationTicks": 2,
-              "page": "gy-7",
+              "page": "gy-6",
               "frame": "getup_012"
             },
             {
               "tick": 26,
               "durationTicks": 2,
-              "page": "gy-7",
+              "page": "gy-6",
               "frame": "getup_013"
             },
             {
@@ -2705,13 +2693,13 @@
             {
               "tick": 90,
               "durationTicks": 6,
-              "page": "gy-8",
+              "page": "gy-7",
               "frame": "victory_015"
             },
             {
               "tick": 96,
               "durationTicks": 6,
-              "page": "gy-8",
+              "page": "gy-7",
               "frame": "victory_016"
             },
             {
@@ -3090,11 +3078,6 @@
           "key": "lb-11",
           "image": "assets/fighters/lb-11.webp",
           "json": "assets/fighters/lb-11.json"
-        },
-        {
-          "key": "lb-12",
-          "image": "assets/fighters/lb-12.webp",
-          "json": "assets/fighters/lb-12.json"
         }
       ],
       "animations": {
@@ -4857,201 +4840,165 @@
             },
             {
               "tick": 6,
-              "durationTicks": 2,
+              "durationTicks": 4,
               "page": "lb-7",
               "frame": "spin_003"
             },
             {
-              "tick": 8,
+              "tick": 10,
               "durationTicks": 2,
               "page": "lb-7",
               "frame": "spin_004"
             },
             {
-              "tick": 10,
+              "tick": 12,
               "durationTicks": 4,
               "page": "lb-7",
               "frame": "spin_005"
             },
             {
-              "tick": 14,
-              "durationTicks": 2,
+              "tick": 16,
+              "durationTicks": 4,
               "page": "lb-7",
               "frame": "spin_006"
             },
             {
-              "tick": 16,
+              "tick": 20,
               "durationTicks": 2,
               "page": "lb-7",
               "frame": "spin_007"
             },
             {
-              "tick": 18,
-              "durationTicks": 2,
-              "page": "lb-7",
-              "frame": "spin_008"
-            },
-            {
-              "tick": 20,
+              "tick": 22,
               "durationTicks": 4,
               "page": "lb-7",
-              "frame": "spin_009"
-            },
-            {
-              "tick": 24,
-              "durationTicks": 2,
-              "page": "lb-7",
-              "frame": "spin_010"
+              "frame": "spin_008"
             },
             {
               "tick": 26,
               "durationTicks": 2,
               "page": "lb-7",
-              "frame": "spin_011"
+              "frame": "spin_009"
             },
             {
               "tick": 28,
+              "durationTicks": 4,
+              "page": "lb-7",
+              "frame": "spin_010"
+            },
+            {
+              "tick": 32,
               "durationTicks": 2,
+              "page": "lb-7",
+              "frame": "spin_011"
+            },
+            {
+              "tick": 34,
+              "durationTicks": 4,
               "page": "lb-7",
               "frame": "spin_012"
             },
             {
-              "tick": 30,
-              "durationTicks": 4,
+              "tick": 38,
+              "durationTicks": 2,
               "page": "lb-7",
               "frame": "spin_013"
             },
             {
-              "tick": 34,
-              "durationTicks": 2,
-              "page": "lb-7",
-              "frame": "spin_014"
-            },
-            {
-              "tick": 36,
-              "durationTicks": 2,
-              "page": "lb-7",
-              "frame": "spin_015"
-            },
-            {
-              "tick": 38,
+              "tick": 40,
               "durationTicks": 4,
               "page": "lb-7",
-              "frame": "spin_016"
-            },
-            {
-              "tick": 42,
-              "durationTicks": 2,
-              "page": "lb-7",
-              "frame": "spin_017"
+              "frame": "spin_014"
             },
             {
               "tick": 44,
               "durationTicks": 2,
               "page": "lb-7",
-              "frame": "spin_018"
+              "frame": "spin_015"
             },
             {
               "tick": 46,
-              "durationTicks": 2,
-              "page": "lb-7",
-              "frame": "spin_019"
-            },
-            {
-              "tick": 48,
               "durationTicks": 4,
               "page": "lb-7",
-              "frame": "spin_020"
+              "frame": "spin_016"
             },
             {
-              "tick": 52,
-              "durationTicks": 2,
+              "tick": 50,
+              "durationTicks": 4,
               "page": "lb-7",
-              "frame": "spin_021"
+              "frame": "spin_017"
             },
             {
               "tick": 54,
               "durationTicks": 2,
               "page": "lb-7",
-              "frame": "spin_022"
+              "frame": "spin_018"
             },
             {
               "tick": 56,
-              "durationTicks": 2,
-              "page": "lb-7",
-              "frame": "spin_023"
-            },
-            {
-              "tick": 58,
               "durationTicks": 4,
               "page": "lb-7",
-              "frame": "spin_024"
+              "frame": "spin_019"
+            },
+            {
+              "tick": 60,
+              "durationTicks": 2,
+              "page": "lb-7",
+              "frame": "spin_020"
             },
             {
               "tick": 62,
-              "durationTicks": 2,
+              "durationTicks": 4,
               "page": "lb-7",
-              "frame": "spin_025"
-            },
-            {
-              "tick": 64,
-              "durationTicks": 2,
-              "page": "lb-7",
-              "frame": "spin_026"
+              "frame": "spin_021"
             },
             {
               "tick": 66,
-              "durationTicks": 4,
-              "page": "lb-7",
-              "frame": "spin_027"
-            },
-            {
-              "tick": 70,
               "durationTicks": 2,
               "page": "lb-7",
-              "frame": "spin_028"
+              "frame": "spin_022"
+            },
+            {
+              "tick": 68,
+              "durationTicks": 4,
+              "page": "lb-7",
+              "frame": "spin_023"
             },
             {
               "tick": 72,
               "durationTicks": 2,
               "page": "lb-7",
-              "frame": "spin_029"
+              "frame": "spin_024"
             },
             {
               "tick": 74,
-              "durationTicks": 2,
-              "page": "lb-8",
-              "frame": "spin_030"
+              "durationTicks": 4,
+              "page": "lb-7",
+              "frame": "spin_025"
             },
             {
-              "tick": 76,
-              "durationTicks": 4,
-              "page": "lb-8",
-              "frame": "spin_031"
+              "tick": 78,
+              "durationTicks": 2,
+              "page": "lb-7",
+              "frame": "spin_026"
             },
             {
               "tick": 80,
-              "durationTicks": 2,
-              "page": "lb-8",
-              "frame": "spin_032"
-            },
-            {
-              "tick": 82,
-              "durationTicks": 2,
-              "page": "lb-8",
-              "frame": "spin_033"
+              "durationTicks": 4,
+              "page": "lb-7",
+              "frame": "spin_027"
             },
             {
               "tick": 84,
               "durationTicks": 0,
-              "page": "lb-8",
-              "frame": "spin_034"
+              "page": "lb-7",
+              "frame": "spin_028"
             }
           ],
           "source": "Muse Video image-to-video (muse.ai), account xmiao76@gmail.com; frame timings remapped to the 60 Hz simulation",
           "clip": "lb-spin",
           "clipWindow": [
-            2.2,
+            2.31,
             3.7
           ],
           "title": "Spinning Breakaway",
@@ -5066,6 +5013,10 @@
               "type": "activeEnd",
               "label": "ACTIVE END"
             }
+          ],
+          "offset": [
+            0.0,
+            16.0
           ]
         },
         "hit": {
@@ -5075,7 +5026,7 @@
             {
               "tick": 0,
               "durationTicks": 1,
-              "page": "lb-8",
+              "page": "lb-7",
               "frame": "hit_000"
             },
             {
@@ -5274,37 +5225,37 @@
             {
               "tick": 28,
               "durationTicks": 2,
-              "page": "lb-9",
+              "page": "lb-8",
               "frame": "knockdown_014"
             },
             {
               "tick": 30,
               "durationTicks": 2,
-              "page": "lb-9",
+              "page": "lb-8",
               "frame": "knockdown_015"
             },
             {
               "tick": 32,
               "durationTicks": 2,
-              "page": "lb-9",
+              "page": "lb-8",
               "frame": "knockdown_016"
             },
             {
               "tick": 34,
               "durationTicks": 2,
-              "page": "lb-9",
+              "page": "lb-8",
               "frame": "knockdown_017"
             },
             {
               "tick": 36,
               "durationTicks": 2,
-              "page": "lb-9",
+              "page": "lb-8",
               "frame": "knockdown_018"
             },
             {
               "tick": 38,
               "durationTicks": 2,
-              "page": "lb-9",
+              "page": "lb-8",
               "frame": "knockdown_019"
             },
             {
@@ -5516,37 +5467,37 @@
             {
               "tick": 22,
               "durationTicks": 2,
-              "page": "lb-10",
+              "page": "lb-9",
               "frame": "phaseShift_011"
             },
             {
               "tick": 24,
               "durationTicks": 2,
-              "page": "lb-10",
+              "page": "lb-9",
               "frame": "phaseShift_012"
             },
             {
               "tick": 26,
               "durationTicks": 2,
-              "page": "lb-10",
+              "page": "lb-9",
               "frame": "phaseShift_013"
             },
             {
               "tick": 28,
               "durationTicks": 2,
-              "page": "lb-10",
+              "page": "lb-9",
               "frame": "phaseShift_014"
             },
             {
               "tick": 30,
               "durationTicks": 2,
-              "page": "lb-10",
+              "page": "lb-9",
               "frame": "phaseShift_015"
             },
             {
               "tick": 32,
               "durationTicks": 2,
-              "page": "lb-10",
+              "page": "lb-9",
               "frame": "phaseShift_016"
             },
             {
@@ -5745,13 +5696,13 @@
             {
               "tick": 174,
               "durationTicks": 6,
-              "page": "lb-11",
+              "page": "lb-10",
               "frame": "victory_029"
             },
             {
               "tick": 180,
               "durationTicks": 0,
-              "page": "lb-11",
+              "page": "lb-10",
               "frame": "victory_030"
             }
           ],
@@ -5770,25 +5721,25 @@
             {
               "tick": 0,
               "durationTicks": 2,
-              "page": "lb-11",
+              "page": "lb-10",
               "frame": "defeat_000"
             },
             {
               "tick": 2,
               "durationTicks": 2,
-              "page": "lb-11",
+              "page": "lb-10",
               "frame": "defeat_001"
             },
             {
               "tick": 4,
               "durationTicks": 2,
-              "page": "lb-11",
+              "page": "lb-10",
               "frame": "defeat_002"
             },
             {
               "tick": 6,
               "durationTicks": 2,
-              "page": "lb-11",
+              "page": "lb-10",
               "frame": "defeat_003"
             },
             {
@@ -5974,7 +5925,7 @@
             {
               "tick": 68,
               "durationTicks": 0,
-              "page": "lb-12",
+              "page": "lb-11",
               "frame": "defeat_034"
             }
           ],

@@ -88,6 +88,7 @@ async function advanceTo(expr, max = 800) {
           pstate: p.state,
           pTick: p.stateTick,
           paction: p.action,
+          pdownedByThrow: p.downedByThrow === true,
           bstate: b.state,
           bTick: b.stateTick,
           ba: b.action,
@@ -124,10 +125,13 @@ async function captureAt(record, phase, expr, max = 800) {
   const info = await advanceTo(expr, max);
   const rel = `docs/screenshots/contact/${record.id}-${phase}-chrome-1280x720.jpg`;
   await page.screenshot({ path: path.resolve(rel), type: 'jpeg', quality: 88 });
+  const frames = record.frames
+    ? record.frames(info).map((f) => frameMeta(f.fighter, f.key, f.tick))
+    : [frameMeta(record.fighter, record.key(info), record.tick(info))];
   record.steps.push({
     phase,
     shot: rel,
-    frame: frameMeta(record.fighter, record.key(info), record.tick(info)),
+    frames,
     state: info,
   });
   return info;
@@ -330,9 +334,25 @@ try {
       id: 'boss-grabThrow',
       fighter: 'boss',
       damage: 15,
-      note: 'Pre frame is the arm-extended lb-grab-hold-a3 hold; contact frame is the throw landing (the only damage tick); post is getup. Centered at dx=100; boss AI frozen, move forced in place.',
-      key: (info) => (info.paction === 'downedThrow' || info.paction === 'knockdown' ? info.paction : info.bstate),
-      tick: (info) => (info.pstate === 'knockdown' || info.pstate === 'idle' ? info.pTick : info.bTick),
+      note: 'Pre is the arm-extended lb-grab-hold-a3 hold (boss) with Guan Yu seized (player). Contact is the throw landing (the only damage tick): DuelScene displays the player downedThrow clip (gy-downedThrow; the gy-knockdown clip is only for non-throw knockdowns) alongside the boss throw frame (throw_018 at stateTick 36). Post is getup. Centered at dx=100; boss AI frozen, move forced in place.',
+      frames: (info) => {
+        if (info.pstate === 'grabbed') {
+          return [
+            { fighter: 'boss', key: info.bstate, tick: info.bTick },
+            { fighter: 'player', key: info.paction, tick: info.pTick },
+          ];
+        }
+        if (info.pstate === 'knockdown') {
+          return [
+            { fighter: 'player', key: 'downedThrow', tick: info.pTick },
+            { fighter: 'boss', key: info.bstate, tick: info.bTick },
+          ];
+        }
+        return [
+          { fighter: 'player', key: info.paction, tick: info.pTick },
+          { fighter: 'boss', key: info.bstate, tick: info.bTick },
+        ];
+      },
       steps: [],
     };
     await captureAt(rec, 'pre', "s.view.boss.state === 'grabHold' && s.view.boss.stateTick >= 8");
@@ -370,7 +390,9 @@ writeFileSync('docs/contact-traces.json', JSON.stringify(report, null, 1));
   for (const r of records) {
     const c = r.steps.find((s) => s.phase === 'contact');
     const tickField = r.fighter === 'player' ? 'pTick' : 'bTick';
-    const fm = c && c.frame && !c.frame.missing ? `${c.frame.frame} (${c.frame.page}, ${c.frame.clipSeconds}s)` : 'n/a';
+    const fm = c && c.frames && c.frames.length
+      ? c.frames.map((f) => (f.missing ? 'n/a' : `${f.frame} (${f.page}, ${f.clipSeconds}s)`)).join(' + ')
+      : 'n/a';
     lines.push(`| ${r.id} · ${c ? c.state.paction || c.state.bstate : ''} | ${r.damage} | ${c ? c.state[tickField] : '?'} / ${c ? c.state.tick : '?'} | ${r.check ? `${r.check.hpBefore} → ${r.check.hpAtContact} → ${r.check.hpAtPost}` : 'n/a'} | ${r.check && r.check.once ? 'yes' : 'NO'} | ${fm} |`);
   }
   lines.push('');
@@ -384,10 +406,15 @@ writeFileSync('docs/contact-traces.json', JSON.stringify(report, null, 1));
     lines.push('| --- | --- | ---: | --- | --- | --- | --- |');
     for (const s of r.steps) {
       const st = s.state;
-      const fm = s.frame;
-      const frameText = fm && !fm.missing ? `${fm.frame} @ frame tick ${fm.frameTick}` : 'n/a';
-      const linkText = fm && !fm.missing ? `${fm.clip ?? '?'} · ${fm.clipSeconds ?? '?'}s · ${fm.atlas} · sheet ${fm.sheet}` : '';
-      lines.push(`| ${s.phase} | [${s.shot.split('/').pop()}](${s.shot}) | ${st.tick} | ${st.pstate}/${st.pTick}/${st.paction}, HP ${st.php}, (${st.px},${st.py}) | ${st.bstate}/${st.bTick}/${st.ba}, HP ${st.bhp}, (${st.bx},${st.by}) | ${frameText} | ${linkText} |`);
+      const frames = s.frames ?? [];
+      const frameText = frames.length
+        ? frames.map((f) => (f.missing ? `${f.animation}: n/a` : `${f.fighter}:${f.frame} @ frame tick ${f.frameTick}`)).join('<br>')
+        : 'n/a';
+      const linkText = frames.length
+        ? frames.map((f) => (f.missing ? '' : `${f.fighter}:${f.clip ?? '?'} · ${f.clipSeconds ?? '?'}s · ${f.atlas} · sheet ${f.sheet}`)).filter(Boolean).join('<br>')
+        : '';
+      const href = s.shot.replace(/^docs\//, '');
+      lines.push(`| ${s.phase} | [${s.shot.split('/').pop()}](${href}) | ${st.tick} | ${st.pstate}/${st.pTick}/${st.paction}, HP ${st.php}, (${st.px},${st.py}) | ${st.bstate}/${st.bTick}/${st.ba}, HP ${st.bhp}, (${st.bx},${st.by}) | ${frameText} | ${linkText} |`);
     }
     lines.push('');
   }

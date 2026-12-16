@@ -151,7 +151,7 @@ describe('phase move pools', () => {
   function setup(phase: 1 | 2 | 3): DuelSimulation {
     const sim = makeSim(300 + phase);
     sim.freezeBossAi(true);
-    place(sim, 500, 590, 650, 590);
+    place(sim, 600, 590, 700, 590);
     if (phase === 1) sim.forceBossHp(480); // 80%
     if (phase === 2) sim.forceBossHp(300); // 50%
     if (phase === 3) sim.forceBossHp(120); // 20%
@@ -411,7 +411,7 @@ describe('Grab and Throw', () => {
   it('connects at the end of the warning, holds, releases, and applies 15 damage only on landing', () => {
     const sim = makeSim(601);
     sim.freezeBossAi(true);
-    place(sim, 500, 590, 610, 590); // 110 px
+    place(sim, 600, 590, 700, 590); // 100 px
     startBossMove(sim, 'grab');
     let events: DuelEvent[] = [];
     let throwLandTick = -1;
@@ -458,7 +458,7 @@ describe('Grab and Throw', () => {
   it('locks Guan Yu while held and returns control after landing', () => {
     const sim = makeSim(602);
     sim.freezeBossAi(true);
-    place(sim, 500, 590, 610, 590);
+    place(sim, 600, 590, 700, 590);
     startBossMove(sim, 'grab');
     run(sim, 31);
     expect(sim.boss.state).toBe('grabHold');
@@ -487,7 +487,7 @@ describe('Grab and Throw', () => {
     let found: { seed: number; events: DuelEvent[] } | null = null;
     for (let seed = 1; seed <= 120 && !found; seed++) {
       const sim = makeSim(seed);
-      place(sim, 500, 590, 600, 590);
+      place(sim, 600, 590, 700, 590);
       sim.phase = 2;
       sim.boss.hp = 330;
       sim.thresholdsHit = [true, false];
@@ -514,7 +514,7 @@ describe('Grab and Throw', () => {
   it('a missed grab leaves Guan Yu completely free to move and counter during Lü Bu recovery', () => {
     const sim = makeSim(603);
     sim.freezeBossAi(true);
-    place(sim, 500, 590, 610, 590);
+    place(sim, 600, 590, 700, 590);
     startBossMove(sim, 'grab');
     run(sim, 4);
     // Step out of reach during the 30-tick warning.
@@ -542,7 +542,7 @@ describe('Grab and Throw', () => {
     // Depth.
     let sim = makeSim(604);
     sim.freezeBossAi(true);
-    place(sim, 500, 590, 600, 590);
+    place(sim, 600, 590, 700, 590);
     startBossMove(sim, 'grab');
     let events = run(sim, 32, { moveY: 1 });
     expect(ofType(events, 'grabMiss')).toHaveLength(1);
@@ -550,7 +550,7 @@ describe('Grab and Throw', () => {
     // Jump.
     sim = makeSim(604);
     sim.freezeBossAi(true);
-    place(sim, 500, 590, 600, 590);
+    place(sim, 600, 590, 700, 590);
     startBossMove(sim, 'grab');
     events = run(sim, 8, { jump: true });
     events = events.concat(run(sim, 24));
@@ -560,7 +560,7 @@ describe('Grab and Throw', () => {
     // Dragon Burst protection.
     sim = makeSim(604);
     sim.freezeBossAi(true);
-    place(sim, 500, 590, 600, 590);
+    place(sim, 600, 590, 700, 590);
     startBossMove(sim, 'grab');
     run(sim, 20); // grab contact at grab stateTick 30 = 10 steps away
     events = run(sim, 1, { burst: true });
@@ -603,7 +603,7 @@ describe('Spinning Breakaway', () => {
     // Depth escape.
     let sim = makeSim(702);
     sim.freezeBossAi(true);
-    place(sim, 500, 590, 610, 590);
+    place(sim, 600, 590, 700, 590);
     sim.forceBossHp(60);
     startBossMove(sim, 'spin');
     let events = run(sim, 38, { moveY: 1 });
@@ -612,7 +612,7 @@ describe('Spinning Breakaway', () => {
     // Jump escape: jump 15 ticks before contact (contact = 34 + 2 steps after start).
     sim = makeSim(702);
     sim.freezeBossAi(true);
-    place(sim, 500, 590, 610, 590);
+    place(sim, 600, 590, 700, 590);
     sim.forceBossHp(60);
     startBossMove(sim, 'spin');
     run(sim, 16);
@@ -625,7 +625,7 @@ describe('Spinning Breakaway', () => {
   it('a long recovery follows the spin, letting Guan Yu land a combo before Lü Bu acts', () => {
     const sim = makeSim(703);
     sim.freezeBossAi(true);
-    place(sim, 500, 590, 610, 590);
+    place(sim, 600, 590, 700, 590);
     sim.forceBossHp(60);
     startBossMove(sim, 'spin');
     // Escape by depth, wait until recovery starts, then step back in and attack.

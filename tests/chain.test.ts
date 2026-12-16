@@ -184,7 +184,7 @@ describe('knockdown and wake-up protection', () => {
   it('Guan Yu receives wake-up protection after a throw knockdown and cannot be hit during it', () => {
     const sim = makeSim(52);
     sim.freezeBossAi(true);
-    place(sim, 500, 590, 600, 590); // 100 px in front of Lü Bu
+    place(sim, 600, 590, 700, 590); // 100 px in front of Lü Bu
     startBossMove(sim, 'grab');
     // Grab: windup 30 + hold 26 + release at throw tick 12 + flight 24 = landing.
     let events = run(sim, 30 + 26 + 12 + 24 + 1);
@@ -197,8 +197,7 @@ describe('knockdown and wake-up protection', () => {
     // The throw carries Guan Yu well clear of Lü Bu's normal reach; near a
     // wall the landing is clamped to the 232 px screen-safe margin, still
     // clear of the boss.
-    expect(Math.abs(sim.player.x - sim.boss.x)).toBeGreaterThan(340);
-    expect(sim.player.x).toBeGreaterThanOrEqual(232);
+    expect(Math.abs(sim.player.x - sim.boss.x)).toBeGreaterThan(420);
 
     // Let Lü Bu finish his throw recovery. For this protection check, stage
     // him already in range (as if he had walked in while Guan Yu was down) and

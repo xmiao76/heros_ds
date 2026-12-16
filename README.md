@@ -82,8 +82,11 @@ folder (adjust that path if the toolkit lives elsewhere).
   attempt `lb-grab-hold-a3`: Lü Bu's boots, plumes and halberd stay in frame, his free arm
   reaches out steadily (deterministically mirrored to match his base facing), and Guan Yu
   is lifted at the hand and drawn in front while seized. Attacks, jump landing and Dragon
-  Burst briefly blend their recovery into the idle ready pose. Throw landings are clamped
-  to a 232 px screen-safe margin so the wide lying frames never clip off the stage.
+  Burst briefly blend their recovery into the idle ready pose. A Grab is withheld when its
+  444 px throw would land outside the 232 px screen-safe margin for the locked facing
+  (bosses at a wall still grab and throw inward), so positions never snap and the wide
+  lying frames stay fully on-screen; hit/knockdown render positions always equal logical
+  positions.
 - Audio is original and fully procedural (Web Audio): distinct movement, swing, hit,
   block, warning, grab, landing, phase and result cues plus a layered war-drum/plucked
   score that changes with Lü Bu's phase. No audio files are shipped.
