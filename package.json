@@ -14,7 +14,8 @@
     "e2e": "node e2e/run-e2e.mjs",
     "capture:footage": "node e2e/capture-footage.mjs",
     "capture:traces": "node e2e/capture-contact-traces.mjs",
-    "capture:facing": "node e2e/capture-facing.mjs"
+    "capture:facing": "node e2e/capture-facing.mjs",
+    "capture:facing-gallery": "node e2e/capture-facing-gallery.mjs"
   },
   "dependencies": {
     "phaser": "3.90.0"

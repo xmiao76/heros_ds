@@ -1,6 +1,8 @@
 {
   "description": "Broad Swing rig fallback. Three Muse generations (lb-broad-swing, -a2, -a3) failed to keep the fangtian huaji's spear tip and two crescent side blades during motion. The body/cape/plume motion of the first clip is kept; its malformed weapon pixels are removed with a morphological body mask plus hand-keyed erasers, then one clean fangtian halberd cutout (taken from the same clip's intact first frame) is re-projected on every frame with hand-keyed grip/angle keys. All failed source clips and review sheets remain in the archive.",
   "weaponSourceTick": 0,
+  "mirrorBody": true,
+  "mirrorBodyNote": "The source clip's body/cape/plume performance faces right (the boss base faces left). Mirror only the body layer so the fighter visibly faces the opponent; the hand-keyed fangtian layer keeps its coordinates and still sweeps left into the target.",
   "weaponMaskX": [188, 300],
   "weaponMinComponentPixels": 40,
   "anchor": [228.0, 287.0],

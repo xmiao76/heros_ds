@@ -81,8 +81,12 @@ generated outside the Python pipeline with `muse_draw_video`; they are archived 
     plus hand-keyed erasers for the residual swing/recovery pixels (ticks 60–72) removes the
     malformed weapon, and a single clean fangtian halberd cutout from the clip's intact first frame is
     re-projected on every frame around its grip notch using the hand-keyed keyframes in
-    `processing/rigs/broadswing.json`. No generated character art is redrawn; only the
-    failed weapon region is replaced by the rig. Failed attempts and review sheets are
+    `processing/rigs/broadswing.json`. The rig also sets `mirrorBody`: the source clip's
+    body/cape/plume performance was generated facing right while the boss base faces left,
+    so only the masked body layer is mirrored about the canvas centre; the hand-keyed
+    fangtian layer keeps its original contact coordinates and still sweeps left into the
+    target. No generated character art is redrawn; the failed weapon region is replaced by
+    the rig and the body is reflected for facing. Failed attempts and review sheets are
     preserved under `clips/raw/muse/*-a2/a3.mp4` and `reference-sheets/rig-fallback/`.
 - `grabHold` uses the accepted third attempt `lb-grab-hold-a3`: a wide full-body shot in
   which Lü Bu's boots, plumes and the whole fangtian halberd stay inside the frame while his

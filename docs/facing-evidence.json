@@ -43,7 +43,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "idle",
-    "bossStateTick": 38,
+    "bossStateTick": 39,
     "mutual": true
    }
   },
@@ -65,7 +65,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "idle",
-    "bossStateTick": 46,
+    "bossStateTick": 45,
     "mutual": true
    }
   },
@@ -87,7 +87,7 @@
     "attackDir": -1,
     "telegraphFacing": -1,
     "bossState": "guard",
-    "bossStateTick": 12,
+    "bossStateTick": 11,
     "mutual": true
    }
   },
@@ -109,7 +109,7 @@
     "attackDir": -1,
     "telegraphFacing": -1,
     "bossState": "guard",
-    "bossStateTick": 47,
+    "bossStateTick": 49,
     "mutual": true
    },
    "bossHpBefore": 600
@@ -132,7 +132,7 @@
     "attackDir": -1,
     "telegraphFacing": -1,
     "bossState": "broadSwing",
-    "bossStateTick": 10,
+    "bossStateTick": 12,
     "mutual": true
    }
   },
@@ -175,7 +175,7 @@
     "attackDir": -1,
     "telegraphFacing": null,
     "bossState": "defeat",
-    "bossStateTick": 105,
+    "bossStateTick": 108,
     "mutual": true
    }
   }

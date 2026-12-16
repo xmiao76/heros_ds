@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-16T18:24:11.825Z",
+  "startedAt": "2026-12-16T19:41:36.977Z",
   "scenarios": [
     {
       "name": "title-controls",
@@ -103,12 +103,12 @@
         {
           "name": "walking past Lü Bu flips both fighters to keep facing each other",
           "ok": true,
-          "details": "{\"px\":712.6333333333331,\"bx\":700,\"pf\":-1,\"bf\":1}"
+          "details": "{\"px\":716.2666666666664,\"bx\":700,\"pf\":-1,\"bf\":1}"
         },
         {
           "name": "walking back across flips them again (mutual facing every tick)",
           "ok": true,
-          "details": "{\"px\":683.5666666666665,\"bx\":700,\"pf\":1,\"bf\":-1}"
+          "details": "{\"px\":687.1999999999998,\"bx\":700,\"pf\":1,\"bf\":-1}"
         },
         {
           "name": "dash away left + J: Shoulder Rush keeps dashDir -1 and sprites face each other",
@@ -133,12 +133,12 @@
         {
           "name": "KeyS moves back in depth",
           "ok": true,
-          "details": "dy=64.8"
+          "details": "dy=62.1"
         },
         {
           "name": "P pauses and freezes the simulation clock",
           "ok": true,
-          "details": "tick 61→61"
+          "details": "tick 60→60"
         },
         {
           "name": "pause overlay shows controls and a Restart Duel option",
@@ -158,12 +158,12 @@
         {
           "name": "Enter resumes the paused duel and time advances again",
           "ok": true,
-          "details": "tick=66"
+          "details": "tick=65"
         },
         {
           "name": "Esc pauses and the Resume button resumes",
           "ok": true,
-          "details": "tick=69"
+          "details": "tick=68"
         },
         {
           "name": "focus loss pauses and shows the focus note",
@@ -239,7 +239,7 @@
       "failures": [],
       "notes": [],
       "status": "passed",
-      "seconds": 12.2
+      "seconds": 12.7
     },
     {
       "name": "combat-showcase",
@@ -298,7 +298,7 @@
         {
           "name": "a moving jump kick carries Guan Yu forward and lands for 12",
           "ok": true,
-          "details": "{\"bhp\":588,\"x\":527.8000000000001}"
+          "details": "{\"bhp\":588,\"x\":533.4000000000001}"
         },
         {
           "name": "double-tap right dashes; J during dash becomes a 10-damage Shoulder Rush",
@@ -308,17 +308,17 @@
         {
           "name": "browser dispatched J during the final rendered dash ticks (left)",
           "ok": true,
-          "details": "{\"at\":16,\"tick\":32}"
+          "details": "{\"at\":15,\"tick\":21}"
         },
         {
-          "name": "a J press on rendered dash stateTick 16 (left) resolves to Shoulder Rush, not attack1",
+          "name": "a J press on rendered dash stateTick 15 (left) resolves to Shoulder Rush, not attack1",
           "ok": true,
-          "details": "{\"state\":\"rush\",\"action\":\"rush\",\"pressedAt\":16}"
+          "details": "{\"state\":\"rush\",\"action\":\"rush\",\"pressedAt\":15}"
         },
         {
           "name": "browser dispatched J during the final rendered dash ticks (right)",
           "ok": true,
-          "details": "{\"at\":15,\"tick\":24}"
+          "details": "{\"at\":15,\"tick\":21}"
         },
         {
           "name": "a J press on rendered dash stateTick 15 (right) resolves to Shoulder Rush, not attack1",
@@ -363,7 +363,7 @@
         {
           "name": "phase II stance plays without stopping the simulation",
           "ok": true,
-          "details": "{\"state\":\"phaseShift\",\"st\":5}"
+          "details": "{\"state\":\"phaseShift\",\"st\":2}"
         },
         {
           "name": "crossing 30% triggers phase III banner and HUD phase chips",
@@ -449,7 +449,7 @@
       "failures": [],
       "notes": [],
       "status": "passed",
-      "seconds": 27.9
+      "seconds": 32.5
     },
     {
       "name": "warning-zones",
@@ -478,12 +478,12 @@
         {
           "name": "rush-left: reviewer point is inside the drawn warning and takes 13 once",
           "ok": true,
-          "details": "{\"hp\":87,\"pstate\":\"hit\",\"px\":344.71414666666664,\"py\":585}"
+          "details": "{\"hp\":87,\"pstate\":\"hit\",\"px\":343.42083279999997,\"py\":585}"
         },
         {
           "name": "rush-right: reviewer point is inside the drawn warning and takes 13 once",
           "ok": true,
-          "details": "{\"hp\":87,\"pstate\":\"hit\",\"px\":936.5791672,\"py\":585}"
+          "details": "{\"hp\":87,\"pstate\":\"hit\",\"px\":935.2858533333333,\"py\":585}"
         },
         {
           "name": "broad-outside-depth: just outside the real reach stays safe",
@@ -524,7 +524,7 @@
       "failures": [],
       "notes": [],
       "status": "passed",
-      "seconds": 18.4
+      "seconds": 19
     },
     {
       "name": "natural-grab",
@@ -533,12 +533,12 @@
         {
           "name": "phase-II AI naturally selected Grab at close range (no forced move)",
           "ok": true,
-          "details": "{\"bstate\":\"grabHold\",\"pstate\":\"grabbed\",\"php\":100,\"tick\":90}"
+          "details": "{\"bstate\":\"grabHold\",\"pstate\":\"grabbed\",\"php\":100,\"tick\":96}"
         },
         {
           "name": "natural AI throw lands for 15 once and clears Lü Bu",
           "ok": true,
-          "details": "{\"php\":85,\"bhp\":330,\"gap\":444,\"tick\":139}"
+          "details": "{\"php\":85,\"bhp\":330,\"gap\":444,\"tick\":137}"
         },
         {
           "name": "no console errors",
@@ -564,7 +564,7 @@
       "failures": [],
       "notes": [],
       "status": "passed",
-      "seconds": 9.2
+      "seconds": 8.8
     },
     {
       "name": "results-records",
@@ -573,7 +573,7 @@
         {
           "name": "victory opens the result overlay with result, elapsed time and best combo",
           "ok": true,
-          "details": "{\"title\":\"Victory\",\"time\":\"00:01.1\",\"combo\":\"×1\"}"
+          "details": "{\"title\":\"Victory\",\"time\":\"00:01.0\",\"combo\":\"×1\"}"
         },
         {
           "name": "result overlay offers Enter to retry",
@@ -583,12 +583,12 @@
         {
           "name": "first victory saves fastest victory and longest combo locally",
           "ok": true,
-          "details": "{\"fastestVictoryMs\":1117,\"longestCombo\":1,\"muted\":false}"
+          "details": "{\"fastestVictoryMs\":1067,\"longestCombo\":1,\"muted\":false}"
         },
         {
           "name": "result elapsed time matches the simulation clock frozen at knockout",
           "ok": true,
-          "details": "00:01.1 vs 00:01.1"
+          "details": "00:01.0 vs 00:01.0"
         },
         {
           "name": "Enter on the result overlay restarts immediately with full health and reset phase/combo",
@@ -598,7 +598,7 @@
         {
           "name": "a faster victory replaces the fastest record and shows a new-record badge",
           "ok": true,
-          "details": "{\"old\":1117,\"now\":433}"
+          "details": "{\"old\":1067,\"now\":433}"
         },
         {
           "name": "a longer combo updates the longest combo and shows a new-record badge",
@@ -674,7 +674,7 @@
       "failures": [],
       "notes": [],
       "status": "passed",
-      "seconds": 20
+      "seconds": 20.2
     },
     {
       "name": "corner-escapes",
@@ -922,7 +922,7 @@
               "escaped": true,
               "hp": 100,
               "playerState": "walk",
-              "tick": 120
+              "tick": 118
             },
             {
               "corner": "bottom-left",
@@ -930,7 +930,7 @@
               "escaped": true,
               "hp": 100,
               "playerState": "walk",
-              "tick": 96
+              "tick": 97
             },
             {
               "corner": "bottom-left",
@@ -946,7 +946,7 @@
               "escaped": true,
               "hp": 100,
               "playerState": "walk",
-              "tick": 123
+              "tick": 119
             },
             {
               "corner": "top-right",
@@ -966,41 +966,41 @@
             },
             {
               "corner": "top-right",
-              "move": "spin",
-              "escaped": true,
-              "hp": 100,
-              "playerState": "walk",
-              "tick": 123
-            },
-            {
-              "corner": "bottom-right",
-              "move": "broadSwing",
-              "escaped": true,
-              "hp": 100,
-              "playerState": "walk",
-              "tick": 97
-            },
-            {
-              "corner": "bottom-right",
-              "move": "rush",
-              "escaped": true,
-              "hp": 100,
-              "playerState": "walk",
-              "tick": 94
-            },
-            {
-              "corner": "bottom-right",
               "move": "spin",
               "escaped": true,
               "hp": 100,
               "playerState": "walk",
               "tick": 118
+            },
+            {
+              "corner": "bottom-right",
+              "move": "broadSwing",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 97
+            },
+            {
+              "corner": "bottom-right",
+              "move": "rush",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 95
+            },
+            {
+              "corner": "bottom-right",
+              "move": "spin",
+              "escaped": true,
+              "hp": 100,
+              "playerState": "walk",
+              "tick": 119
             }
           ]
         }
       ],
       "status": "passed",
-      "seconds": 45.9
+      "seconds": 45.5
     },
     {
       "name": "storage-unavailable",
@@ -1074,12 +1074,12 @@
         {
           "name": "the real-key browser bot completes the duel and reaches the result overlay",
           "ok": true,
-          "details": "{\"phasesSeen\":[1,2,3],\"warningsSeen\":[\"rush\",\"broadSwing\",\"guard\",\"spin\"],\"movesSeen\":[\"rush\",\"broadSwing\",\"spin\"],\"iterations\":2549,\"wallSeconds\":118,\"simSeconds\":107,\"hpLeft\":100,\"bestCombo\":4,\"resultMode\":true,\"mode\":\"result\"}"
+          "details": "{\"phasesSeen\":[1,2,3],\"warningsSeen\":[\"rush\",\"broadSwing\",\"guard\",\"spin\"],\"movesSeen\":[\"rush\",\"broadSwing\",\"spin\"],\"iterations\":2402,\"wallSeconds\":113,\"simSeconds\":103.5,\"hpLeft\":86,\"bestCombo\":6,\"resultMode\":true,\"mode\":\"result\"}"
         },
         {
           "name": "the full playthrough ends in Victory",
           "ok": true,
-          "details": "{\"result\":\"victory\",\"hp\":100,\"bossHp\":0}"
+          "details": "{\"result\":\"victory\",\"hp\":86,\"bossHp\":0}"
         },
         {
           "name": "the full playthrough visits all three phases",
@@ -1089,27 +1089,27 @@
         {
           "name": "the full playthrough uses a four-hit chain (best combo ≥ 4)",
           "ok": true,
-          "details": "bestCombo=4"
+          "details": "bestCombo=6"
         },
         {
           "name": "victory lands in a reasonable practiced-player window (60–210 s)",
           "ok": true,
-          "details": "seconds=107.0"
+          "details": "seconds=103.5"
         },
         {
           "name": "victory overlay reports Victory, elapsed time, best combo and retry",
           "ok": true,
-          "details": "{\"shown\":true,\"title\":\"Victory\",\"time\":\"01:47.0\",\"combo\":\"×4\",\"retry\":true,\"storage\":{\"fastestVictoryMs\":107017,\"longestCombo\":4,\"muted\":false}}"
+          "details": "{\"shown\":true,\"title\":\"Victory\",\"time\":\"01:43.4\",\"combo\":\"×6\",\"retry\":true,\"storage\":{\"fastestVictoryMs\":103483,\"longestCombo\":6,\"muted\":false}}"
         },
         {
           "name": "the playthrough victory is saved to local records",
           "ok": true,
-          "details": "{\"fastestVictoryMs\":107017,\"longestCombo\":4,\"muted\":false}"
+          "details": "{\"fastestVictoryMs\":103483,\"longestCombo\":6,\"muted\":false}"
         },
         {
           "name": "Enter retry after the full playthrough restores a fresh duel",
           "ok": true,
-          "details": "{\"tick\":9,\"hp\":[100,600],\"bstate\":\"walk\"}"
+          "details": "{\"tick\":4,\"hp\":[100,600],\"bstate\":\"walk\"}"
         },
         {
           "name": "no console errors",
@@ -1151,17 +1151,17 @@
             "broadSwing",
             "spin"
           ],
-          "iterations": 2549,
-          "wallSeconds": 118,
-          "simSeconds": 107,
-          "hpLeft": 100,
-          "bestCombo": 4,
+          "iterations": 2402,
+          "wallSeconds": 113,
+          "simSeconds": 103.5,
+          "hpLeft": 86,
+          "bestCombo": 6,
           "resultMode": true,
           "mode": "result"
         }
       ],
       "status": "passed",
-      "seconds": 123
+      "seconds": 118.5
     },
     {
       "name": "renderer-default",
@@ -1196,7 +1196,7 @@
         }
       ],
       "status": "passed",
-      "seconds": 21.1
+      "seconds": 21
     },
     {
       "name": "matrix",
@@ -1250,7 +1250,7 @@
         {
           "name": "chrome-1280x720: Enter retry resets to a fresh duel",
           "ok": true,
-          "details": "{\"tick\":7,\"hp\":[100,600]}"
+          "details": "{\"tick\":6,\"hp\":[100,600]}"
         },
         {
           "name": "no console errors",
@@ -1460,7 +1460,7 @@
         {
           "name": "msedge-1920x1080: Enter retry resets to a fresh duel",
           "ok": true,
-          "details": "{\"tick\":4,\"hp\":[100,600]}"
+          "details": "{\"tick\":6,\"hp\":[100,600]}"
         },
         {
           "name": "no console errors",
@@ -1486,12 +1486,12 @@
       "failures": [],
       "notes": [],
       "status": "passed",
-      "seconds": 40.7
+      "seconds": 42
     }
   ],
   "checks": 251,
   "passed": 251,
   "failed": 0,
-  "finishedAt": "2026-12-16T18:29:38.042Z",
-  "totalSeconds": 326.2
+  "finishedAt": "2026-12-16T19:47:04.863Z",
+  "totalSeconds": 327.9
 }

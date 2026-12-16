@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T18:24:08.070Z",
+ "generatedAt": "2026-12-16T19:41:29.695Z",
  "viewport": "1280x720",
  "browser": "Chrome (canvas)",
  "method": "The verification-only __duel.hold(true) holds the frame clock and __duel.stepTicks(1) advances exactly one normal fixed simulation step at a time (input/controller, damage, events, audio, HUD); the page is given two animation frames to draw before each screenshot. Inputs are real Playwright key events sent while held; forced boss moves/positions are stated per action. Every screenshot is the actual rendered page. HP is snapshotted at pre/contact/post; once = expected damage at contact and unchanged at post.",
@@ -1315,9 +1315,9 @@
      ],
      "state": {
       "ok": true,
-      "tick": 38,
+      "tick": 41,
       "pstate": "idle",
-      "pTick": 38,
+      "pTick": 41,
       "paction": "idle",
       "pdownedByThrow": false,
       "bstate": "broadSwing",
@@ -1366,7 +1366,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 44,
+      "tick": 47,
       "pstate": "hit",
       "pTick": 0,
       "paction": "hit",
@@ -1417,7 +1417,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 50,
+      "tick": 53,
       "pstate": "hit",
       "pTick": 6,
       "paction": "hit",
@@ -1483,9 +1483,9 @@
      ],
      "state": {
       "ok": true,
-      "tick": 31,
+      "tick": 32,
       "pstate": "idle",
-      "pTick": 31,
+      "pTick": 32,
       "paction": "idle",
       "pdownedByThrow": false,
       "bstate": "spinWindup",
@@ -1538,7 +1538,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 37,
+      "tick": 38,
       "pstate": "knockdown",
       "pTick": 0,
       "paction": "knockdown",
@@ -1593,7 +1593,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 47,
+      "tick": 48,
       "pstate": "knockdown",
       "pTick": 10,
       "paction": "knockdown",
@@ -1663,9 +1663,9 @@
      ],
      "state": {
       "ok": true,
-      "tick": 31,
+      "tick": 32,
       "pstate": "idle",
-      "pTick": 31,
+      "pTick": 32,
       "paction": "idle",
       "pdownedByThrow": false,
       "bstate": "rushWindup",
@@ -1718,7 +1718,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 72,
+      "tick": 73,
       "pstate": "hit",
       "pTick": 0,
       "paction": "hit",
@@ -1769,7 +1769,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 76,
+      "tick": 77,
       "pstate": "hit",
       "pTick": 4,
       "paction": "hit",
@@ -1861,7 +1861,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 44,
+      "tick": 42,
       "pstate": "grabbed",
       "pTick": 8,
       "paction": "grabbed",
@@ -1942,7 +1942,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 98,
+      "tick": 96,
       "pstate": "knockdown",
       "pTick": 0,
       "paction": "knockdown",
@@ -2011,7 +2011,7 @@
      ],
      "state": {
       "ok": true,
-      "tick": 166,
+      "tick": 164,
       "pstate": "idle",
       "pTick": 0,
       "paction": "idle",

@@ -60,7 +60,10 @@ folder (adjust that path if the toolkit lives elsewhere).
 - Damage windows resolve once, exactly on their contact tick. Both fighters get brief
   wake-up protection. Movement/combat runs at a fixed 60 Hz independent of rendering.
 - Both characters face each other throughout the fight (idle, walk, dash, jump, attacks,
-  guard, grab/throw, hit, knockdown/getup, boss moves and results). Locked attack directions
+  guard, grab/throw, hit, knockdown/getup, boss moves and results), including every source
+  clip: Lü Bu's guard sheet and Guan Yu's victory stance use per-clip facing overrides, and
+  the Broad Swing rig mirrors the body/cape layer so Lü Bu visibly faces his target while
+  the hand-keyed fangtian sweep keeps its contact coordinates. Locked attack directions
   (Broad Swing/Guard/Grab regions, Rolling Rush lane, Shoulder Rush motion) remain fixed to
   the direction chosen when the move started, so crossing sides cannot turn a warning or a
   committed rush; the sprites simply turn to face the opponent while the locked mechanics

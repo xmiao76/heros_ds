@@ -194,6 +194,13 @@ def apply_rig_weapon(frames: list[dict], cfg: dict, processing_dir: Path) -> boo
         keep = _body_keep(fr["rgba"], int(fr["tick"]), spec)
         body = fr["rgba"].copy()
         body[~keep, 3] = 0
+        if spec.get("mirrorBody"):
+            # The source performance faces the opposite way from the boss base
+            # facing (e.g. Broad Swing was generated facing right). Mirror only
+            # the body/cape/plume layer about the canvas centre so the fighter
+            # visually faces his opponent; the hand-keyed weapon layer beneath
+            # keeps its original coordinates and still sweeps toward the target.
+            body = np.ascontiguousarray(body[:, ::-1, :])
         gx, gy, ang = _tick_transform(spec, int(fr["tick"]))
         layer = _affine_weapon(weapon, anchor, (gx, gy), ang)
         fr["rgba"] = _over(body, layer)

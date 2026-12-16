@@ -32,6 +32,9 @@ Prompts, dimensions and SHA-256 checksums are archived in `masters.json`.
   keep the body/cape/plume motion of the first clip and re-project a clean fangtian halberd
   cutout extracted from that same clip's intact first frame (2D textured-rig fallback;
   settings in `processing/rigs/broadswing.json`, code in `processing/postprocess.py`).
+  That clip's body was generated facing right while the boss base faces left, so the
+  masked body layer is mirrored about the canvas centre (`mirrorBody`) while the hand-keyed
+  weapon keeps its contact coordinates; both now face the opponent.
   The failed attempts, retry prompts and sheets are preserved. No third-party art is used
   in the rig.
 - **Post-review retimes.** Attack1/2/4, Dragon Burst, jump-land, Rolling Rush recovery and

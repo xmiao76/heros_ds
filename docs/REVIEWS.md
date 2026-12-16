@@ -377,3 +377,42 @@ Changes (implementation details, test evidence and facing screenshots in
   rework pass. Fresh G5 artifacts for the final facing build (After captures, contact
   traces, exchange/full-duel footage/audio, build manifest, full browser suite) are
   refreshed and listed in `docs/VERIFICATION.md`.
+
+## Owner follow-up 2 — still not facing; redo every gate review
+
+Owner comment on issue #4 (2026-12-16T19:33:13Z, trigger
+`7b2f4b2c2bd099d543de55b3aff0ed04`): *"The characters doesn't face each other when
+fighting, and it is still not totally resolved. Besides this, please review every step in
+the original requirements.md, and ensure the review model GPT-6.3 Astra did the review
+after every step. If you are not sure, please redo all the review work, and then redo all
+the problems identified after the review, including the issue of characters not facing
+each other when fighting."*
+
+- **Root cause found with a new in-game all-animation gallery** (39 frozen clips both at
+  their normal bases): Broad Swing's source body/cape/plume footage still faced **right**,
+  away from Guan Yu, while the rig weapon swept left; guard and victory were already fixed
+  and the other 36 clips faced correctly. Fixed in `postprocess.apply_rig_weapon` via
+  `mirrorBody` (rigs/broadswing.json): only the body layer is mirrored about the canvas
+  centre; the hand-keyed weapon layer keeps its contact coordinates. Rebuilt assets,
+  reference sheet, contact traces, footage, After captures and facing evidence all show
+  body and weapon now facing the target.
+- **Redo of the review campaign:** because the prior G0–G4 PASS verdicts were issued on
+  `928aa21` (before the facing rework) and the later facing PASS covered only the facing
+  change, every gate in `requirements.md` §8 is being re-reviewed on the final build by
+  fresh GPT-6.3 Astra subagents (explicit `provider=codex, model=gpt-6.3-astra`), one
+  verdict per gate, in order G0 → G1 → G2 → G3 → G4 → G5. Any REWORK findings are fixed
+  and the gate resubmitted before advancing. Gate verdict log (the reviewer instruction
+  from `requirements.md` §8 is included in each request):
+
+  | Gate | Candidate | GPT-6.3 Astra verdict | Notes |
+  | --- | --- | --- | --- |
+  | G0 | `c4013a0` + Broad Swing `mirrorBody` working tree | **PASS** | Reviewer `astra-g0-recheck`: baseline PR #3/`dd4d33d` spot-checked against git and its worktree; plan covers #4, facing override, reuse/regressions; no blocker. Action for G5: reconcile VERIFICATION counts (143→146) and stale candidate labels; done before G1. G6 remains BLOCKED (no deploy). |
+  | G1 | pending | pending | playable exchange both ways |
+  | G2 | pending | pending | controls/duel regression |
+  | G3 | pending | pending | boss/pacing regression |
+  | G4 | pending | pending | full presentation incl. Broad Swing facing |
+  | G5 | pending | pending | local candidate/build manifest |
+  | G6 | — | BLOCKED / not performed | no deployment permitted in this environment; human preview/Live delivery only |
+
+  (G6 is not executable by the agent under the ticket/system no-deploy constraint; it is
+  recorded honestly rather than claimed.)
