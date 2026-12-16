@@ -31,7 +31,7 @@ folder (adjust that path if the toolkit lives elsewhere).
 
 | Input | Action |
 | --- | --- |
-| `W A S D` / arrow keys | Move horizontally and in depth. Horizontal movement sets facing. |
+| `W A S D` / arrow keys | Move horizontally and in depth. **Both fighters always face each other while fighting**, including when walking away or crossing sides; movement direction does not turn Guan Yu's back to Lü Bu. |
 | Double-tap left/right | Dash. Press `J` during the dash for a **Shoulder Rush** (even on its last ticks). |
 | `J` | Chain up to four confirmed hits; the fourth knocks Lü Bu down. A miss or block breaks the chain. |
 | `K`, then `J` | Jump, then perform a stationary or moving jump kick. |
@@ -59,6 +59,12 @@ folder (adjust that path if the toolkit lives elsewhere).
   every arena corner. No move is chosen three times in a row.
 - Damage windows resolve once, exactly on their contact tick. Both fighters get brief
   wake-up protection. Movement/combat runs at a fixed 60 Hz independent of rendering.
+- Both characters face each other throughout the fight (idle, walk, dash, jump, attacks,
+  guard, grab/throw, hit, knockdown/getup, boss moves and results). Locked attack directions
+  (Broad Swing/Guard/Grab regions, Rolling Rush lane, Shoulder Rush motion) remain fixed to
+  the direction chosen when the move started, so crossing sides cannot turn a warning or a
+  committed rush; the sprites simply turn to face the opponent while the locked mechanics
+  and warning shapes stay put.
 - Fastest victory, longest combo and mute preference are stored in `localStorage`; when
   storage is unavailable the game transparently uses an in-memory store.
 - Pausing on focus loss clears held inputs and requires an explicit resume.

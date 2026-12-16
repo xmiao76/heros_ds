@@ -159,18 +159,32 @@ async function titleControls() {
     await waitMs(page, 320);
     await page.keyboard.up('ArrowRight');
     let s1 = await snapshot(page);
-    check(report, sc, 'ArrowRight moves right and sets facing right', s1.view.player.x > s0.view.player.x + 30 && s1.view.player.facing === 1, `dx=${(s1.view.player.x - s0.view.player.x).toFixed(1)}`);
+    check(report, sc, 'ArrowRight moves right and both fighters face each other', s1.view.player.x > s0.view.player.x + 30 && s1.view.player.facing === 1 && s1.view.boss.facing === -1, `dx=${(s1.view.player.x - s0.view.player.x).toFixed(1)}`);
     await page.keyboard.down('KeyA');
     await waitMs(page, 280);
     await page.keyboard.up('KeyA');
     s0 = await snapshot(page);
-    check(report, sc, 'KeyA moves left and sets facing left', s0.view.player.x < s1.view.player.x - 20 && s0.view.player.facing === -1, `dx=${(s0.view.player.x - s1.view.player.x).toFixed(1)}`);
+    check(report, sc, 'KeyA moves left while Guan Yu keeps facing Lü Bu (no turn-away)', s0.view.player.x < s1.view.player.x - 20 && s0.view.player.facing === 1 && s0.view.boss.facing === -1, `dx=${(s0.view.player.x - s1.view.player.x).toFixed(1)} facing=${s0.view.player.facing}/${s0.view.boss.facing}`);
     const yBefore = s0.view.player.y;
     await page.keyboard.down('KeyW');
     await waitMs(page, 260);
     await page.keyboard.up('KeyW');
     s1 = await snapshot(page);
-    check(report, sc, 'KeyW moves in depth (away) without changing facing', s1.view.player.y < yBefore - 15 && s1.view.player.facing === -1, `dy=${(s1.view.player.y - yBefore).toFixed(1)}`);
+    check(report, sc, 'KeyW moves in depth (away) without changing mutual facing', s1.view.player.y < yBefore - 15 && s1.view.player.facing === 1 && s1.view.boss.facing === -1, `dy=${(s1.view.player.y - yBefore).toFixed(1)} facing=${s1.view.player.facing}/${s1.view.boss.facing}`);
+    // Walking straight through Lü Bu must flip both fighters to keep facing
+    // each other (owner rule: fighting fighters always face each other).
+    await freshDuel(page, { freezeBoss: true, px: 600, py: 590, bx: 700, by: 590 });
+    await page.keyboard.down('ArrowRight');
+    await waitMs(page, 260);
+    await waitSnap(page, 's.view.player.x > s.view.boss.x + 10', 2500, 'walk-through crossing');
+    await page.keyboard.up('ArrowRight');
+    let crossSnap = await snapshot(page);
+    check(report, sc, 'walking past Lü Bu flips both fighters to keep facing each other', crossSnap.view.player.facing === -1 && crossSnap.view.boss.facing === 1 && crossSnap.view.player.x > crossSnap.view.boss.x, JSON.stringify({ px: crossSnap.view.player.x, bx: crossSnap.view.boss.x, pf: crossSnap.view.player.facing, bf: crossSnap.view.boss.facing }));
+    await page.keyboard.down('ArrowLeft');
+    await waitSnap(page, 's.view.player.x < s.view.boss.x - 10', 2500, 'walk-through crossing back');
+    await page.keyboard.up('ArrowLeft');
+    crossSnap = await snapshot(page);
+    check(report, sc, 'walking back across flips them again (mutual facing every tick)', crossSnap.view.player.facing === 1 && crossSnap.view.boss.facing === -1 && crossSnap.view.player.x < crossSnap.view.boss.x, JSON.stringify({ px: crossSnap.view.player.x, bx: crossSnap.view.boss.x, pf: crossSnap.view.player.facing, bf: crossSnap.view.boss.facing }));
     await page.keyboard.down('KeyS');
     await waitMs(page, 260);
     await page.keyboard.up('KeyS');

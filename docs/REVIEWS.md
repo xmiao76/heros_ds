@@ -318,6 +318,37 @@ Reviewer `astra-g0-g4-reviewer`, `codex/gpt-6.3-astra`, same session
 ## G5 and G6
 
 Independent G1–G4 PASS was received on `928aa21`; G5 (full browser/viewport suite, Before/
-After captures, build manifest, docs) and the PR were then completed. G6 preview/Live
+After captures, build manifest, docs) and PR #5 were then completed. G6 preview/Live
 deployment was **not** performed by the agent under the ticket's no-deploy constraint; a
 human should merge the PR and publish the static build (see `docs/VERIFICATION.md` §9).
+PR #5 was subsequently rejected by the owner for a new rule; see the follow-up below.
+
+## Owner follow-up after PR rejection — mutual facing
+
+Owner comment on issue #4 (2026-12-16T18:01:50Z, trigger
+`3dae007833969afc88f8ab976026ef47`): *"PR rejected, When two characters are fighting, they
+always need to face each other. Please redo the relevant work and have GPT-6.3 Astra review
+after all related change."* This supersedes the controls-table reading "horizontal movement
+sets facing".
+
+Changes (implementation details, test evidence and facing screenshots in
+`docs/VERIFICATION.md` §4 "Owner follow-up after G5 — mutual facing" and
+`docs/facing-evidence.json` / `docs/screenshots/facing/`):
+
+- `faceEachOther()` runs at the end of every fight step; facing is always derived from the
+  fighters' relative positions (both flip when someone crosses; overlapping pivots keep
+  opposite facings).
+- Locked mechanical directions are decoupled: boss `attackDir` (set at each move start) for
+  Broad Swing zone/damage, Guard side, Grab zone/hold/throw, Spin knockback; existing
+  `rushDir` for Rolling Rush; `telegraph.facing` for drawings; player `rushDir` for
+  Shoulder Rush and `dashDir` for Dash. All other player hits use the current mutual facing.
+- New `tests/facing.test.ts` (7 tests) and updated `tests/sim-basics.test.ts`; unit total
+  143/143 in 11 files; balance unchanged 12/12, mean 103.8 s. title-controls e2e now 42
+  checks; affected e2e subset 134 checks passed. Facing evidence captures all report
+  `mutual: true`; guard backstab still lands with both sprites facing; Broad Swing crossed
+  warning stays locked left and deals no damage (HP100).
+- Independent review by `astra-g0-g4-reviewer` (`codex/gpt-6.3-astra`, same session
+  `14e9c21a-edf4-4c50-8f49-5493017b7d67`) requested on the facing commit; verdict recorded
+  here when received. G5 media/e2e artifacts are refreshed for the final facing build
+  (Before/After After shots, contact traces, exchange/full-duel footage, manifest, full
+  browser suite).

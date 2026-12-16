@@ -69,24 +69,28 @@ describe('opening state and reset', () => {
 });
 
 describe('movement, facing and ground depth', () => {
-  it('moves horizontally and in depth and horizontal movement sets facing', () => {
+  it('moves horizontally and in depth while both fighters keep facing each other', () => {
     const sim = makeSim(3);
     sim.freezeBossAi(true);
     place(sim, 400, 590, 1000, 590);
     run(sim, 30, { moveX: 1 });
     expect(sim.player.x).toBeCloseTo(400 + (PLAYER.walkSpeedX * 30) / 60, 5);
-    expect(sim.player.facing).toBe(1);
+    expect(sim.player.facing).toBe(1); // toward Lü Bu, who is to the right
+    expect(sim.boss.facing).toBe(-1);
     expect(sim.player.state).toBe('walk');
 
     const xBefore = sim.player.x;
     run(sim, 20, { moveX: -1 });
     expect(sim.player.x).toBeCloseTo(xBefore - (PLAYER.walkSpeedX * 20) / 60, 5);
-    expect(sim.player.facing).toBe(-1);
+    // Walking away does not turn Guan Yu's back to his opponent.
+    expect(sim.player.facing).toBe(1);
+    expect(sim.boss.facing).toBe(-1);
 
     const yBefore = sim.player.y;
     run(sim, 20, { moveY: -1 });
     expect(sim.player.y).toBeCloseTo(yBefore - (PLAYER.walkSpeedY * 20) / 60, 5);
-    expect(sim.player.facing).toBe(-1); // depth movement does not change facing
+    expect(sim.player.facing).toBe(1); // depth movement keeps mutual facing
+    expect(sim.boss.facing).toBe(-1);
     run(sim, 20, { moveY: 1 });
     expect(sim.player.y).toBeCloseTo(yBefore, 5);
   });

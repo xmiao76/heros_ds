@@ -52,6 +52,42 @@ self-approve any gate.
 - **Docs/tests**: README, this report, review ledger, archive README/credits, 10 Vitest
   files, Playwright e2e scenarios, footage capture script.
 
+### Owner follow-up after G5 — mutual facing (PR #5 rejected)
+
+The owner rejected PR #5 with: *"When two characters are fighting, they always need to face
+each other."* This supersedes the earlier reading of the controls table ("horizontal
+movement sets facing"). Implemented in `DuelSimulation`:
+
+- `faceEachOther()` runs at the end of every fight step (after movement, boss state
+  updates and strikes, including the tick a result is set). If Guan Yu is left of Lü Bu,
+  `player.facing=1, boss.facing=-1`; if right, `player.facing=-1, boss.facing=1`; if exactly
+  overlapping, facings are kept opposite. Temporary facing writes in walk/dash/jump code are
+  never exposed after a tick. This applies through idle, walk away, crossing sides, dash,
+  jump, attacks, Burst, guard, grab/hold/throw, hit/knockdown/getup, every boss move and the
+  result tick.
+- Locked mechanics are decoupled from the turning sprite: `BossFighter.attackDir` is set at
+  every `startBossMove` and drives Broad Swing zone/damage, Guard's guarded side, Grab zone
+  and hold/throw offset, Spin knockback and the Grab miss; Rolling Rush keeps its existing
+  `rushDir`; telegraph drawing keeps `telegraph.facing`. `PlayerFighter.rushDir` is locked at
+  Shoulder Rush start and drives rush movement/hit/knockback; Dash keeps `dashDir`; jump
+  kick keeps its input lunge. All other player hits use the current mutual facing. So both
+  sprites always look at each other, while warnings, Rush lanes and guard sides stay fixed
+  to the direction chosen when the move started.
+- Tests: new `tests/facing.test.ts` (7 tests: walk toward/past/back with per-tick checks,
+  walking away/depth, jump across, dash across, locked Shoulder Rush crossing without hit,
+  every boss move with player teleported behind, guard visual turn + locked-side backstab,
+  edge-bounce sweep) and updated `tests/sim-basics.test.ts`; total **143/143 tests in 11
+  files**. Balance unchanged: 12/12 wins, mean 103.8 s (100.0–106.2 s). `title-controls` e2e
+  is 42 checks (KeyA now keeps mutual facing; walking through Lü Bu twice flips both
+  fighters). Affected e2e subset after the change: combat-showcase 40, warning-zones 13,
+  natural-grab 6, corner-escapes 43, results-records 20, full-playthrough 12 — 134 checks,
+  all passed. `docs/facing-evidence.json` + `docs/screenshots/facing/` show walk-away,
+  walked-past, jump-over, guard-behind (backstab still lands with sprites facing) and
+  Broad-Swing-crossed (warning locked left, HP100, both facing); all entries report
+  `mutual: true`. Independent GPT-6.3 Astra review of this follow-up is tracked in
+  `docs/REVIEWS.md`; fresh G5 media/e2e evidence for the facing build is appended below
+  after the full rerun.
+
 ### Requirement coverage (§§1–6)
 
 | Requirement | Implementation / evidence |
@@ -124,10 +160,11 @@ Detailed in [`docs/REVIEWS.md`](REVIEWS.md). In short:
 ## 5. Checks actually run
 
 ### Final local candidate (source/assets)
-- `npm test`: **136 passed / 136** across **10 test files** (includes anim manifest integrity,
+- `npm test`: **143 passed / 143** across **11 test files** (includes anim manifest integrity,
   controller, chain, specials, boss phases/moves, corners, zones, storage, balance, natural
-  AI grab; the 8 corner-grab parameterizations that expected a throw toward a wall were
-  replaced by wall-trap/withheld and inward-throw tests on both sides, net −6 tests).
+  AI grab and the new mutual-facing suite; the 8 corner-grab parameterizations that expected
+  a throw toward a wall were replaced by wall-trap/withheld and inward-throw tests on both
+  sides, and the facing rule added 7 tests).
 - `npx tsc --noEmit`: clean. `npm run build`: succeeded; `dist/` contains only static
   index/CSS/JS plus public assets (no production archive, no runtime AI calls).
 - Balance (`tests/balance.test.ts`, seeds 101…1212): **12/12 victories, mean 103.8 s, range
@@ -141,7 +178,7 @@ and default-WebGL; 1280×720 and 1920×1080): **10/10 scenarios, 245/245 checks 
 
 | Scenario | Checks | Result / coverage |
 | --- | ---: | --- |
-| `title-controls` | 40 | title/HUD/audio gesture, Enter start, movement, P/Esc pause & resume, focus-loss auto-pause + held-input clearing, restart, mute persistence across reload, no console/page/request errors. |
+| `title-controls` | 42 | title/HUD/audio gesture, Enter start, movement + mutual-facing checks (walking away/crossing through Lü Bu flips both), P/Esc pause & resume, focus-loss auto-pause + held-input clearing, restart, mute persistence across reload, no console/page/request errors. |
 | `combat-showcase` | 40 | 4-hit chain, Burst (20 once, −5 cost once), stationary + moving jump kick, dash→Shoulder Rush, late-dash J real-keydown path both directions, guard front/back, phase II/III banners/music/pools, phase stances, Broad/Rush/Spin escapes, grab→hold→444 px landing, grab whiff. |
 | `warning-zones` | 13 | six reviewer/mirror points inside warnings take the exact once damage; three outside points safe. |
 | `natural-grab` | 6 | seed-1 phase-II AI chooses Grab naturally (no forced move), hold, landing 15 once, 444 px clear (x=256). |
@@ -154,8 +191,10 @@ and default-WebGL; 1280×720 and 1920×1080): **10/10 scenarios, 245/245 checks 
 
 Additional exact-tick evidence: `capture-contact-traces` — **11 damaging actions, 33
 pre/contact/post game frames, every HP once-check passed**; see `docs/CONTACT_TRACES.md`
-and `docs/contact-traces.json`. Unit suite: 136/136 in 10 files; tsc/build clean; balance
-12/12 wins, mean 103.8 s, range 100.0–106.2 s (seeds 101…1212).
+and `docs/contact-traces.json`. Unit suite: 143/143 in 11 files; tsc/build clean; balance
+12/12 wins, mean 103.8 s, range 100.0–106.2 s (seeds 101…1212). The G5 browser table above
+is the pre-facing suite; the facing follow-up reran all affected scenarios (134 checks) and
+the complete G5 suite is rerun before the facing re-review handoff (results noted below).
 The suite is headless; it does not measure input latency or perform human listening.
 
 **Static build:** `dist/` contains 48 files, 15,592,595 bytes — `index.html`, one bundled
@@ -270,6 +309,12 @@ captured by the final `results-records` e2e run. After-only gameplay/contact fra
   grabs active damage would require a camera/arena reframing rather than the removed
   position snapping. No Grab warning appears when it is withheld, and the AI candidate
   pool omits it in that state.
+- **Mutual facing:** both fighters always face each other (owner rule), while locked attack
+  directions stay fixed. Backing away therefore uses the forward walk/backpedal cycle facing
+  the opponent (no reverse-walk clip exists), and if a player crosses a committed move the
+  sprite turns to face the player while the warning/guard/grab/rush direction remains locked
+  to where it began. When pivots overlap exactly, facings are kept opposite (not both the
+  same way). Both behaviours are covered by `tests/facing.test.ts` and the facing captures.
 - **Muse drift:** several actions slowly zoom or re-frame; per-clip calibration normalises
   the start pose, residual in-clip drift remains (victory/phase-shift clips were calibrated on
   a later frame). Cutout edges/halos can appear on fast motion blur.

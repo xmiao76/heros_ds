@@ -54,6 +54,8 @@ export interface PlayerFighter {
 
   dashDir: Facing;
   dashCooldown: number;
+  /** Direction locked at Shoulder Rush start; facing keeps tracking the opponent. */
+  rushDir: Facing;
   kickMoveX: number;
   kickMoveY: number;
   kickHit: boolean;
@@ -79,6 +81,8 @@ export interface BossFighter {
   x: number;
   y: number;
   facing: Facing;
+  /** Attack direction locked when a move starts; `facing` always tracks Guan Yu. */
+  attackDir: Facing;
   hp: number;
   state: BossState;
   stateTick: number;
@@ -202,6 +206,7 @@ export class DuelSimulation {
       chainGrace: 0,
       dashDir: 1,
       dashCooldown: 0,
+      rushDir: 1,
       kickMoveX: 0,
       kickMoveY: 0,
       kickHit: false,
@@ -213,6 +218,7 @@ export class DuelSimulation {
       x: START_POS.boss.x,
       y: START_POS.boss.y,
       facing: -1,
+      attackDir: -1,
       hp: MAX_HP.boss,
       state: 'idle',
       stateTick: 0,
@@ -449,7 +455,30 @@ export class DuelSimulation {
     this.advanceBoss();
     this.resolveStrikes();
 
+    // Owner rule: while fighting, both fighters always face each other. This
+    // is the single place facing is decided each tick (movement/state code may
+    // write a temporary facing, but it is never exposed after the step). The
+    // locked mechanical directions for boss attacks and Shoulder Rush live in
+    // attackDir/rushDir, so warnings, zones, guard sides and the locked Rush
+    // direction stay stable even if a fighter crosses to the other side.
+    this.faceEachOther();
     this.tickCount++;
+  }
+
+  private faceEachOther(): void {
+    const p = this.player;
+    const b = this.boss;
+    if (p.x < b.x) {
+      p.facing = 1;
+      b.facing = -1;
+    } else if (p.x > b.x) {
+      p.facing = -1;
+      b.facing = 1;
+    } else if (p.facing === b.facing) {
+      // Exactly overlapping: they cannot both point at each other, but keep
+      // their facings opposite rather than mirrored the same way.
+      b.facing = p.facing === 1 ? -1 : 1;
+    }
   }
 
   /** After the duel ends, keep cosmetic animation clocks moving for the result. */
@@ -557,6 +586,8 @@ export class DuelSimulation {
 
   private startRush(): void {
     const p = this.player;
+    // Lock the rush direction at the press; facing will keep tracking Lü Bu.
+    p.rushDir = p.facing;
     p.state = 'rush';
     p.stateTick = 0;
     p.hitApplied = false;
@@ -773,7 +804,7 @@ export class DuelSimulation {
         p.stateTick++;
         const rs = PLAYER.rush;
         if (p.stateTick >= rs.activeStart && p.stateTick < rs.activeEnd) {
-          p.x = clamp(p.x + p.facing * (rs.speed / 60), ARENA.left, ARENA.right);
+          p.x = clamp(p.x + p.rushDir * (rs.speed / 60), ARENA.left, ARENA.right);
           if (!p.hitApplied) this.pendingPlayerStrike = 'rush';
         }
         if (p.stateTick >= rs.total) {
@@ -1112,6 +1143,7 @@ export class DuelSimulation {
     const p = this.player;
     const lockedFacing: Facing = p.x >= b.x ? 1 : -1;
     b.lockedMove = move;
+    b.attackDir = lockedFacing;
     b.hitApplied = false;
     b.guardActive = false;
     b.grabLanded = false;
@@ -1329,7 +1361,7 @@ export class DuelSimulation {
       case 'grabHold': {
         b.stateTick++;
         if (p.state === 'grabbed') {
-          p.x = clamp(b.x + b.facing * BOSS.grab.holdOffset, ARENA.left, ARENA.right);
+          p.x = clamp(b.x + b.attackDir * BOSS.grab.holdOffset, ARENA.left, ARENA.right);
           p.y = b.y;
         }
         if (b.stateTick >= BOSS.grab.hold) {
@@ -1344,7 +1376,7 @@ export class DuelSimulation {
         b.stateTick++;
         if (!b.grabReleaseDone) {
           if (p.state === 'grabbed') {
-            p.x = clamp(b.x + b.facing * BOSS.grab.holdOffset, ARENA.left, ARENA.right);
+            p.x = clamp(b.x + b.attackDir * BOSS.grab.holdOffset, ARENA.left, ARENA.right);
             p.y = b.y;
           }
           if (b.stateTick >= BOSS.grab.releaseTick) {
@@ -1452,8 +1484,8 @@ export class DuelSimulation {
     p.z = 0;
     p.vz = 0;
     p.knockVx = 0;
-    p.throwVx = b.facing * (BOSS.grab.knockbackSpeed / 60);
-    p.facing = b.facing === 1 ? -1 : 1;
+    p.throwVx = b.attackDir * (BOSS.grab.knockbackSpeed / 60);
+    p.facing = b.attackDir === 1 ? -1 : 1; p.rushDir = p.facing;
     p.attackResolved = true;
     this.resetPlayerChain();
     this.emit('grabRelease', { who: 'boss', x: b.x, y: b.y });
@@ -1517,7 +1549,10 @@ export class DuelSimulation {
     const b = this.boss;
     const spec = this.playerStrikeSpec(kind);
 
-    const forward = (b.x - p.x) * p.facing;
+    // Shoulder Rush keeps the direction locked when it started; all other
+    // strikes face the opponent via the per-tick mutual-facing rule.
+    const strikeDir = kind === 'rush' ? p.rushDir : p.facing;
+    const forward = (b.x - p.x) * strikeDir;
     const dy = Math.abs(b.y - p.y);
     if (kind === 'burst') {
       // Dragon Burst is a spinning strike: its footprint is a 360-degree
@@ -1534,7 +1569,7 @@ export class DuelSimulation {
 
     // Guard blocks frontal attacks only. Dragon Burst is radial, so it is
     // blocked only when Guan Yu is on Lü Bu's guarded side.
-    const inFrontOfGuard = (p.x - b.x) * b.facing >= -12;
+    const inFrontOfGuard = (p.x - b.x) * b.attackDir >= -12;
     if (b.state === 'guard' && b.guardActive && inFrontOfGuard) {
       p.hitApplied = true;
       p.attackResolved = true;
@@ -1585,14 +1620,14 @@ export class DuelSimulation {
     if (b.hp > 0) this.afterBossDamage();
 
     if (b.hp > 0 && spec.heavy) {
-      this.knockdownBoss(p.facing, spec.knockback);
+      this.knockdownBoss(strikeDir, spec.knockback);
     } else if (b.hp > 0 && (b.state === 'idle' || b.state === 'walk' || b.state === 'hit')) {
       b.state = 'hit';
       b.stateTick = 0;
       b.telegraph = null;
       b.lockedMove = null;
       b.guardActive = false;
-      b.knockVx = p.facing * (spec.knockback / 60) * 0.55;
+      b.knockVx = strikeDir * (spec.knockback / 60) * 0.55;
       b.hitApplied = false;
       b.grabLanded = false;
     }
@@ -1677,9 +1712,9 @@ export class DuelSimulation {
     const p = this.player;
     const spec = BOSS.broadSwing;
     if (p.invulnTicks > 0 || this.playerUnhittable()) return;
-    if (!pointInZone(broadSwingZone(b.x, b.y, b.facing), p.x, p.y) || p.z > spec.height) return;
+    if (!pointInZone(broadSwingZone(b.x, b.y, b.attackDir), p.x, p.y) || p.z > spec.height) return;
     b.hitApplied = true;
-    this.damagePlayer(spec.damage, b.facing, spec.knockback, false, 'broadSwing');
+    this.damagePlayer(spec.damage, b.attackDir, spec.knockback, false, 'broadSwing');
   }
 
   private resolveRush(): void {
@@ -1705,14 +1740,14 @@ export class DuelSimulation {
     const dx = p.x - b.x;
     if (!pointInZone(spinZone(b.x, b.y), p.x, p.y) || p.z > spec.height) return;
     b.hitApplied = true;
-    this.damagePlayer(spec.damage, signOr(dx, b.facing), spec.knockback, true, 'spin');
+    this.damagePlayer(spec.damage, signOr(dx, b.attackDir), spec.knockback, true, 'spin');
   }
 
   private resolveGrab(): void {
     const b = this.boss;
     const p = this.player;
     const valid = this.playerCanBeGrabbed();
-    if (valid && pointInZone(grabZone(b.x, b.y, b.facing), p.x, p.y)) {
+    if (valid && pointInZone(grabZone(b.x, b.y, b.attackDir), p.x, p.y)) {
       b.grabLanded = true;
       b.state = 'grabHold';
       b.stateTick = 0;
@@ -1733,7 +1768,7 @@ export class DuelSimulation {
       p.wakeProtected = false;
       p.attackResolved = true;
       p.hitApplied = false;
-      p.x = clamp(b.x + b.facing * BOSS.grab.holdOffset, ARENA.left, ARENA.right);
+      p.x = clamp(b.x + b.attackDir * BOSS.grab.holdOffset, ARENA.left, ARENA.right);
       p.y = b.y;
       this.emit('grabConnect', { who: 'boss', x: b.x, y: b.y });
     } else {
