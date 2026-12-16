@@ -3,7 +3,7 @@
 Ticket: `xmiao76/heros_ds#4` — "Second try requirement" · branch
 `agent/redo-game-from-scratch-6a32b8b88a04` · baseline `dd4d33d` · reviewed base candidate
 `928aa21` (earlier G1–G4 PASS) followed by the owner-requested mutual-facing and Broad
-Swing facing fixes; the final code candidate is `6bae7b6` (gate-by-gate GPT-6.3 Astra
+Swing facing fixes; the final code candidate is `67d2bfc` (gate-by-gate GPT-6.3 Astra
 verdicts and any later docs-only evidence commits in `docs/REVIEWS.md`) · **not deployed**.
 
 This report records what was actually run and observed. Section 8 gate verdicts are owned by
@@ -316,7 +316,7 @@ is the final candidate `dist/` served on 4173 (screenshots captured by
 different character art, HUD values and rules (e.g. baseline 240/240 HP vs After 100/600
 HP), so the comparison documents the visual rewrite rather than identical values.
 
-| State | Before (`dd4d33d`) | After (`6bae7b6`) |
+| State | Before (`dd4d33d`) | After (`67d2bfc`) |
 | --- | --- | --- |
 | Title / start overlay, both fighters, control guide | [before/01-start](screenshots/before/01-start-chrome-1280x720.jpg) | [after/01-start](screenshots/after/01-start-chrome-1280x720.jpg) |
 | Combat after approach + `J` | [before/02-combat](screenshots/before/02-combat-chrome-1280x720.jpg) | [after/02-combat](screenshots/after/02-combat-chrome-1280x720.jpg) |
