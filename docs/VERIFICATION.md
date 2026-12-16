@@ -4,7 +4,8 @@ Ticket: `xmiao76/heros_ds#4` — "Second try requirement" · branch
 `agent/redo-game-from-scratch-6a32b8b88a04` · baseline `dd4d33d` · reviewed base candidate
 `928aa21` (earlier G1–G4 PASS) followed by the owner-requested mutual-facing and Broad
 Swing facing fixes; the final code candidate is `67d2bfc` (gate-by-gate GPT-6.3 Astra
-verdicts and any later docs-only evidence commits in `docs/REVIEWS.md`) · **not deployed**.
+verdicts and any later docs-only evidence commits in `docs/REVIEWS.md`) · **live at
+<https://heros-ds.pages.dev/>** (deployed 2026-12-16 on the owner's instruction; see §9).
 
 This report records what was actually run and observed. Section 8 gate verdicts are owned by
 the independent reviewer and tracked in [`docs/REVIEWS.md`](REVIEWS.md); this file does not
@@ -24,8 +25,9 @@ self-approve any gate.
   (GPT-6.3-Astra via `codex/gpt-6.3-astra`), session, findings and verdicts.
 - The owner instruction explicitly paused new development for the review; after the
   independent G1–G4 PASS on `928aa21`, G5 (this report, full browser matrix, before/after
-  captures, build manifest, PR) was completed. G6 preview/Live deployment was not executed
-  by the agent (see §9).
+  captures, build manifest, PR) was completed. G6 preview/Live delivery was not performed
+  under the game-build ticket's no-deploy constraint; both were executed later on explicit
+  owner instructions (see §9).
 
 ## 2. Media capability summary
 
@@ -397,9 +399,9 @@ captured by the final `results-records` e2e run. After-only gameplay/contact fra
   with it); the exchange MP4 is an unnormalized real-time capture. This applies only to
   the capture/transcode step, not to gameplay code.
 - **G5/G6:** G5 is complete (full browser/viewport suite, contact traces, footage, build
-  manifest, Before/After captures, review ledger). G6 preview/Live deployment was **not**
-  performed by the agent under the ticket's no-deploy constraint (see §9); a person must
-  merge the PR and publish the reviewed `dist/` manually. Human review of the game and
+  manifest, Before/After captures, review ledger). G6 preview/Live delivery was not
+  performed during the game-build ticket, which had a no-deploy constraint; both were
+  executed later on explicit owner instructions (see §9). Human review of the game and
   human audio audition remain manual steps.
 - **Scope defaults:** the real-key full playthrough is an automated bot, not a human
   playtest; the "practiced player 90–150 s" target is supported by the bot mean (103.8 s)
@@ -407,8 +409,36 @@ captured by the final `results-records` e2e run. After-only gameplay/contact fra
 
 ## 9. Deployment
 
-No deployment, Cloudflare configuration, auto-merge or Live change was performed. G6's
-preview/Live delivery requires human action and was not executed by the agent. The
-reviewed static build is `dist/`; a human should merge the PR and publish that exact build
-manually. G6/§7 preview delivery was not executed by the agent under the current ticket
-constraints and must be handled by the owner/reviewer process if required.
+G6 preview and Live delivery were not performed during the game-build ticket, which had a
+no-deploy constraint. Both were executed later on explicit owner instructions:
+
+- **Version-specific preview (2026-12-16):** <https://440fa09d.duel-on-huarong-road.pages.dev/>
+  — Cloudflare Pages project `duel-on-huarong-road`, Environment Preview, branch
+  `preview-merged-8aea185`, deployment `440fa09d-6895-4abd-bd7d-986a45d59a3d`, source `main`
+  at `8aea185`. That project has no production deployment (production alias 404).
+- **Live release (2026-12-16):** <https://heros-ds.pages.dev/> — project `heros-ds`,
+  Production, branch `main`, deployment `79aa3b81-0ab2-47d2-b323-082dc31d7972`
+  (<https://79aa3b81.heros-ds.pages.dev>), source `main` at `8aea185` (merge of PR #5). The
+  previous production deployment `b07b9b7e-74c3-4685-858c-0954505fc465` (source `874453f`,
+  `assets/index-B-iY8kXx.js`) was replaced at the live alias and remains reachable at its
+  immutable deployment URL.
+- Both deployments uploaded the same tested `dist/` (48 files) and match
+  [`build-manifest.sha256`](build-manifest.sha256) 48/48.
+
+Verification actually run against the Live URL after the release:
+
+- All 48 deployed files fetched from <https://heros-ds.pages.dev/> match the manifest
+  SHA-256; `index.html` SHA-256 `06c2dac1…` equals the tested build, serving
+  `assets/index-DGkzw4Fc.js` and `assets/index-DsjaahVo.css`.
+- Browser smoke (Chrome and Edge at 1280×720 and 1920×1080, canvas renderer; Chrome
+  1280×720 default URL): title/resources load, real-keyboard exchange lands a hit
+  (600 → 594 HP), `P` pauses with frozen tick, `Enter` resumes, Victory overlay (boss set
+  to 1 HP via the debug hook, final real `J` hit) saves a record, `Enter` retry resets to
+  100/600 HP phase 1; zero console, page, request or HTTP errors.
+- A real-key full playthrough on the Live URL passed 12/12 browser checks (Victory at
+  01:44.7 / 104.8 s simulated play, Guan Yu 58 HP, best combo ×6, phases 1–3 with
+  rush/broadSwing/guard/spin warnings seen, overlay/records/retry, zero errors).
+- Matched live Before/After captures (Chrome 1280×720 canvas: title, approach+`J` combat,
+  pause) are in [`docs/screenshots/live/`](screenshots/live): Before = Production
+  `b07b9b7e` / `874453f`, After = Production `79aa3b81` / `8aea185`.
+- No Cloudflare credentials or runtime secrets live in this repository.

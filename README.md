@@ -1,10 +1,13 @@
 # Duel on Huarong Road
 
+**Play it live:** <https://heros-ds.pages.dev/>
+
 An experimental single-player desktop browser game: **Guan Yu** faces **Lü Bu** in one
 continuous duel in a woodland clearing on Huarong Road. Built with TypeScript, Vite and
 Phaser 3 as a static site with local assets — no runtime AI calls, backend or accounts.
 
-> This is an experimental project built with DeepSeek SuperAgent for evaluation.
+> This is an experimental project developed by DeepSeek SuperAgent. The executor model is
+> DeepSeek 4.1 Flash 1214 and the evaluator model is GPT 6.3 Astra.
 
 ![Title screen](docs/screenshots/after/01-title-chrome-1280x720.jpg)
 
@@ -134,7 +137,21 @@ folder (adjust that path if the toolkit lives elsewhere).
 
 ## Deployment
 
-No deployment was performed for this revision. The reviewed static build is `dist/`; after
-human review and merge, a person should publish that exact build using the repository's
-existing hosting process (the previous live site, if present, still serves the earlier
-build). No Cloudflare credentials or runtime secrets live in this repository.
+Hosted on Cloudflare Pages (account `a54824d70e220d541705c4aee789b08a`).
+
+- **Live site:** <https://heros-ds.pages.dev/> — Pages project `heros-ds`, production branch
+  `main`. Production deployment `79aa3b81-0ab2-47d2-b323-082dc31d7972`
+  (<https://79aa3b81.heros-ds.pages.dev>) was published from `main` at commit `8aea185`
+  (merge of PR #5) on the owner's instruction on 2026-12-16. All 48 deployed files match
+  [`docs/build-manifest.sha256`](docs/build-manifest.sha256).
+- **Version-specific review preview (non-production):**
+  <https://440fa09d.duel-on-huarong-road.pages.dev/> — Preview deployment of the same build
+  in the `duel-on-huarong-road` project (branch `preview-merged-8aea185`); that project has
+  no production deployment.
+- `npm run build` emits the static site to `dist/` (48 files). To publish a new revision,
+  build it, run the checks in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), then deploy
+  with Wrangler: `npx wrangler pages deploy dist --project-name=heros-ds --branch=main
+  --commit-hash=<sha> --commit-message="..."` for production, or pass a non-`main`
+  `--branch` for a version-specific Preview URL. No environment variables, secrets,
+  Functions or server code are needed, and no Cloudflare credentials or runtime secrets
+  live in this repository.
